@@ -41,7 +41,7 @@
             <tr><td>(4)</td><td>559</td></tr>
         </table>
 
-        <p>In Zeile (1) stehen dabei noch einmal die Faktoren. Zeile (2) stellt das Teilprodukt 43 x 10 = 430 dar, Zeile (3) das Teilprodukt 43 x 3 = 129. Durch geeignetes Einrücken braucht man die Null bei 430 in Zeile (2) nicht mitschreiben. In Zeile (4) werden schließlich die Teilprodukte addiert. Dieser vertrauten Rechenweise liegt das <strong>Distributivgesetz</strong> zugrunde, welches die Bildungvon Teilprodukten erlaubt:</p>
+        <p>In Zeile (1) stehen dabei noch einmal die Faktoren. Zeile (2) stellt das Teilprodukt 43 x 10 = 430 dar, Zeile (3) das Teilprodukt 43 x 3 = 129. Durch geeignetes Einrücken braucht man die Null bei 430 in Zeile (2) nicht mitschreiben. In Zeile (4) werden schließlich die Teilprodukte addiert. Dieser vertrauten Rechenweise liegt das <strong>Distributivgesetz</strong> zugrunde, welches die Bildung von Teilprodukten erlaubt:</p>
 
         <table class="plain pre strong">
             <tr><td>(5)</td><td>43x(10+3)=(43x10)+(43x3)</td></tr>
@@ -175,20 +175,20 @@
             <tr><td>Lautstärke</td><td>4 Bit</td></tr>
         </table>
 
-        <p>Die Filterfrequenz ist beim SID zwar eine ll-Bit-Größe, da aber feine Frequenzunterschiede in der Filterfrequenz nicht hörbar sind, werden nur die oberen 8 Bit moduliert.</p>
+        <p>Die Filterfrequenz ist beim SID zwar eine 11-Bit-Größe, da aber feine Frequenzunterschiede in der Filterfrequenz nicht hörbar sind, werden nur die oberen 8 Bit moduliert.</p>
 
         <p>Zur Steuerung der Modulationstiefe genügen 8-Bit. Eine fein gestufte Modulation ist ohnehin nur bei der Tonhöhenmodulation erforderlich. Hier genügt es aber, wenn das Modulationssignal selbst einen fein gestuften Verlauf (16 Bit) hat. Die durch 8 Bit realisierbaren 255 verschiedenen Modulationstiefen reichen aus, um alles vom feinsten Vibrato über Tonhöhensprünge in allen musikalisch sinnvollen Intervallen bis hin zur Sirene mit weitem Frequenzbereich zu verwirklichen.</p>
 
         <p>Wir benötigen also eine 16 x 8-Bit-Multiplikation. Der Algorithmus von Bild 1 ließe sich in diese Richtung leicht erweitern. Man kann etnweder MR auf 16 Bit verlängern und benötigt dann 16 statt 8 Schleifendurchläufe oder man verlängert MD und A auf 16 Bit. In letzterem Fall benötigt man weiterhin nur 8 Schleifendurchläufe wobei aber, im Falle einer Eins aus MR, zwei 16-Bit-Größen (MD und A) addiert werden müssen. Natürlich braucht man für das höherwertige Byte von A einen weiteren Speicherplatz in der Zero-Page.</p>
 
-        <p>In Modulator wird ein anderer Weg eingeschlagen. Er wird durch Bild 2 beschrieben. Dieses erscheint zwar zunächst sehr kompliziert, daszugehörige Programm benötigt aber eine geringere Ausführungszeit. Vorgegeben sind ein 16-Bit-Multiplikator im Registerpaar (MR + 1.MR) und ein 8-Bit-Multiplikant in MD (Der Einfachheit halber werden hier Zero-Page-Speicherplätze »Register« genannt.) Das Ergebnis des Programms soll ein 24-Bit-Produkt im Register Tripel (MR + 1.MR.A) sein.</p>
+        <p>In Modulator wird ein anderer Weg eingeschlagen. Er wird durch Bild 2 beschrieben. Dieses erscheint zwar zunächst sehr kompliziert, das zugehörige Programm benötigt aber eine geringere Ausführungszeit. Vorgegeben sind ein 16-Bit-Multiplikator im Registerpaar (MR + 1.MR) und ein 8-Bit-Multiplikant in MD (Der Einfachheit halber werden hier Zero-Page-Speicherplätze »Register« genannt.) Das Ergebnis des Programms soll ein 24-Bit-Produkt im Register Tripel (MR + 1.MR.A) sein.</p>
 
         <figure>
             <img src="152-2.png" alt="">
             <figcaption>Bild 2. Schema der 16 x 8-Bit-Multiplikation</figcaption>
         </figure>
 
-        <p>Zuerst wird das niederwertige Teilprodukt MR x MD gebildet. Das Rechteck mit dem Kreuz steht für das Verfahren aus Bild 1, welche wie schon beschrieben, ein 8 x 8-Bit-Produkt in (MR.A) liefert. A wird im Y-Register zwischengspeichert. Anschließend werden MR +1 und MD ebenfalls nach Bild 1 multipliziert. Das Ergebnis ist das höherwertige Teilprodukt in (MR + l.A). Schließlich müssen die Teilprodukte nur noch mit richtiger Skalierung addiert werden. Dazu wird das höherwertige Byte des niederwertigen Teilprodukts, das in MR steht, zum niederwertigen Byte des höherwertigen Teilprodukts, das sich schon im Akku befindet, addiert. Dabei muß ein eventueller Übertrag nach MR +1 berücksichtigt werden. Das niederwertige Byte des niederwertigen Teilprodukts wird nur noch vom Y-Register in den Akku übertragen, wo es den niederwertigsten Teil des Endprodukts darstellt. In Modulator werden allerdings grundsätzlich nur 16-Bit-Größen weiterverarbeitet, so daß diese untersten 8 Bit des Produktes unberücksichtigt bleiben.</p>
+        <p>Zuerst wird das niederwertige Teilprodukt MR x MD gebildet. Das Rechteck mit dem Kreuz steht für das Verfahren aus Bild 1, welche wie schon beschrieben, ein 8 x 8-Bit-Produkt in (MR.A) liefert. A wird im Y-Register zwischengspeichert. Anschließend werden MR +1 und MD ebenfalls nach Bild 1 multipliziert. Das Ergebnis ist das höherwertige Teilprodukt in (MR + 1.A). Schließlich müssen die Teilprodukte nur noch mit richtiger Skalierung addiert werden. Dazu wird das höherwertige Byte des niederwertigen Teilprodukts, das in MR steht, zum niederwertigen Byte des höherwertigen Teilprodukts, das sich schon im Akku befindet, addiert. Dabei muß ein eventueller Übertrag nach MR +1 berücksichtigt werden. Das niederwertige Byte des niederwertigen Teilprodukts wird nur noch vom Y-Register in den Akku übertragen, wo es den niederwertigsten Teil des Endprodukts darstellt. In Modulator werden allerdings grundsätzlich nur 16-Bit-Größen weiterverarbeitet, so daß diese untersten 8 Bit des Produktes unberücksichtigt bleiben.</p>
 
         <p>Im Source Listing zu Modulator steht das zugehörige Programm MULU in den Zeilen 1680 bis 1970. Zunächst steht dort zweimal hintereinander das schon vorgestellte 8 x 8 Bit-Multiplikationsprogramm, anschließend werden ab Zeile 1910 die Teilprodukte addiert. Eine Analyse ergibt eine Laufzeit von minimal <strong>282</strong> Takten und maximal <strong>446</strong> Takten.</p>
 
