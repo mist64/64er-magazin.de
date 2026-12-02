@@ -1,6 +1,17 @@
 # WORKFLOW_ERRATA — 8702
 
-## 005 — r005_masters_spread still budgets 2.25 GB a page, after r000's 2026-11-02 erratum (LIVE)
+> **CLOSED 2026-11-18.** All four `005` entries are harvested into the rules.
+> Three were closed at close-out: the 2.25 GB budget now points at r000's
+> measured ~0.9 GB; the `cut` ordering now says the clip sample precedes it on a
+> new issue; the clip re-measure's Step 0 gained the no-inliers fallback and the
+> cross-copy offset range (8610 59.0, 8701 60.8, 8702 48.1). The fourth was
+> already closed by `1faa929c` and its marker was stale — **a stale LIVE marker
+> reads as an open defect and costs the next build a re-diagnosis.**
+>
+> Kept for the owner to read, per r340: harvest, say it is here, delete when
+> they say so.
+
+## 005 — r005_masters_spread still budgets 2.25 GB a page, after r000's 2026-11-02 erratum (FIXED)
 
 **What the rule says.** r005_masters_spread.md, *The profile is MEASURED*: "**Before any of it,
 preflight the free space** — 005 writes ~2.25 GB a page at 2400 dpi". r000 *PREFLIGHT the free
@@ -13,7 +24,7 @@ false "fits nowhere" 8701 nearly acted on.
 
 **Suggested.** Replace the r005_spread sentence with a pointer to r000's measured figure.
 
-## 005 — `cut` cannot run on a geometry set with no hole fold (LIVE)
+## 005 — `cut` cannot run on a geometry set with no hole fold (FIXED 813d7588 + 84042e98; the rule's ordering added at close-out)
 
 **What the rule says.** r005_masters_spread *Run `cut` after the sample `measure`, before the gate*:
 "a `measure` alone leaves `masters600` empty ... Without this the gate reports a missing file".
@@ -37,7 +48,7 @@ that on a new issue the clip sample precedes the gate's `cut`.
 shift. Control adds: `np.median([])` would have returned nan silently -- the percentile crash was the
 lucky outcome.
 
-## 005 — the clip re-measure's Step 0 assumes inliers; with the offset 11 mm off there are none (LIVE)
+## 005 — the clip re-measure's Step 0 assumes inliers; with the offset 11 mm off there are none (FIXED)
 
 **What the rule says.** r005_masters_spread *The fold*, re-measure Step 0: "Print each page's
 inlier y's *relative to hole 1* beside `HOLE_TEMPLATE_MM`"; Step 1: "associate the six per page
@@ -57,7 +68,7 @@ y's of the dominant cluster on the best pages (011, 012, 027, 170) to get a roug
 read the y's of the densest cluster on a few clean pages, and use THAT as the rough template; and say
 that the offset can move by ~11 mm between copies (8701 60.8, 8702 48.1, 8610 59.0).
 
-## 005 — EDGE_OUTER_MAX_MM 8 overrules correct odd-page traces on 8702's asymmetric frames (LIVE)
+## 005 — EDGE_OUTER_MAX_MM 8 overrules correct odd-page traces on 8702's asymmetric frames (FIXED 1faa929c)
 
 **What the rule says.** r005_masters_spread *The three outer edges*: "the outer trim 0–5.7 mm in (the
 frame's slack over A4 beyond the fold is at most 8 mm)" -> `EDGE_OUTER_MAX_MM` 8; a trace deeper than
@@ -207,14 +218,14 @@ answers in the same section — no shape for that; a non-Q&A column inside the L
 ## 330 — record-backed pairs skip the ambiguity checks; no evidence column in a --record file; real differences inside MOVED blocks show as EDITORIAL; whole-article numbering floods single-item PARTIALs; standing-reprint exclusion keyed on 64er.id misses an embedded box; r330 Step 0 vs r140 on who writes reprints.txt (SAME SESSION)
 **Suggested.** verify checks REJECTED lines for every ambiguous pair, record or not; an 8th "evidence" column in the record format; read --partial for every PARTIAL pair as a required step; key the standing exclusion on the box's text, not the article id.
 
-## r005 punch fill — four rounds (b5ce213c, dd442ad3, aeceb643, c02026d3); the grow ate printed ink on p104; widened tolerances painted on colour (LIVE)
+## r005 punch fill — four rounds (b5ce213c, dd442ad3, aeceb643, c02026d3); the grow ate printed ink on p104; widened tolerances painted on colour (FIXED — all four rounds in the rule; the grow and the widened tolerances both WITHDRAWN)
 **Suggested.** (now in the rule) feed the census's verdict back as a per-page list of punches to fill; review any mask change by a dry run over deep copies with every fill cropped.
 
 ## Sign-off (r340 Verification, 2026-11-17)
-- Check 2/2a: squash-only delivery — no commits under issues/8702 yet, so check 2 cannot pass by construction; the per-entry LIVE / SAME SESSION classification above is the record. Entries 1–4 are LIVE; the r005/r010/r070/r080/r120/r130/r140/r180/r200 entries in the first block were written within minutes of the step (LIVE); the block above is SAME SESSION.
+- Check 2/2a: at the time of writing the delivery was squash-only, so check 2 could not pass by construction and the per-entry classification above was the record. **Superseded 2026-11-18:** the issue is committed and pushed (`1448cbde`, within `1a88738a..a3903155`), so check 2 can run normally from here; the markers above were brought in line with the rules at close-out.
 - The file is NOT harvested and NOT deleted here: the issue is not complete (owner inputs 1–3 and the RESUME question are out). Harvest → reviewed/workflow-errata.md → owner reads → delete, per r340.
 
-## 150 — the first cut of every crop: an edge-ink band test catches a short box before the eye review (LIVE)
+## 150 — the first cut of every crop: an edge-ink band test catches a short box before the eye review (FIXED 9028c9c3, d21223ad, dabe799c)
 On 8702 the first automated cut (worklist box → masters600 via sheet-box, near-white trim) left boxes that were too
 short or too tight; 56 of 83 needed a recut. What found them cheaply, BEFORE the eye review: for every tight crop,
 measure the 6 px band just OUTSIDE each of its four edges on the master and report the fraction of dark pixels
@@ -228,14 +239,14 @@ edge-band test (6 px outside each edge, dark fraction > 0.10 = lead), recut by g
 review of every pair." And record each crop's master position (crops_v1_pos.json) — it is what lets a second
 person verify the crops against the masters byte for byte.
 
-## 150 — a pure-paper outermost line is a FLAG before the folder opens (LIVE)
+## 150 — a pure-paper outermost line is a FLAG before the folder opens (FIXED 0584c11c, c6e85e5d, e7f31fb6; the rule's headline sentence still said 255/255/255 and was corrected at close-out)
 10-x2 (one of the nine crops cut before the edge-ink test, then frozen as "approved") carried 3 pure 255/255/255
 columns at its left edge, visible as a white sliver beside a near-black photo; the owner caught it at 100 %. The
 other 91 had none. **Suggested** for r150: before opening the crop folder, flag every crop whose outermost row or
 column is entirely pure paper (all channels 255) — flag, never auto-trim (a frameless figure may legitimately end
 in white). And run the edge tests on EVERY crop, including any cut before the instrument existed.
 
-## 150 — page-turn stitching: a seam correlation cannot separate offset from gutter loss (LIVE)
+## 150 — page-turn stitching: a seam correlation cannot separate offset from gutter loss (CLOSED BY RULING — the owner dropped the stitch; r150 rules two cuts, -a and -b. The page-geometry-first method below was NOT adopted and must not read as though it were.)
 Owner asked for 28-0a/b and 40-0a/b to be stitched. Registration by 1-D cross-correlation of the inner-edge column
 bands gave r up to 0.96 and still the wrong answer: dy −22…+3 band to band on 40-0, a rotation of +0.26°, +0.54° or
 −0.4° depending on the run, 20 px residual; on 28-0 (star field) almost nothing crosses the seam. Cause: the gutter
@@ -247,7 +258,7 @@ y and equal heights give dy directly (28-0a/b: both y=0, 4911 px → dy 0; 40-0:
 rotation). Feature matching only after that, and then solving dy_i = dy0 + G·tanθ_i + slope·y jointly. If neither is
 clean to a couple of px along the whole seam, do not ship a join — the owner dropped the stitch on this basis.
 
-## 005 — a facing-page detector with a false positive that would have trimmed an advertisement (LIVE)
+## 005 — a facing-page detector with a false positive that would have trimmed an advertisement (FIXED fa85b774; its Suggested LOOK-AT sweep added to r005's Verification at close-out)
 078/079 carried the facing page's yellow paper past the fold (r005's BED note had flagged both, offering only "bed,
 or ink to the trim"; 11 such notes on 8702, none ever swept). The first detector proposed — ink at the gutter trim,
 none at the outer trim, high chroma — also fires on 106: a yellow advertisement printed ACROSS the spread, its own
@@ -256,3 +267,77 @@ have trimmed the ad. Edge density inside the band does NOT separate them (106 0.
 facing-page band ends in a CLIFF onto white paper within ~100 columns; spread art continues inward. Implemented as the
 fourth part (r005 facing_page()); the BED note now names three answers and which the numbers indicate.
 **Suggested.** Sweep every LOOK-AT note before 006 — a flag nobody reads is not a flag.
+
+
+---
+
+# MEASUREMENTS THAT WOULD OTHERWISE HAVE DIED WITH `LOG.md`
+
+`LOG.md` is gitignored by design — it is a work log, not a record. These are the
+things in it that no committed file held, harvested at close-out (2026-11-18)
+from the builder's handoff. Anything not here either reached a rule, reached a
+commit message, or duplicated a committed file.
+
+**The clip offset moves between copies of the same magazine.** 8702's hole 1
+sits at ~47.6–48.1 mm; 8701's at 60.8; 8610's at 59.0. Rough template for 8702,
+off pages 011/012/027/170: ~47.6 + 0 / 13.2 / 86.3 / 99.7 / 167 / 180. The
+spacing is the stable part. (Now in r005's Step 0 fallback.)
+
+**The 11 BED notes, once swept:** two were the facing page (078, 079), eight
+were ink printed to the trim, one was the page's own spread art running to the
+fold (106), and none was scanner bed. The facing-page test measured 078 at
+0.68 / 0.00 / chroma 172, band 28; 079 at 0.74 / 0.00 / 141, band 66.
+
+**Frame-cut parameters tuned by hand, and why** — these are readings, not rules,
+and a figure that needs one is evidence the predicate is too narrow:
+- `22-2` bottom needed a 40-line peak window; 50 failed because the rule sits
+  under 28 rows of paper.
+- `22-3`'s frame lies across a white gap and was measured explicitly.
+- `83-2`'s minimum bounding box sat 120–380 px outside its frame.
+- A cropped-out caption leaves 116/116 margins.
+
+**Judgement calls recorded, not generalised:** the 22-1 / 22-2+3 ordering,
+10-x1..x3, 33-3, 143-2. And **p171's border was handled by hand and the owner
+said "don't learn from it"** — r150 now says explicitly that a one-off the owner
+names as a one-off does not become a rule.
+
+**`174-0`'s alt text reads "führ" on purpose** — that is what the slate in the
+picture says. It is not a typo and must not be "corrected".
+
+**Splits weighed and declined:** Einkaufsführer 154–155 and Programmservice
+177–178 are house/classified pages, and the corpus has never made articles of
+them. The printed Inhalt misprints two pages — Adventure-Lösungen 29 for p39,
+Master-Text 90 for p91 — both recorded in `toc_entries.txt`.
+
+**The marks census (OWNER INPUT 3):** 683 marks found, 353 surviving the
+filters, 3 possibly made by a hand (p027_2, p035_1, p096_1).
+
+**Generic lessons that went to the RULES, not here:** rotation is measured
+before the inward cut (r150); a "re-scan" is usually a retouch, so diff the raws
+(r005); a master's bytes change without its pixels, so staleness is an `AE` test
+(r006); `multiprocessing` hangs when the script arrives on stdin (r000).
+
+## WHAT IS STILL OPEN
+
+The builder's close-out audit classified all 26 `Suggested` lines: **7 acted on,
+1 closed by ruling, 6 partly acted on with the named part still open, and 12
+never acted on.** The twelve are the ones that matter, because a file that lists
+a suggestion reads as though it were handled: 050's scratch dir and opener
+label; 060's fence-aware survey and `_` escaping; 090/100's `NO_GIT`, the em
+dash for monthlies and the regular-weight line-end test; 130's petcat
+reclassification; 160's header-only rule and two-half lists; 190's `<em>`
+labels, OCR'd snippets, glued Q/A and unit words; 220's check 3 against the
+index_title ruling, entity unescaping and the CSV guillemet sweep; 230/240's
+"pending crop → LOOK, not FAIL" and the Bücher range (still 202–206, should be
+202–208); all five of 260/270; 290's "a second article takes h2" and check 1's
+file/h1 count; 300's per-program status pairs.
+
+Also open, from the unmarked entries: r140's check 4 still iterates a literal
+Sonderheft slug list, so a monthly never checks `leserforum`, `editorial`,
+`fehlerteufelchen` or `vorschau`; r180 has guidance where it needs a check (the
+per-page compare of OCR bylines against the `<address>` list found all 13 on
+8702 and was not adopted); r200's check 2 still hard-codes `<START>`; and 020
+merges consecutive one-sentence blocks into one paragraph (p039, p153).
+
+**None of this blocks 8702, which is closed.** It is the next build's inheritance
+and it is written down so the next build does not rediscover it.

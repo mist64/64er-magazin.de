@@ -122,5 +122,24 @@ Every lead above was confirmed on both printed pages (ours masters600 p14, p15, 
 
 Recorded, not credited: `14 Leserforum.html`, `66 Checksummer MSE.html`
 
+**THE D NUMBERS IN THE THREE `66` VERDICTS ARE PRE-SPLIT (2026-11-18).** The
+Checksummer/MSE box was measured while it still sat inside `52 Nie wieder
+Probleme mit Kurvendiskussionen.html`; the owner then ruled it a separate
+article and it moved to `66 Checksummer MSE.html`. The three pairs were
+re-diffed **box-only** — 6 / 7 / 8 differences, every key already present in the
+pre-split record with disposition PRINT, carried by **content hash**, so nothing
+was re-read. The consequence: the `D-...` numbers quoted in the verdict prose
+above (D-173–182, D-176, D-297–306, D-183, D-256–264) are the pre-split record's
+and **will not match the `D` column of the current
+`reviewed/r330-66-*.txt`**. The content-hash keys are unchanged and are what to
+match on — **but a key is stable, not unique.** MEASURED here: `9d394f37`
+appears TWICE in `r330-66-8611_99.txt`, as D-002 and D-003, because 8611 prints
+»>SHIFT>-Taste« and the two stray `>` insertions have identical content and so
+an identical hash. Both are PRINT, so the carry across the split was harmless,
+but a carry keyed on the hash alone is ambiguous wherever an identical edit
+occurs more than once in one pair: match on the key AND its order in the record.
+The gate is unaffected — it counts by class, not by key. Pre-split copies:
+`<tmp>/final/pre_checksummer_split/`.
+
 
 2026-11-18: the Checksummer/MSE box was split out of `52 Nie wieder Probleme mit Kurvendiskussionen.html` into its own article `66 Checksummer MSE.html` (`64er.id` `checksummer`, as 8611/99; owner ruling on the Inhalt line »Eingabehinweise« p66). The measurements above were taken while the box was inside 52; the shared text and the PARTIAL verdicts are unchanged. Records renamed `reviewed/r330-52-*` → `reviewed/r330-66-*`.
