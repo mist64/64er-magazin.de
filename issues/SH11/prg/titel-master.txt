@@ -1,0 +1,204 @@
+
+
+;titel-master.prg ==0801==
+   10 rem *******************************
+   20 rem         titel - master
+   30 rem        ================
+   40 rem  written by: rudolf sussmann
+   50 rem
+   60 rem (c) 1986 markt & technik verlag
+   70 rem *******************************
+   80 dimr$(15):dimrl(15):dimn$(15):dimnl(15):dimt$(15):dimzr$(15):dimm$(15,39)
+   90 si=54272:fl=si:fh=si+1:we=si+4:a=si+5:h=si+6:l=si+24:hi=34:lo=207
+  100 rem *********************
+  110 rem       anleitung
+  120 rem *********************
+  130 poke53280,12:poke53281,12:print"{blu}{clr}"chr$(14)
+  140 print"{down}{down}{down}Die Angaben fuer die Titelei sind in
+  150 print"folgender Reihenfolge zu machen:
+  160 print"{down}-Bestimmung der Hintergrund- und der
+  170 print" Schriftfarbe;
+  180 print"{down}-Bezeichnung der Rubriken (z.B. Kamera);
+  190 print"-Eingabe der Namen;
+  200 print"{down}-Angabe eines Tones.
+  210 print"{down}{down}Wenn nur {rvon} RETURN {rvof} gedrueckt wird, ist
+  220 print"die Eingabe in dieser Rubrik beendet.
+  230 print"{rvon}{down}{down}{down}       Weiter ==> Taste druecken      "
+  240 rem ****************************
+  250 rem       hintergrundfarbe
+  260 rem ****************************
+  270 geta$:ifa$=""then270
+  280 rl=0:nl=0:nb=0
+  290 gosub1820
+  300 print"{down}                            "f
+  310 input"{up}Nummer der Hintergrundfarbe";f
+  320 iff<0orf>15thenprint"{red}{rvon}    Nur Zahlen zwischen 0 und 15! {up}{up}{up}{blu}":goto300
+  330 print"{clr}":poke53280,f:poke53281,f
+  340 rem *************************
+  350 rem       schriftfarbe
+  360 rem *************************
+  370 iff=0thenprint"{pur}":goto390
+  380 print"{blk}"
+  390 gosub1820
+  400 print"{down}                        "s
+  410 input"{up}Nummer der Schriftfarbe";s
+  420 ifs<0ors>15thenprint"{rvon}    Nur Zahlen zwischen 0 und 15!    {up}{up}{up}":goto400
+  430 iff<>sthen460
+  440 print"{down}{rvon}   Schriftfarbe und Hintergrund sind   "
+  450 print"{rvon}     identisch! Bitte neu waehlen!     ":goto 400
+  460 ons+1goto 470,480,490,500,510,520,530,540,550,560,570,580,590,600,610,620
+  470 print"{blk}":goto630
+  480 print"{wht}":goto630
+  490 print"{red}":goto630
+  500 print"{cyn}":goto630
+  510 print"{pur}":goto630
+  520 print"{grn}":goto630
+  530 print"{blu}":goto630
+  540 print"{yel}":goto630
+  550 print"{orng}":goto630
+  560 print"{brn}":goto630
+  570 print"{lred}":goto630
+  580 print"{gry1}":goto630
+  590 print"{gry2}":goto630
+  600 print"{lgrn}":goto630
+  610 print"{lblu}":goto630
+  620 print"{gry3}"
+  630 print"{clr}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}Dies ist die Schriftfarbe{down}{down}{down}{down}{down}"
+  640 print"{rvon}{down}{down}{down}            Alles in Ordnung ?      "
+  650 geta$:ifa$=""then650
+  660 ifa$="n"then130
+  670 ifa$<>"j"then650
+  680 rem ********************
+  690 rem       rubriken
+  700 rem ********************
+  710 print"{clr}":r=1
+  720 print"{down}"tab(13)left$(r$(r),25)
+  730 print"{up}"r;:input"{left}. Rubrik";r$(r)
+  740 rl(r)=len(r$(r))
+  750 ifrl(r)<26then800
+  760 print"{rvon}   Eingabe zu lang! Weiter mit RETURN   "
+  770 geta$:ifa$<>chr$(13)then770
+  780 print"{up}                                        "
+  790 rl(r)=0:goto720
+  800 ifrl(r)>rlthenrl=rl(r)
+  810 ifr$(r)<>""thenr=r+1:goto720
+  820 print"{up}                                       "
+  830 print"{rvon}{down}{down}{down}             Alles in Ordnung?        "
+  840 geta$:ifa$=""then840
+  850 ifa$="n"then710
+  860 ifa$<>"j"then840
+  870 rem ***************************
+  880 rem     eingabe der namen
+  890 rem ***************************
+  900 print"{clr}":forn=1tor-1
+  910 print"{down}"tab(rl(n)+2)n$(n)
+  920 print"{up}"r$(n);:inputn$(n)
+  930 nl(n)=len(n$(n))
+  940 ifnl(n)+rl(n)<38then990
+  950 print"{rvon}  Eingabe zu lang! Weiter mit >RETURN<  "
+  960 geta$:ifa$<>chr$(13)then960
+  970 print"{up}{up}                                        "
+  980 n$(n)=left$(n$(n),37-rl(n)):goto910
+  990 ifnl(n)>nlthennl=nl(n)
+ 1000 nextn
+ 1010 print"{rvon}{down}{down}{down}             Alles in Ordnung?        "
+ 1020 geta$:ifa$=""then1020
+ 1030 ifa$="n"then900
+ 1040 ifa$<>"j"then1020
+ 1050 rem ********************
+ 1060 rem       musikton
+ 1070 rem ********************
+ 1080 print"{clr}Bestimmung des Tones{down}{down}{down}"
+ 1090 print"{down}        "hi
+ 1100 input"{up}Hi-Byte";hi
+ 1110 ifhi<1orhi>255thenprint"{up}":goto1100
+ 1120 print"{down}        "lo
+ 1130 input"{up}Lo-Byte";lo
+ 1140 rem ***   ausgabe   ***
+ 1150 iflo<1orlo>255thenprint"{up}":goto1130
+ 1160 print"{down}                                 "wa
+ 1170 input"{up}Welche Wellenform (17-33-65-129)";wa
+ 1180 ifwa=0orwa=17orwa=33orwa=65orwa=129then1200
+ 1190 print"{up}":goto1170
+ 1200 forve=1to10:gosub1920:nextve
+ 1210 print"{rvon}{down}{down}{down}            Alles in Ordnung?         "
+ 1220 geta$:ifa$=""then1220
+ 1230 ifa$="n"then1080
+ 1240 ifa$<>"j"then1220
+ 1250 rem *****************************
+ 1260 rem      bildschirmparameter
+ 1270 rem *****************************
+ 1280 print"{clr}Bildschirmparameter{down}{down}":nb=0
+ 1290 ifrl+nl>37then1350
+ 1300 print"{rvon} Sollen die Namen untereinander stehen? "
+ 1310 geta$:ifa$=""then1310
+ 1320 ifa$="n"then1350
+ 1330 ifa$<>"j"then1310
+ 1340 nb=1
+ 1350 print"{down}{down}In welcher Zeile soll die Titelei
+ 1360 print"                "ze
+ 1370 input"{up}beginnen (0-23)";ze
+ 1380 ifze<0orze>23thenprint"{up}{up}{up}{up}{up}{up}":goto    1350
+ 1390 print"{down}{down}                     "lf
+ 1400 input"{up}Zahl der Leerzeilen ";lf
+ 1410 print"{down}{down}{down}{rvon} Achtung! {rvof}   Der Bildschirm bleibt
+ 1420 print"nach der Festlegung der Geschwindigkeit
+ 1430 print"fuer ca. 10 Sekunden leer. Dann beginnt"
+ 1440 print"die Titelei zu laufen."
+ 1450 print"{down}{down}                 "g
+ 1460 input"{up}Geschwindigkeit ";g
+ 1470 rem *******************
+ 1480 rem       ausgabe
+ 1490 rem *******************
+ 1500 print"{clr}":forw=0to5000:nextw
+ 1510 forpo=0toze:print:nextpo
+ 1520 forx=1tor-1
+ 1530 ifnb<1then1580
+ 1540 zr$="......................................"
+ 1550 zr$(x)=left$(zr$,37-nl-rl(x))
+ 1560 t$(x)=r$(x)+": "+zr$(x)+n$(x)
+ 1570 goto1590
+ 1580 t$(x)=r$(x)+": "+n$(x)
+ 1590 l=len(t$(x))
+ 1600 fory=1tol
+ 1610 m$(x,y)=mid$(t$(x),y,1)
+ 1620 print"{up}"tab(y-1)m$(x,y)
+ 1630 ifm$(x,y)=chr$(32)then1660
+ 1640 ifm$(x,y)=chr$(46)then1670
+ 1650 gosub1920
+ 1660 forw=1tog*20:nextw
+ 1670 nexty
+ 1680 forw=0tog*20:nextw
+ 1690 forv=0tolf:print:nextv
+ 1700 nextx
+ 1710 wait198,1
+ 1720 forz=1to25:print:forw=1tog:nextw:nextz:poke198,0
+ 1730 wait198,1:print"{clr}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}Wiederholung?"
+ 1740 geta$:ifa$=""then1740
+ 1750 ifa$="j"then230
+ 1760 ifa$="n"thensys64738
+ 1770 goto1740
+ 1780 rem *************************
+ 1790 rem       unterprogramm
+ 1800 rem         farbnamen
+ 1810 rem *************************
+ 1820 print"{clr}":forz=0to15
+ 1830 readf$
+ 1840 printz" = "f$
+ 1850 nextz:restore:return
+ 1860 dataschwarz,weiss,rot,tuerkis,violett,gruen,blau,gelb,orange,braun,hellrot
+ 1870 datagrau 1,grau 2,hellgruen,hellblau,grau 3
+ 1880 rem *************************
+ 1890 rem       unterprogramm
+ 1900 rem       tonerzeugung
+ 1910 rem *************************
+ 1920 ifwa=0thenreturn
+ 1930 pokel,15
+ 1940 pokea,1*16+5
+ 1950 pokeh,0*16+0
+ 1960 pokefh,hi:pokefl,lo
+ 1970 pokewe,wa
+ 1980 fort=1to030:nextt
+ 1990 pokewe,0
+ 2000 return
+

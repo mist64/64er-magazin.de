@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Sprites ohne PEEK und POKE</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Phillip Herzog, dm">
+    <meta name="64er.issue" content="Sonderheft 11">
+    <meta name="64er.pages" content="6-8">
+    <meta name="64er.head1" content="Grafik">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Grafik">
+    <meta name="64er.index_category" content="Listings zum Abtippen|Grafik">
+    <meta name="64er.id" content="sprite-basic">
+</head>
+
+<body>
+    <article>
+        <h1>Sprites ohne PEEK und POKE</h1>
+        <p class="intro">Ärgern Sie sich nicht mehr bei der Programmierung von Sprites. Mit »Sprite-Basic« geht alles viel leichter und schneller.</p>
+
+        <p>Das Basic V2 des Commodore 64 bietet keine besonderen Befehle zur Steuerung von Sprites an, wie sie zum Beispiel im Basic 7.0 des C 128 vorhanden sind. Man muß alles durch umständliche PEEKs und POKEs steuern. Die hier abgedruckte Befehlserweiterung schafft Abhilfe. Sie ist speziell auf den Umgang mit Sprites ausgelegt.</p>
+
+        <p>Vom Hyperscreen über interruptgesteuerte Spritebewegung, der komfortablen Erstellung des Bitmusters bis hin zum Drehen und Spiegeln von Sprites ist ein Befehl vorhanden.</p>
+
+        <h3>Die Befehle</h3>
+
+        <p>Vor jedem »Sprite-Basic«-Befehl steht ein Pfeil nach links. Wenn nach einer IF..THEN-Anweisung ein »Sprite-Basic«-Befehl steht, muß nach THEN ein Doppelpunkt stehen.</p>
+
+        <p>In der folgenden Anleitung bedeutet SNR Sprite-Nummer. Diese kann Wertigkeiten von 0 bis 7 annehmen. Die anderen Werte können, wenn nicht anders angegeben, bis maximal 255 betragen.</p>
+
+        <p>← <strong>N,SNR</strong> – Schaltet ein Sprite ein</p>
+
+        <p>← <strong>F,SNR</strong> – Schaltet ein Sprite aus</p>
+
+        <p>← <strong>E(X/Y),SNR</strong> – Vergrößert ein Sprite in X/Y-Richtung. Beispiel: EX,3</p>
+
+        <p>← <strong>D(X/Y),SNR</strong> – Verkleinert ein Sprite in X/Y-Richtung. Beispiel: DY,2</p>
+
+        <p>← <strong>C,SNR,Farbe</strong> – Hiermit läßt sich ein Sprite einfärben. Die Werte für die Farbe bewegen sich von 0 bis 15</p>
+
+        <p>← <strong>M,SNR</strong> – Der Multicolor-Modus für das jeweilige Sprite wird aktiviert</p>
+
+        <p>← <strong>H,SNR</strong> – Schaltet das betreffende Sprite wieder in den einfarbigen Modus zurück</p>
+
+        <p>← <strong>B,SNR</strong> – Der Text hat Priorität vor dem angewählten Sprite</p>
+
+        <p>← <strong>S,SNR</strong> – Das selektierte Sprite hat Vorrang vor den Hintergrundzeichen</p>
+
+        <p>← <strong>U,FARBE1,FARBE2</strong> – setzt die Multicolor-Farben für alle Sprites</p>
+
+        <p>← <strong>O,X,Y,Z</strong> – Setzt die Bildschirmfarben: X ist die Rahmenfarbe, Y steht für den Hintergrund und Z spricht die Zeichenfarbe an</p>
+
+        <p>← <strong>I,SNR,BLOCK</strong> – Setzt die Blockzeiger für ein Sprite</p>
+
+        <p>← <strong>X</strong> – Initialisiert »Sprite-Basic« neu. Alle Sprites, Sprite-Bewegungen, Positionen und so weiter werden auf Null zurückgesetzt</p>
+
+        <p>← <strong>A</strong> – Schaltet den Bewegungsinterrupt aus. Dies ist sehr nützlich, wenn mehrere Sprites zu einer Figur gehören und genauso gleichzeitig laufen müssen. In diesem Fall ist der Interrupt mit A abzuschalten, dann der W-Befehl zu benutzen und danach der Interrupt mit J wieder zu aktivieren</p>
+
+        <p>← <strong>J</strong> – Aktiviert den Bewegungsinterrupt</p>
+
+        <p>← <strong>Q</strong> – Entspricht einem RESET (SYS 64738)</p>
+
+        <p>← <strong>Y</strong> – Führt ein RE-NEW durch</p>
+
+        <p>← <strong>W,SNR,XS,YS,XV,YV</strong> – Bewegt ein Sprite mit der Schrittweite XS waagerecht und läßt dann XV Interrupts aus. Bei der senkrechten Bewegung gilt Schrittweite YS und Verzögerung YV</p>
+
+        <p>Beispiele zum W-Befehl:</p>
+
+        <p>W,0,1,1,0,1: Setzt Sprite 0 jeden Interrupt um einen Schritt nach rechts und jeden zweiten Interrupt um einen Schritt nach unten. Will man ein Sprite nach oben oder links laufen lassen, errechnet sich die Schrittweite folgendermaßen: 256-XS beziehungsweise 256-YS. Das heißt: W,1,255,0,2,0 bewegt Sprite 1 jeden dritten Interrupt um einen Schritt nach oben.</p>
+
+        <p>← <strong>P,SNR,X,Y</strong> – Setzt ein Sprite auf die Position X/Y. Der Wert X darf von 0 bis 511 betragen, der von Y kann, je nachdem ob der Hyperscreen ein- oder ausgeschaltet ist, entweder von 0 bis 255 oder von 0 bis 511 betragen</p>
+
+        <p>←@ – Schaltet den Hyperscreen ab. Die Y-Koordinate der Sprites reicht automatisch nur noch bis 255</p>
+
+        <p>←<strong>£</strong> – Aktiviert den Hyperscreen. Die Y-Koordinate eines Sprites reicht nun bis zu 511</p>
+
+        <p>←← <strong>A$</strong> – Setzt das Bitmuster für den Hyperscreen. Der String kann auch als Variable stehen. ».« bedeutet Bit nicht gesetzt, »*« steht für ein gesetztes Bit. Der String muß acht Zeichen lang sein</p>
+
+        <p>← <strong>L,X,Y</strong> – Füllt den Spriteblock X mit dem Wert Y</p>
+
+        <p>← <strong>R,X</strong> – Setzt den Spritezeiger für die Befehle G, T, K, V und Z auf den Block X</p>
+
+        <p>← <strong>G A$</strong> – Setzt das Bitmuster für ein einfarbiges Sprite. »*« bedeutet Bit gesetzt, ».« Bit nicht gesetzt. Danach wird der Sprite-DATA-Zeiger um drei erhöht, das heißt, der folgende G-Befehl stellt die nächste Sprite-Zeile dar. Am Ende eines Sprites wird das Leerbyte 63 ($3F) automatisch übersprungen und der Sprite-DATA-Zeiger auf den nächsten Block gestellt. Der String muß 24 Zeichen lang sein</p>
+
+        <p>← <strong>T A$</strong> – Gleichlautend wird hiermit ein Multicolor-Sprite definiert. In dem String bedeutet »A« Multicolor-Farbe 1, »B« Spritefarbe, »C« Multicolor-Farbe 2 und ».« nicht gesetzt. Der String muß die Länge 12 besitzen. Sonst gilt das gleiche wie beim G-Befehl. Beispiel: T"...AABCBAA.."</p>
+
+        <p>← <strong>K</strong> – Spiegelt den mit R eingestellten Spriteblock zur waagerechten Achse</p>
+
+        <p>← <strong>V</strong> – Spiegelt den mit R eingestellten Spriteblock zur senkrechten Achse</p>
+
+        <p>← <strong>Z</strong> – Dreht den mit R eingestellten Spriteblock um 90 Grad. Die drei rechten Spalten des Sprites gehen verloren. Achtung! Zweimal Z oder K und V sind nicht das gleiche!</p>
+
+        <h3>Die USR(X)-Funktion</h3>
+
+        <p>Bei X von 0 bis 15: Kollisionsabfrage X=A*8+SNR<br>Wenn A=0 dann Sprite-Sprite-Kollisionsabfrage<br>Wenn A=1 dann Sprite-Hintergrund-Kollisionsabfrage</p>
+
+        <p>Das Ergebnis ist 1, wenn seit der letzten Abfrage eine Kollision stattgefunden hat und 0, falls nicht<br>Bei X von 16 bis 255: Joystickabfrage X=16+A*2+B</p>
+
+        <p>Wenn A=1, dann waagerechte Abfrage. Sehr gut mit dem W-Befehl einzusetzen, da Ergebnis=0 wenn keine Joystickbewegung, 1 bei rechts und 255 bei Bewegung nach links<br>Beispiel: W,1,USR(18),USR(16),0,0<br>Wenn A=1 dann senkrechte Abfrage<br>Bei B=0 Abfrage Port 2<br>Oder B=1 dann Abfrage Port 1<br>Bei X von 256 bis 271: Positionsabfrage eines Sprites X=256+SNR*2+A</p>
+
+        <p>Wenn A=0 dann X-Koordinate. Das Ergebnis kann Werte zwischen 0 und 511 annehmen</p>
+
+        <p>Falls A=1 dann Y-Koordinate. Das Ergebnis bewegt sich zwischen 0 und 255</p>
+
+        <p>Bei X von 272 bis 65535: PEEK immer aus dem RAM</p>
+
+        <h3>Eingabehinweise zum Programm</h3>
+
+        <p>Bitte geben Sie zuerst Listing 1 (»Spritebasic V3«) mit dem MSE ein und speichern Sie es. Listing 2 müssen Sie nicht unbedingt eingeben, es ist nur ein Demo-Programm.</p>
+
+        <p>Gestartet wird »Sprite-Basic« einfach mit RUN. Nach einem RESET ist »Sprite-Basic« mit SYS 51243 ($C82B) wieder zum Leben zu erwecken. »Sprite-Basic« selbst belegt den Bereich von 51236 ($C824) bis 53198 ($CFCE). Der Sprite-Zeiger liegt bei 253/254 ($FD/$FE). Die Adresse 2 wird bei den Befehlen V, K, Z, G und T belegt, 251/252 ($FB/$FC) ist bei L in Betrieb. In 53199 bis 53247 ($CFCF bis $CFFF) sind die W-Parameter gespeichert, die V-, Z- und K-Werte belegen 49152 bis 49214 ($C000 bis $C03E).</p>
+
+        <p>Der Vektor 776/777 ($0308/$0309) wurde für die Befehlserkennung verbogen. Der IRQ-Zeiger in 788/789 ($0314/$0315) zeigt auf die neue IRQ-Routine. Nebenbei wurden auch noch der USR-Vektor in 785/786 ($0311/$0312) und der RESTORE-Vektor bei 792/793 ($0318/$0319) verbogen.</p>
+
+        <address class="author">(Phillip Herzog/dm)</address>
+
+        <figure>
+            <pre data-filename="spritebasic v3.prg" data-name="Spritebasic V3" data-mse=mse1></pre>
+            <figcaption>Listing 1. »Sprite-Basic V3«. Bitte mit dem MSE eingeben</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="spritebasic v3.prg" data-name="Spritebasic V3"></div>
+
+        <figure>
+            <pre data-filename="spriteb. v3 demo" data-name="Spritebasic V3 Demo" data-range="90-1420"></pre>
+            <figcaption>Listing 2. Dieses Demo-Programm zeigt die Fähigkeit von »Sprite-Basic V3«</figcaption>
+        </figure>
+    </article>
+</body>
+
+</html>

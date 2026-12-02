@@ -1,0 +1,67 @@
+
+
+;aktiv filter.prg ==0801==
+  100 rem berechnung von aktiven filtern
+  110 pi=3.1415926536
+  120 print"{clr}"chr$(14)tab(5)"Berechnung von aktiven Filtern"
+  130 print"{down}{down}   {rvon}T{rvof}iefpass, {rvon}H{rvof}ochpass oder {rvon}B{rvof}andpass ?"
+  140 geta$:ifa$=""then140
+  150 ifa$="t"then1000
+  160 ifa$="h"then2000
+  170 ifa$="b"then3000
+  180 goto140
+ 1000 rem berechnung tiefpass
+ 1010 print"{clr}Tiefpass:":print
+ 1020 input"Grenzfrequenz [kHz]:";fo
+ 1030 input"Verstaerkung :";v
+ 1040 input"Kondensator C2 [nF]:";c2
+ 1050 print
+ 1060 fo=fo*10^3:c2=c2*10^(-9):v=int(v)
+ 1070 r1=(sqr(2)/(4*pi*fo*c2*v))
+ 1080 print"Widerstand R1 :";int(r1);"Ohm"
+ 1090 r2=int(v*r1/v+1)
+ 1100 print"Widerstand R2 :";int(r2);"Ohm"
+ 1110 r3=v*r1
+ 1120 print"Widerstand R3 :";int(r3);"Ohm"
+ 1130 c1=2*c2*(v+1)*10^9:c2=c2*10^9
+ 1140 print"Kondensator C1 :";c1;"nF"
+ 1150 print"Kondensator C2 :";c2;"nF"
+ 1160 goto4000
+ 2000 rem berechnung hochpass
+ 2010 print"{clr}Hochpass:":print
+ 2020 input"Grenzfrequenz [kHz]:";fo
+ 2030 input"Verstaerkung :";v
+ 2040 input"Kondensatoren C1=C2 [nF]:";c1
+ 2050 print
+ 2060 fo=fo*10^3:c1=c1*10^(-9):c2=c1:v=int(v)
+ 2070 r1=int(sqr(2)/(2*pi*fo*c1*(2+1/v)))
+ 2080 print"Widerstand R1 :";r1;"Ohm"
+ 2090 r2=int((v+1)/(sqr(2)*pi*fo*c1))
+ 2100 print"Widerstand R2 :";r2;"Ohm"
+ 2110 c3=(c2/v)*10^9:c1=c1*10^9
+ 2120 print"Kondensator C1 :";c1;"nF"
+ 2130 print"Kondensator C1 :";c1;"nF"
+ 2140 print"Kondensator C3 :";c3;"nF"
+ 2150 goto4000
+ 3000 rem berechnung bandpass
+ 3010 print"{clr}Bandpass:":print
+ 3020 input"Mittenfrequenz [kHz]:";fo
+ 3030 input"Bandbreite :";b
+ 3040 input"Verstaerkung :";v
+ 3050 input"Kondensatoren C1=C2 [nF]:";c1
+ 3060 print
+ 3070 fo=fo*10^3:c1=c1*10^(-9):c2=c1:v=int(v)
+ 3080 r1=int(1/(2*pi*c1*b*v))
+ 3090 print"Widerstand R1 :";r1;"Ohm"
+ 3100 r2=int(1/(((2*fo^2)/b^2-v)*2*pi*c1*b))
+ 3110 print"Widerstand R2 :";r2;"Ohm"
+ 3120 r3=int(1/(pi*c1*b))
+ 3130 print"Widerstand R3 :";r3;"Ohm"
+ 3140 c1=c1*10^9
+ 3150 print"Kondensator C1 :";c1;"nF"
+ 3160 print"Kondensator C2 :";c1;"nF"
+ 4000 print"{down}{down}Wollen Sie neue Werte eingeben (J/N) ?"
+ 4010 geta$:ifa$=""then4010
+ 4020 ifa$="j"thenrun
+ 4030 end
+

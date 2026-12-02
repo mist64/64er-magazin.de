@@ -1,0 +1,368 @@
+
+
+;klima 64_a.prg ==0801==
+    1 ifpeek(56)<>143thenpoke56,143:poke52,143:clr:load"hardcopy",8,1
+    2 :
+   10 rem ************************
+   12 rem * klima 64 version 2.0 *
+   14 rem * matthias kriesell    *
+   16 rem * ostpreussenstrasse 6 *
+   18 rem * 3057 neustadt a.r.   *
+   20 rem * tel.: 05032/5880     *
+   22 rem ************************
+   24 :
+  100 rem *** m-routinen ****************
+  102 in=49152:cl=49397:an=49460
+  104 au=49479:pr=50688:pl=50746
+  106 li=50761:ch=49254:fo=2159
+  108 :
+  200 rem *** initialisieren ************
+  202 sys49152:rem pr.i/o aktivieren
+  204 c1$=chr$(13):c2$=chr$(20)
+  206 op$="daten,l,"+chr$(38)
+  208 qw=255:dimqq$(qw)
+  210 dimt(12),n(12),r(12),mo$(12)
+  212 fori=1to12:readmo$(i):next
+  214 z$=chr$(0)
+  216 h4$="Erfa\te Orte ausgeben"
+  218 xl=174:xh=175:ya=176:z=130
+  220 bw$="Bitte w@hlen Sie:"
+  222 c$(0)="                                                            "
+  224 c$(1)="      "
+  226 poke650,128
+  900 rem *** erste indizierung *********
+  902 open1,8,15:sv=0:gosub7020
+  904 :
+ 1000 rem *** hauptmenu ****************
+ 1002 gosub7000
+ 1004 syspr,132,4,"Hauptmenu"
+ 1006 syspr,115,7,bw$
+ 1008 syspr,101,9,"1) Klimawerte eingeben"
+ 1010 syspr,100,11,"2) Klimadiagramm erstellen"
+ 1012 syspr,100,13,"3) Hilfsprogramme"
+ 1014 syspr,100,15,"4) Programm beenden"
+ 1016 a=17:w$="4":gosub8050
+ 1018 onagoto2000,3000,1200,1100
+ 1020 :
+ 1100 rem *** programm beenden *********
+ 1102 gosub7000
+ 1104 syspr,112,4,"Programm beenden"
+ 1106 a=7:gosub8070:ifnotathen1000
+ 1108 gosub7060
+ 1110 close1:poke53281,0:print"{blk}{clr}":sysau:sys64738
+ 1112 :
+ 1200 rem *** hilfsprogramme ***********
+ 1202 gosub7000
+ 1204 syspr,118,4,"Hilfsprogramme"
+ 1206 syspr,115,7,bw$
+ 1208 syspr,101,9,"1) Klimawerte ausgeben"
+ 1210 syspr,100,11,"2) Klimawerte @ndern"
+ 1212 syspr,100,13,"3) "+h4$
+ 1214 syspr,100,15,"4) Datei aktualisieren"
+ 1216 syspr,100,17,"5) Andere Datendiskette indizieren"
+ 1218 syspr,100,19,"6) Neue Datei anlegen"
+ 1220 syspr,100,21,"7) Zur^ck zum Hauptmenu"
+ 1222 w$="7":a=23:gosub8050
+ 1224 onagoto1300,1350,1400,1250,1270,1500,1000
+ 1226 :
+ 1250 rem *** datei aktualisieren ******
+ 1252 gosub7000
+ 1254 syspr,108,4,"Datei aktualisieren"
+ 1256 gosub7080
+ 1258 goto1200
+ 1260 :
+ 1270 rem *** andere diskette **********
+ 1272 gosub7000
+ 1274 syspr,92,4,"Andere Diskette indizieren"
+ 1276 gosub7060
+ 1278 gosub7020
+ 1280 goto1200
+ 1282 :
+ 1300 rem *** ausgabe ******************
+ 1302 gosub7000
+ 1304 syspr,105,4,"Klimawerte ausgeben"
+ 1306 gosub7130:ifd=0then1200
+ 1308 gosub2100
+ 1310 gosub8080:goto1200
+ 1312 :
+ 1350 rem *** aendern ******************
+ 1352 gosub7000
+ 1354 syspr,110,4,"Klimawerte @ndern"
+ 1356 gosub7130:ifd=0then1200
+ 1358 gosub2100:gosub2200
+ 1360 gosub2400:goto1200
+ 1362 :
+ 1400 rem *** orte ausgeben ************
+ 1402 i=0
+ 1404 gosub7000
+ 1406 syspr,101,4,"Erfa\te Orte ausgeben"
+ 1408 ifqq=0thensyspr,0,7,"Keine Orte erfa\t.":gosub8000:goto1200
+ 1410 i=i+1:syspr,0,6+i-int((i-1)/10)*10,qq$(i):ifi=qqthen1420
+ 1412 ifint(i/10)<>i/10then1410
+ 1414 i=i+1:syspr,160,6+i-int((i-1)/10)*10,qq$(i):ifi=qqthen1420
+ 1416 ifint(i/10)<>i/10then1414
+ 1418 pokeya,20:gosub8080:goto1404
+ 1420 pokeya,20:gosub8080:goto1200
+ 1422 :
+ 1500 rem *** datei anlegen ************
+ 1501 gosub7000
+ 1502 syspr,110,4,"Neue Datei anlegen"
+ 1503 gosub7060
+ 1504 gosub7000
+ 1505 syspr,110,4,"Neue Datei anlegen"
+ 1506 syspr,0,7,"Bitte legen Sie eine formatierte Diskette in"
+ 1508 syspr,0,9,"Laufwerk #0. Diese Diskette wird eine k^nftige"
+ 1510 syspr,0,11,"Datendiskette."
+ 1512 syspr,0,13,"Fertig"
+ 1514 gosub8030:ifnotathen1200
+ 1516 print#1,"i":gosub8010:ifa<>0thenclr:run
+ 1518 print#1,"m-r"+chr$(250)+chr$(2)+chr$(3):get#1,a$,b$,b$
+ 1520 a=asc(a$+z$)+256*asc(b$+z$)
+ 1522 ifa>200then1534
+ 1524 syspr,0,16,"Auf der eingelegten Diskette ist nicht"
+ 1526 syspr,0,18,"mehr gen^gend Speicherraum vorhanden."
+ 1528 syspr,0,20,"Andere Diskette probieren"
+ 1530 gosub8030:ifnotathenclr:run
+ 1532 goto1500
+ 1534 open2,8,2,op$
+ 1536 print#1,"p"+chr$(2)+chr$(qw)+z$+z$
+ 1538 input#1,a,a$,a1,a2:ifa<>0then1546
+ 1540 syspr,0,16,"Auf der eingelegten Diskette befindet sich"
+ 1542 syspr,0,18,"bereits eine 'Klima 64'-Datei."
+ 1544 goto1528
+ 1546 syspr,0,16,"Bitte warten..."
+ 1548 print#2,chr$(255)
+ 1550 close2:input#1,a,a$,a1,a2:clr:run
+ 1552 :
+ 2000 rem *** werte eingeben ***********
+ 2002 gosub7000
+ 2004 syspr,110,4,"Klimawerte eingeb{f4}n"
+ 2006 ot$=""
+ 2008 fori=1to12:t(i)=0:n(i)=0:next
+ 2010 gosub2100:gosub2200
+ 2012 gosub7000
+ 2014 syspr,110,4,"Klimawerte eingeben"
+ 2016 syspr,0,7,ot$+" erfassen"
+ 2018 gosub8030:ifnotathen1000
+ 2020 qq=qq+1:d=qq:gosub2400:goto1000
+ 2022 :
+ 2100 rem *** formular *****************
+ 2102 syspr,0,7,"Ort:"+ot$
+ 2104 syspr,2,9,"Monat         Temp.":syspr,113,9,"ND."
+ 2106 sysli,0,69,155,69
+ 2108 sysli,0,81,155,81
+ 2110 sysli,0,189,155,189
+ 2112 sysli,0,69,0,189
+ 2114 sysli,67,69,67,189
+ 2116 sysli,111,69,111,189
+ 2118 sysli,155,69,155,189
+ 2120 fori=1to12
+ 2122 syspr,2,10+i,mo$(i)
+ 2124 syspr,69,10+i,mid$(str$(t(i)),2)
+ 2126 syspr,113,10+i,mid$(str$(n(i)),2)
+ 2128 next
+ 2130 return
+ 2132 :
+ 2200 rem *** eingabe/aendern **********
+ 2202 w$=ot$:w=20:x=20:y=7:gosub7100:ot$=x$
+ 2204 fori=1to12
+ 2206 w$=mid$(str$(t(i)),2):w=3:x=69:y=10+i:gosub7100:t(i)=val(x$)
+ 2208 next
+ 2210 fori=1to12
+ 2212 w$=mid$(str$(n(i)),2):w=3:x=113:y=10+i:gosub7100:n(i)=val(x$)
+ 2214 next
+ 2216 syspr,2,24,"Sind alle Angaben korrekt"
+ 2218 gosub8030:ifnotathen2202
+ 2220 return
+ 2222 :
+ 2400 rem *** ort abspeichern **********
+ 2402 qq$(d)=ot$:sv=0
+ 2404 open2,8,2,op$
+ 2406 a$="":fori=1to12
+ 2408 a$=a$+chr$(50+t(i))+chr$(n(i)and255)+chr$(n(i)/256)
+ 2410 next
+ 2412 print#1,"p"+chr$(2)+chr$(d)+z$+z$
+ 2414 print#2,a$
+ 2416 close2
+ 2418 return
+ 2420 :
+ 3000 rem *** diagramm *****************
+ 3002 gosub7000
+ 3004 syspr,92,4,"Klimadiagramm erstellen"
+ 3006 gosub7130:ifd=0then1000
+ 3007 sysfo
+ 3008 syspr,0,0,ot$+", Klima"
+ 3014 fori=1to12:r(i)=n(i):ifn(i)>100thenr(i)=100+((n(i)-100)/10)
+ 3016 next
+ 3018 t(0)=(t(1)+t(12))/2
+ 3020 r(0)=(r(1)+r(12))/2
+ 3022 sysli,13,z-t(0)*2,18,z-t(1)*2
+ 3024 sysli,13,z-r(0),18,z-r(1)
+ 3026 fori=2to12
+ 3028 sysli,8+(i-1)*10,z-t(i-1)*2,8+i*10,z-t(i)*2
+ 3030 sysli,8+(i-1)*10,z-r(i-1),8+i*10,z-r(i)
+ 3032 next
+ 3034 sysli,128,z-t(12)*2,133,z-t(0)*2
+ 3036 sysli,128,z-r(12),133,z-r(0)
+ 3038 fori=1to12
+ 3040 ifr(i)>t(i)*2thensysli,8+i*10,z-r(i),8+i*10,z-t(i)*2:goto3046
+ 3042 ifint(r(i)/5)=int(t(i)*2/5)then3046
+ 3044 forj=int(r(i)/5+.5)*5+2.5to(t(i)*2)-2.5step5:syspl,8+i*10,z-j:next
+ 3046 next
+ 3048 fori=2to12:r=(r(i-1)+r(i))/2:t=t(i-1)+t(i)
+ 3050 ifr>tthensysli,3+i*10,z-r,3+i*10,z-t:goto3056
+ 3052 ifint(r/5)=int(t/5)then3056
+ 3054 forj=int(r/5+.5)*5+2.5tot-2.5step5:syspl,3+i*10,z-j:next
+ 3056 next
+ 3058 fori=1to11
+ 3060 dr=(r(i+1)-r(i))/10
+ 3062 forj=0to9:a=8+i*10+j
+ 3064 if(j*dr)+r(i)>100thensysli,a,30,a,130-(int(j*dr+.5)+r(i))
+ 3066 next:next
+ 3068 dr=(r(1)-r(0))/10
+ 3070 forj=5to9:a=8+j
+ 3072 if(j*dr)+r(0)>100thensysli,a,30,a,130-(int(j*dr+.5)+r(0))
+ 3074 next
+ 3076 dr=(r(0)-r(12))/10
+ 3078 forj=0to5:a=128+j
+ 3080 if(j*dr)+r(12)>100thensysli,a,30,a,130-(int(j*dr+.5)+r(12))
+ 3082 next
+ 3084 :
+ 3200 a=0:tl=50:th=-50:nl=9999:nh=0
+ 3202 s1=0:s2=0:fori=1to12
+ 3204 ifn(i)>2*t(i)thena=a+1
+ 3206 ift(i)<tlthentl=t(i):t1=i
+ 3208 ift(i)>ththenth=t(i):t2=i
+ 3210 ifn(i)<nlthennl=n(i):n1=i
+ 3212 ifn(i)>nhthennh=n(i):n2=i
+ 3214 s1=s1+t(i):s2=s2+n(i)
+ 3216 next:a=int(a*100/12)
+ 3217 iftl<0thensysli,13,z,13,z-tl*2:fori=ztoz-tl*2step10:syspl,12,i:next
+ 3218 syspr,170,3,"Statistik"
+ 3220 syspr,170,5,"Humides Klima:"+str$(a)+" %"
+ 3222 syspr,170,6,"Arrides Klima:"+str$(100-a)+" %"
+ 3224 syspr,170,7,"Temperaturen:"
+ 3226 syspr,170,8,"Min.:"+str$(tl)+" ("+mo$(t1)+")"
+ 3228 syspr,170,9,"Max.:"+str$(th)+" ("+mo$(t2)+")"
+ 3230 syspr,170,10,"Durchschnitt:"+str$(int(s1/12))
+ 3232 syspr,170,11,"Niederschlag:"
+ 3234 syspr,170,12,"Min.:"+str$(nl)+" mm ("+mo$(n1)+")"
+ 3236 syspr,170,13,"Max.:"+str$(nh)+" mm ("+mo$(n2)+")"
+ 3238 syspr,170,14,"Durchschnitt:"+str$(int(s2/12))+" mm"
+ 3240 syspr,170,15,"Gesamt:"+str$(s2)+" mm"
+ 3242 pokeya,22:gosub8080
+ 3244 goto1000
+ 3246 :
+ 7000 rem *** titel ********************
+ 7002 syscl
+ 7004 sysli,100,8,220,8
+ 7006 syspr,112,0,"Klimadiagramm 64"
+ 7008 syspr,64,2,"  Written 1986 by Matthias Kriesell"
+ 7010 return
+ 7012 :
+ 7020 rem *** indizieren ***************
+ 7022 gosub7000
+ 7024 syspr,107,4,"Diskette indizieren"
+ 7026 syspr,0,7,"Bitte legen Sie eine Dateindiskette in Laufwerk #0."
+ 7028 a=9:gosub8000
+ 7030 print#1,"i"
+ 7032 gosub8010:ifathenreturn
+ 7034 open2,8,2,"index,p,r"
+ 7036 input#2,qq:ifqq>0then7050
+ 7038 input#1,a,a$,a1,a2:close2
+ 7040 syspr,0,12,"Achtung !  Es sind noch keine Klimawerte auf der"
+ 7042 syspr,0,14,"eingelegten Diskette abgespeichert."
+ 7044 syspr,0,16,"Wollen Sie eine andere Diskette indizieren"
+ 7046 gosub8030:ifathen7020
+ 7048 return
+ 7050 syspr,0,12,"Anzahl der bisher erfa\ten Orte:"+str$(qq)
+ 7052 fori=1toqq:input#2,qq$(i):next
+ 7054 close2:sv=1:return
+ 7056 :
+ 7060 rem *** test auf aktuell *********
+ 7062 ifsvthenreturn
+ 7064 a=peek(ya)
+ 7066 syspr,0,a+3,"Achtung !  Die Indexdatei ist nicht mehr aktuell."
+ 7068 syspr,0,a+5,"Soll sie aktualisiert werden"
+ 7070 gosub8030:ifnotathenreturn
+ 7072 :
+ 7080 rem *** aktualisieren ************
+ 7082 a=peek(ya)
+ 7084 syspr,0,a+3,"Die Datei wird nun aktualisiert, bitte warten Sie.
+ 7086 syspr,0,a+5,"(Diskette im Laufwerk belassen, sonst Datenverlust !!)"
+ 7088 print#1,"s0:index":input#1,a
+ 7090 ifqq=0thenreturn
+ 7092 open2,8,2,"index,p,w":print#2,qq
+ 7094 fori=1toqq:print#2,qq$(i):next
+ 7096 close2:return
+ 7098 :
+ 7100 rem *** eingaberoutine ***********
+ 7102 x$="":a=0:syspr,x,y,c$(-(w<5))
+ 7104 pokexl,x:pokexh,-(x>255):pokeya,y
+ 7106 a1=peek(xl):a2=peek(xh)
+ 7108 poke780,219:sysch
+ 7110 pokexl,a1:pokexh,a2
+ 7112 geta$:ifa$="="thenifa=0thenifw$<>""thenx$=w$:a=len(x$):syspr,x,y,x$:return
+ 7114 ifa$=c1$thenifa>0thenpoke780,32:sysch:return
+ 7116 ifa$=c2$thenifa>0then7102
+ 7118 ifa$=chr$(34)ora=wthen7112
+ 7120 ifa$="^"ora$="\"then7124
+ 7122 ifa$<" "ora$>"z"thenifa$<"A"ora$>"Z"then7112
+ 7124 x$=x$+a$:a=a+1:poke780,asc(a$):sysch:goto7106
+ 7126 :
+ 7130 rem *** ort holen ****************
+ 7132 ifqq=0thend=0:syspr,0,7,"Keine Orte erfa\t.":goto8000
+ 7134 syspr,0,7,"Ort:":w$="":w=20:x=20:y=7:gosub7100:ot$=x$
+ 7136 d=0
+ 7138 d=d+1:ifd<=qqthenifot$<>qq$(d)then7138
+ 7140 ifd>qqthend=0:syspr,0,9,"Ort nicht erfa\t.":goto8000
+ 7142 open2,8,2,op$
+ 7144 print#1,"p"+chr$(2)+chr$(d)+z$+z$
+ 7146 fori=1to12
+ 7148 get#2,a$,b$,c$:t(i)=asc(a$+z$)-50
+ 7150 n(i)=asc(b$+z$)+256*asc(c$+z$)
+ 7152 next:close2:return
+ 7154 :
+ 8000 rem *** "return" *****************
+ 8002 syspr,0,peek(ya)+2,"Dr^cken Sie [RETURN]."
+ 8004 geta$:ifa$<>chr$(13)then8004
+ 8006 return
+ 8008 :
+ 8010 rem *** fehlerkanal lesen ********
+ 8012 input#1,a,a$,a1,a2
+ 8014 ifa=0ora=50thenreturn
+ 8016 b=peek(ya)
+ 8018 syspr,0,b+3,"Disk-Error #"+mid$(str$(a),2)+": "+a$
+ 8020 a=b+5:goto8000
+ 8022 :
+ 8030 rem *** "ja/nein" ****************
+ 8032 syspr,peek(xl)+256*peek(xh),peek(ya)," (J/N) ?"
+ 8034 geta$:ifa$<>"j"anda$<>"n"then8034
+ 8036 poke780,asc(a$)+32:sysch
+ 8038 a=(a$="j"):return
+ 8040 :
+ 8050 rem *** wahl *********************
+ 8052 syspr,115,a,"Ihre Wahl (1-"+w$+"):"
+ 8054 geta$:ifa$<"1"ora$>w$then8054
+ 8056 poke780,asc(a$):sysch
+ 8058 a=val(a$) :return
+ 8060 :
+ 8070 rem *** "sicher ?" ***************
+ 8072 syspr,98,a,"Sind Sie sicher"
+ 8074 goto8030
+ 8076 :
+ 8080 rem *** hardcopy *****************
+ 8082 syspr,0,peek(ya)+2,"Hardcopy erstellen"
+ 8084 gosub8030:ifnotathenreturn
+ 8086 syspr,0,peek(ya),c$(0)
+ 8088 rem ***********************
+ 8090 rem * ggf. hardcopyaufruf *
+ 8092 rem * abaendern. vgl.text *
+ 8094 rem ***********************
+ 8096 sys36864:return
+ 8098 :
+ 9000 rem *** daten ********************
+ 9002 data "Januar","Februar","M@rz","April","Mai","Juni","Juli","August"
+ 9004 data "September","Oktober","November","Dezember"
+ 9006 :
+

@@ -1,0 +1,18 @@
+# SH11 -- marks seen in placed figures by the step-150 readers (2026-11-29 10:54), held for the marks census (owner input 3).
+# Not changed: whether each is dirt, a previous hand or the plate is the census's question.
+# crop        page  crop origin in masters600  what
+72-4b.png     078   078 +2579+4783 (1017x643)                       axis label prints "6_K" (b_K meant): plate typo or mark
+172-4.png     174   174 +214+495 (1212x582)                         a "C" set above R2
+172-5.png     174   174 +2453+493 (1202x584)                        a speck inside the op-amp box
+partner MSE  144   row 34b1 (left column, ~y 1179)                   bytes read a3 27 (3 blind readings) compute sum 61; the plate prints e3: a byte or the sum misprinted (reviewed/partner-gepackt-proof.txt)
+partner MSE  141   row 21f1 (right column, ~y 5118)                  byte 8 printed with a broken first glyph (read 5f); the sum allows only bf, shipped as bf SUM-DERIVED
+# --- 72 Modulator TEMP: the issue disagrees with itself (owner 2026-12-01 "72 remove FT"; r300 46cbd8f9: not ours, a print error, no page note)
+modulator    110-114  Listing 6 (pp112-114, source) line 1240 "TEMP = $FF" and the object byte FF at all ten TEMP instructions:
+                      2120 C0BA STA, 2150 C0BF SBC, 4160 C245 STA, 4210 C24F LSR, 6050 C3C2 STA, 6140 C3D0 ORA,
+                      6350 C3F1 STA, 6380 C3F7 SBC, 6400 C3FC STX, 6420 C401 SBC.
+                      Listing 4 (pp110-111, MSE) prints 02 at all ten operand bytes, each looked at on the page:
+                      $C0BB/$C0C0 (rows c0b5, c0bd, p110), $C246/$C250 (rows c245, c24d, p110), $C3C3 (row c3bd, p111),
+                      $C3D1 (c3cd), $C3F2 (c3ed), $C3F8 (c3f5), $C3FD/$C402 (c3fd, p111).
+                      prg/modulator.prg (SH11 disk) and 8504's disk carry 02 at all ten; the download is the disk file and
+                      matches Listing 4.  Mechanism (r300): TEMP is written inside the IRQ routine; $00FF is BASIC's
+                      number-to-string buffer, so the $FF version can corrupt numbers BASIC prints.  Left as printed.

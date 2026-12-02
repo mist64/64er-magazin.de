@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>MIDI – Wie von Geisterhand...</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="M. Reukauff, ks">
+    <meta name="64er.issue" content="Sonderheft 11">
+    <meta name="64er.pages" content="125-129,132">
+    <meta name="64er.head1" content="Musik">
+    <meta name="64er.head2" content="C 64, C 128">
+    <meta name="64er.toc_category" content="Musik">
+    <meta name="64er.toc_title" content="MIDI – Wie von Geisterhand">
+    <meta name="64er.index_title" content="Midi – Wie von Geisterhand">
+    <meta name="64er.index_category" content="Hardware-Grundlagen|Midi">
+    <meta name="64er.id" content="midi">
+</head>
+
+<body>
+    <article>
+        <h1>MIDI – Wie von Geisterhand...</h1>
+        <p class="intro">Kein Mensch in der Nähe, und trotzdem spielt ein Synthesizer, wie von Geisterhand bedient, ein Musikstück vor. Ist das Hexerei? Nein, hier ist ein MIDI-System im Einsatz. Was es damit auf sich hat, erfahren Sie im folgenden Artikel.</p>
+
+        <p>Das Wort »MIDI« macht in letzter Zeit immer häufiger die Runde unter den Computeranwendern. Was jedoch hat es damit auf sich? Mit MIDI wird eine serielle Computer-Schnittstelle bezeichnet, die das Übertragen von Musikdaten beim Einsatz von Synthesizern ermöglicht. Der folgende Artikel ist jedoch auch für die Nichtmusiker interessant, da man MIDI nicht nur für Musik sondern auch für die Übertragung von Daten zwischen mehreren Computern verwenden kann. Denn auch die »Musikdaten« sind nur ganz normale Bytes, und deshalb kann man die MIDI-Schnittstelle auch für andere Anwendungen benutzen, wie wir noch sehen werden.</p>
+
+        <p>Bevor wir aber anfangen, möchten wir einen kleinen Überblick über die Themen geben, die in diesem Artikel behandelt werden. Wir werden MIDI ganz allgemein erklären und die Möglichkeiten aufzeigen, die sich durch die Verwendung von MIDI ergeben. Außerdem erfahren Sie Wissenswertes über die Betriebsarten und Voraussetzungen für den Betrieb eines MIDI-Systems</p>
+
+        <h2>MIDI – Was ist das?</h2>
+
+        <p>Aber nun starten wir unser erstes Thema: Was ist MIDI überhaupt? Nun, MIDI ist eine Abkürzung für »Musical Instrument Digital Interface«, also zu deutsch sinngemäß »Digitale Schnittstelle für Musikinstrumente«.</p>
+
+        <p>Viele von Ihnen werden MIDI wahrscheinlich immer im Zusammenhang mit Synthesizern gehört haben. Dafür ist es auch von den Herstellern der Synthesizer erdacht worden. MIDI dient also hauptsächlich zur Verbindung von Tasteninstrumenten untereinander. Mittlerweile gibt es aber auch schon eine Reihe anderer Geräte, die auch MIDI »verstehen«, wie zum Beispiel Verstärker, Mischpulte, Hall- und Echogeräte und neuerdings sogar Gitarren, die aber nur MIDI-Daten senden können.</p>
+
+        <p>Als dann vor einigen Jahren der C 64 auftauchte und bald in vielen Haushalten stand, kamen die ersten Programme auf den Markt, die mit einem entsprechenden Interface die MIDI-Daten senden und empfangen konnten. Denn wer kann besser mit digitalen Daten (also Bits und Bytes) umgehen als ein Computer?</p>
+
+        <p>So entstanden nach und nach immer mehr MIDI-Programme für den C 64, und heute ist der Markt schon fast unüberschaubar geworden. Es gibt mittlerweile eine ganze Reihe von Computern, die mit MIDI-Interface »auf die Welt« gekommen sind. So zum Beispiel die ST-Serie von Atari und der MSX-Computer von Yamaha. Für andere Computer, wie zum Beispiel die »kleinen« Ataris, den IBM-PC (und Kompatible), Sinclair und Schneider und den C 64/C 128 muß ein MIDI-Interface nachträglich angeschafft werden.</p>
+
+        <p>Wenn man diese Zeilen so liest, kommt man eigentlich zwangsläufig auf die Idee: »Wenn die Computer alle MIDI-fähig sind, dann müßte man sie doch auch miteinander verbinden können?« Nun, man kann. Es wäre doch nicht schlecht, wenn ich mit meinem Nachbarn, der einen Schneider-Computer sein eigen nennt, und meinem C 64 »Schiffe versenken« spielen könnte, via Computer natürlich. Er auf seinem Schneider, ich auf meinem C 64, beide Computer über MIDI gekoppelt, um die Koordinaten, Treffer und Blindgänger auszutauschen. Oder man tippt einen Text auf seinem C 64 ein und überträgt den Text dann später über MIDI an einen IBM-PC. Hier werden die Daten dann aufbereitet, um anschließend gedruckt zu werden. Solche und ähnliche Anwendungen sind dank MIDI ohne weiteres möglich, da die Datenübertragungsparameter von MIDI genormt sind.</p>
+
+        <p>In der Schwesterzeitschrift des 64'er Magazins, Computer Persönlich, Ausgabe 9/1986, Seite 11, ist schon eine professionelle Anwendung beschrieben, die MIDI benutzt, aber nicht um Musikdaten zu übertragen. Hier werden außerhalb des Computers Meß-, Steuer- und Regelprozesse über MIDI gesteuert und gelesen.</p>
+
+        <p>Wer sich für die genauen Übertragungskriterien von MIDI interessiert, wird diese in Tabelle 1 finden.</p>
+
+        <figure>
+            <table class="plain">
+                <tr>
+                    <td>Übertragungsrate</td>
+                    <td>:</td>
+                    <td>31250 Bit/s</td>
+                </tr>
+                <tr>
+                    <td>Datenbits</td>
+                    <td>:</td>
+                    <td>8</td>
+                </tr>
+                <tr>
+                    <td>Stopp-Bits</td>
+                    <td>:</td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <td>Parität</td>
+                    <td>:</td>
+                    <td>keine</td>
+                </tr>
+            </table>
+            <figcaption>Tabelle 1. Ein paar technische Daten zur MIDI-Schnittstelle</figcaption>
+        </figure>
+
+        <h2>Kommunikation unter Synthesizern</h2>
+
+        <p>Kommen wir nun zu der Frage, warum MIDI überhaupt entwickelt wurde. Nun, es gab auch schon vor der MIDI-Zeit die Möglichkeit Synthesizer untereinander zu verbinden. Aber jeder Hersteller entwickelte sein eigenes Konzept, nur das vertrug sich leider nicht mit denen der anderen Anbieter. Durch den sehr schnellen Einzug der Mikroelektronik und der Digitaltechnik in die Synthesizer einigten sich vor circa vier Jahren die Hersteller auf ein einheitliches digitales Konzept – MIDI.</p>
+
+        <p>Nun war es endlich möglich, den Synthesizer der Firma A mit dem der Firma B und/oder Firma C (und so weiter) zu verbinden. Und siehe da – die Synthesizer »verstanden« sich (Bild 1). Auf gleiche Art und Weise können auch ein Synthesizer mit einem Computer oder mehrere Synthesizer mit oder ohne Computer miteinander verbunden werden (Bild 2, 3 und 4).</p>
+
+        <figure>
+            <img src="125-1.png" alt="Verkabelungsskizze zweier Geräte S1 und S2 mit Buchsen In, Thru und Out, Out jeweils mit In des anderen verbunden">
+            <figcaption>Bild 1. So können zwei Synthesizer miteinander vernetzt werden</figcaption>
+        </figure>
+
+        <figure>
+            <img src="125-2.png" alt="Verkabelungsskizze: Gerät S1 mit Tastatur und C 64 mit kleinem In-/Out-Anschlusskasten, kreuzweise verbunden">
+            <figcaption>Bild 2. Ein Synthesizer kann sogar von einem Computer gesteuert werden. Hierbei erübrigt sich dann der Musiker, der ein Tasteninstrument beherrscht.</figcaption>
+        </figure>
+
+        <figure>
+            <img src="125-3.png" alt="Verkabelungsskizze dreier Geräte S1, S2 und S3 mit Buchsen In, Thru und Out, verkettet über Thru">
+            <figcaption>Bild 3. Auch mehrere Synthesizer lassen sich untereinander verbinden</figcaption>
+        </figure>
+
+        <figure>
+            <img src="125-4.png" alt="Verkabelungsskizze eines C 64 mit drei Geräten S1, S2 und S3, die über Thru-Buchsen hintereinandergeschaltet sind">
+            <figcaption>Bild 4. Der Computer ist bei mehreren Synthesizern durchaus in der Lage, ein ganzes Orchester zu ersetzen</figcaption>
+        </figure>
+
+        <p>In den Abbildungen tauchen jetzt die ersten MIDI-spezifischen Ausdrücke auf, die wir nun näher erläutern werden. Wie man aus den Abbildungen unschwer erkennen kann, gibt es je Instrument einen Ausgang (MIDI-OUT), einen Eingang (MIDI-IN) und bei einigen Geräten noch einen dritten Anschluß (MIDI-THRU).</p>
+
+        <p>Es stellt sich die Frage: Warum gibt es nicht nur einen Anschluß für alles? Auch das ist leicht erklärt. Durch die Aufteilung in einen separaten Ein- und Ausgang sind sehr komplexe MIDI-Konfigurationen möglich (Bild 5), die sich bei einem Gesamtanschluß nur mit Verteilern machen ließen und auch das nur mit Einschränkungen.</p>
+
+        <figure>
+            <img src="125-5.png" alt="Verkabelungsskizze dreier Geräte S1, S2 und S3, ringförmig jeweils von Out nach In verbunden">
+            <figcaption>Bild 5. Synthesizer »im Kreis« geschaltet</figcaption>
+        </figure>
+
+        <p>Nun zu den Anschlüssen selbst. Als erstes haben wir MIDI-IN. Über diesen Anschluß werden die MIDI-Daten empfangen, die dann entsprechend ihrer jeweiligen Bedeutung von dem Instrument verarbeitet werden. Als zweites gibt es MIDI-OUT. Alle MIDI-Daten, die von dem Instrument erzeugt werden, werden hier auf die Reise geschickt. Hier gilt es besonders zu beachten, daß nur die vom Instrument erzeugten MIDI-Daten gesendet werden und nicht die über MIDI-IN erhaltenen Daten. Hierfür gibt es den dritten Anschluß: MIDI-THRU. Dieser Anschluß dient dazu, alle über MIDI-IN eingehenden Daten wieder auszugeben. Also anders gesagt: Alle über MIDI-IN empfangenen Daten werden quasi sofort auf den MIDI-THRU-Anschluß durchgeschleift, so daß man hier weitere Synthesizer anschließen kann. Aber warum »quasi sofort«?</p>
+
+        <p>Es hat sich in der Praxis leider herausgestellt, daß doch kleine Zeitverzögerungen im Millisekundenbereich auftreten. Das führt dazu, daß bei großen MIDI-Anlagen mit vielen Synthesizern in Reihe doch schon hörbare Zeitverzögerungen auftreten, bis das letzte Instrument die MIDI-Daten erhalten hat und spielt. Dieses Problem führte zu der Entwicklung der sogenannten MIDI-Boxen. Diese Boxen haben nur einen Eingang, aber mehrere Ausgänge. Durch Zwischenschaltung dieser Boxen sind die Instrumente nicht mehr in Reihe, sondern parallel geschaltet (Bild 6). Eine weitere Lösung war die, daß die MIDI-Interfaces nicht mehr nur einen Ausgang hatten (MIDI-OUT), sondern mehrere. Von jedem dieser MIDI-OUTs geht man dann jeweils in ein Instrument.</p>
+
+        <figure>
+            <img src="125-6.png" alt="Verkabelungsskizze: Out von Gerät S1 führt in einen Verteiler mit drei Ausgängen zu den Geräten S2, S3 und S4">
+            <figcaption>Bild 6. Professioneller Bühnenaufbau mit einer MIDI-Box</figcaption>
+        </figure>
+
+        <p>Klar wurde bisher eigentlich nur, daß Daten zwischen den Synthesizern übertragen werden, nur was für welche? Die Synthesizer erzeugen zum Beispiel die MIDI-Daten, wenn eine Taste gedrückt wurde und auch wenn diese wieder losgelassen wird oder wenn eine andere Stimme programmiert oder die Lautstärke geändert wird.</p>
+
+        <h2>Zum einen Ohr 'rein...</h2>
+
+        <p>Wir möchten jetzt auf die Abbildungen zu sprechen kommen. Wichtig ist dabei, daß Sie sich immer vor Augen halten, daß ein Synthesizer fast alles, was auf ihm gemacht wird, mit Hilfe von Byte-Codes durch die MIDI-OUT-Buchse ausgibt.</p>
+
+        <p>In Bild 1 sind zum Beispiel zwei Synthesizer miteinander gekoppelt. Wenn man nun auf dem Synthesizer 1 spielt, spielt Synthesizer 2 dasselbe synchron mit und umgekehrt. Für den Synthesizer 2 sind also alle Bytes, die von Synthesizer 1 kommen, als Befehle zu verstehen. Vereinfacht wird die ganze Sache dadurch, daß ein Befehlscode immer gleichzeitig auch einem Zustandscode entspricht. Das heißt auf deutsch: Wird auf einem Synthesizer eine Taste gedrückt, so gibt er einen Code heraus. Dieser Code entspricht genau dem Befehl, der den Synthesizer zu einem simulierten Tastendruck veranlassen würde, wenn er das entsprechende Kommando durch die MIDI-IN-Buchse erhalten würde. Im MIDI-Sprachgebrauch heißt das steuernde Instrument (das kann auch ein Computer sein) »Master« (das ist der Herr und Meister, der das Sagen hat). Das gesteuerte Instrument oder Gerät heißt »Slave« (das ist der Sklave, der das tun muß, was ihm gesagt wird). In unserem Beispiel ist der Synthesizer 1 unser Master und der Synthesizer 2 unser Slave.</p>
+
+        <p>In Bild 2 ist der Synthesizer mit dem Computer gekoppelt. Auch hier kann sowohl der Computer als auch der Synthesizer Master beziehungsweise Slave sein. Dies ist die Standardkonfiguration, um mit einem Programm die MIDI-Daten aufzuzeichnen. Später könnten dann die MIDI-Daten vom Computer wiedergegeben werden, so daß der Synthesizer genau das spielt, was vorher auf ihm gespielt worden ist.</p>
+
+        <p>Die Möglichkeiten und Abhängigkeiten in Bild 3 sind schon etwas komplexer. Gehen wir sie mal der Reihe nach durch. Was passiert, wenn ich auf Synthesizer 1 spiele? Die MIDI-Daten werden vom Synthesizer 1 über MIDI-OUT zum Synthesizer 2 MIDI-IN geschickt. Der Synthesizer 2 spielt und die MIDI-Daten werden über MIDI-THRU zum MIDI-IN des Synthesizer 3 gesendet, der dann auch spielt. Es spielen also alle drei Synthesizer.</p>
+
+        <p>Spielt man auf Synthesizer 2, spielt nur Synthesizer 1 mit. Warum nur Synthesizer 1 und nicht auch Synthesizer 3? Erinnern wir uns: In einem Synthesizer erzeugte MIDI-Daten werden nur über MIDI-OUT gesendet, nicht aber über MIDI-THRU! Bleibt jetzt noch Synthesizer 3. Da hier MIDI-OUT nicht angeschlossen ist, spielt man diesen Synthesizer allein, ohne daß einer der anderen mitspielt.</p>
+
+        <p>Ähnlich verhält es sich auch in Bild 4. Hier werden die MIDI-Daten von Synthesizer 1 direkt zum Computer geschickt. Nur die MIDI-Daten, die vom Computer kommen, werden auf allen drei Synthesizern empfangen. Dies ist der typische Aufbau einer MIDI-Anlage, wenn man mit einem »Tonband-Programm« die MIDI-Daten aufnimmt, um sie dann später von diesem Programm wieder abspielen zu lassen. In diesem zuletzt genannten Fall fungiert der Computer als Master und die drei Synthesizer als Slaves.</p>
+
+        <p>In Bild 5 ist eine MIDI-Anlage zu sehen, die man gelegentlich auf der Bühne einsetzt. Die Besonderheit ist hier: spielt man Synthesizer 1, spielt Synthesizer 2 mit. Spielt man Synthesizer 2, spielt Synthesizer 3 mit und spielt man Synthesizer 3, so spielt nur Synthesizer 1 mit.</p>
+
+        <p>Die auf der Bühne am häufigsten vorhandene Anlage ist in Bild 6 zu sehen. Hier gibt es nur einen Synthesizer (Synthesizer 1), der alle anderen ansteuert.</p>
+
+        <p>Noch eine kleine Bemerkung für alle, die sich schon mit MIDI beschäftigt haben: Wir sind bei allen Beispielen davon ausgegangen, daß alle Synthesizer auf Kanal 1 eingestellt waren und der eingestellte MIDI-Mode nicht der MONO-Mode war. Diejenigen, die nun auch wissen möchten, was sich hinter diesen Begriffen verbirgt, müssen wir auf später vertrösten. Dort werden wir alles noch ausführlich behandeln.</p>
+
+        <h2>Der Computer wird musikalisch</h2>
+
+        <p>Jetzt werden wir das MIDI-Interface unter die Lupe nehmen. Ohne dieses Interface ist es nicht möglich, mit dem C 64/C 128 MIDI-Daten zu empfangen oder zu senden.</p>
+
+        <p>Das MIDI-Interface wird in der Regel am Expansions-Port betrieben. Um nämlich überhaupt MIDI-Daten senden und empfangen zu können, braucht man für den C 64 und C 128 einen Hardware-Zusatz. Es gibt davon mittlerweile eine ganze Anzahl am Markt zu kaufen, die aber fast alle zueinander kompatibel sind und mit den gängigsten Programmen laufen. In Tabelle 2 haben wir die beiden meistverkauften MIDI-Interfaces kurz vorgestellt.</p>
+
+        <figure>
+            <p><strong>Die beiden meistverkauften MIDI-Interfaces</strong></p>
+            <p>C-LAB MIDI-Interface<br>
+                1 x MIDI-IN<br>
+                3 x MIDI-OUT<br>
+                mittels eines Umschalters lassen sich die MIDI-OUTs in MIDI-THRUs umschalten und ein eventuell gesetzter Interrupt im Interface wird ausgeschaltet.<br>
+                Preis ca. DM 150,–</p>
+            <p>Steinberg MINI-MIDI-Interface<br>
+                1 x MIDI-IN<br>
+                3 x MIDI-OUT<br>
+                Preis ca. DM 150,–</p>
+            <figcaption>Tabelle 2. Zwei durchaus empfehlenswerte MIDI-Interfaces</figcaption>
+        </figure>
+
+        <p>Nun einige Worte zum MIDI-Interface selbst. Es dient, wie schon gesagt, der Datenübertragung von einem Computer nach außen. Die Übertragungsgeschwindigkeit beträgt dabei 31250 Bit/s. Also erheblich schneller als unsere gute alte 1541, die nur mit circa 2400 Bit/s überträgt. Das Herz des Interface besteht aus dem ACIA 6850. ACIA heißt »Asynchronous Communication Interface Adapter«, zu deutsch etwa »Schnittstellen-Adapter für asynchrone Datenübermittlung«. Dieser Chip hat die Aufgabe, die parallel eingehenden Daten vom Computer in ein serielles Format umzuwandeln.</p>
+
+        <p>Bevor das Interface für die Datenübertragung benutzt werden kann, muß es natürlich an den Computer angeschlossen werden. Dazu müssen Sie den C 64 ausschalten, das Interface in den Modulport stecken und den Computer wieder einschalten. An dieser Stelle muß noch darauf hingewiesen werden, daß aus den Anfängen der MIDI-Zeit noch Interfaces existieren, die an den Userport angeschlossen werden. Dies sind allerdings Exoten und können von den meisten (circa 99 Prozent) am Markt erhältlichen Programmen nicht angesprochen werden. Wir werden daher hier nur auf das »Modulport-MIDI-Interface« eingehen. Um nun nach erfolgreichem Anschluß an den C 64 das Interface in Betrieb zu nehmen, muß es noch initialisiert werden. Der ACIA 6850 ist nämlich sehr vielseitig und kann die parallel eingehenden Daten in verschiedenen Formaten seriell ausgeben, beziehungsweise einlesen.</p>
+
+        <p>Wir werden jetzt gemeinsam alle Möglichkeiten des Interfaces kennenlernen, wobei wir nicht auf alles eingehen können, was mit dem Interface möglich wäre.</p>
+
+        <p>Der im Interface eingebaute ACIA 6850 hat vier Register, mit denen die Datenübertragung abgewickelt wird. Von diesen vier Registern können zwei nur gelesen (Read only) und in die anderen zwei kann nur geschrieben werden (Write only).</p>
+
+        <figure>
+            <table class="plain">
+                <tr>
+                    <th colspan="4">Das Control-Register</th>
+                </tr>
+                <tr>
+                    <td>Bit 0</td>
+                    <td>:</td>
+                    <td>Counter Divide Select</td>
+                    <td>(CR0)</td>
+                </tr>
+                <tr>
+                    <td>Bit 1</td>
+                    <td>:</td>
+                    <td>Counter Divide Select</td>
+                    <td>(CR1)</td>
+                </tr>
+                <tr>
+                    <td>Bit 2</td>
+                    <td>:</td>
+                    <td>Word Select 1</td>
+                    <td>(CR2)</td>
+                </tr>
+                <tr>
+                    <td>Bit 3</td>
+                    <td>:</td>
+                    <td>Word Select 2</td>
+                    <td>(CR3)</td>
+                </tr>
+                <tr>
+                    <td>Bit 4</td>
+                    <td>:</td>
+                    <td>Word Select 3</td>
+                    <td>(CR4)</td>
+                </tr>
+                <tr>
+                    <td>Bit 5</td>
+                    <td>:</td>
+                    <td>Transmit Control 1</td>
+                    <td>(CR5)</td>
+                </tr>
+                <tr>
+                    <td>Bit 6</td>
+                    <td>:</td>
+                    <td>Transmit Control 2</td>
+                    <td>(CR6)</td>
+                </tr>
+                <tr>
+                    <td>Bit 7</td>
+                    <td>:</td>
+                    <td>Receive Interrupt Enable</td>
+                    <td>(CR7)</td>
+                </tr>
+            </table>
+            <p>Die Counter Divide Select Bits haben 2 Funktionen:</p>
+            <ol>
+                <li>Sie bestimmen die Geschwindigkeit des Taktes, mit dem der ACIA 6850 arbeitet. Hierzu kann der vorgegebene Takt durch 1, 16 oder 64 geteilt werden. Für MIDI-Empfangs- und Sendezwecke muß der Teiler 64 eingestellt werden.</li>
+                <li>Mit diesen Bits kann man auch einen Master Reset auslösen, nachdem das Interface inaktiv ist.</li>
+            </ol>
+            <table class="plain">
+                <tr class="separator">
+                    <th>CR1</th>
+                    <th>CR0</th>
+                    <th>Funktion</th>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>Divide Ratio 1</td>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td>1</td>
+                    <td>Divide Ratio 16</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>0</td>
+                    <td>Divide Ratio 64</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>Master Reset</td>
+                </tr>
+            </table>
+            <p>Mit den Word Select Bits werden Wortlänge, Parität und Anzahl der Stopp-Bits eingestellt. MIDI-Standard ist eine Wortlänge von 8 Bit, kein Parity-Check und 2 Stopp-Bits.</p>
+            <table class="plain">
+                <tr class="separator">
+                    <th>CR4</th>
+                    <th>CR3</th>
+                    <th>CR2</th>
+                    <th>Wortlänge</th>
+                    <th>Parität</th>
+                    <th>Stopp-Bits</th>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>7 Bit</td>
+                    <td>gerade</td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>1</td>
+                    <td>7 Bit</td>
+                    <td>ungerade</td>
+                    <td>2</td>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td>1</td>
+                    <td>0</td>
+                    <td>7 Bit</td>
+                    <td>gerade</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>7 Bit</td>
+                    <td>ungerade</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>8 Bit</td>
+                    <td>keine</td>
+                    <td>2 (MIDI)</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>0</td>
+                    <td>1</td>
+                    <td>8 Bit</td>
+                    <td>keine</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>0</td>
+                    <td>8 Bit</td>
+                    <td>gerade</td>
+                    <td>1</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>8 Bit</td>
+                    <td>ungerade</td>
+                    <td>1</td>
+                </tr>
+            </table>
+            <p>Mit den Transmit Control Bits kann eingestellt werden, ob das TDR-Bit des Status-Registers einen Interrupt (IRQ) auslöst. Weiterhin kann der Request to send Ausgang gesetzt werden. Diese Leitung wird jedoch für MIDI nicht genutzt, so daß für uns nur das CR5 interessant ist.</p>
+            <table class="plain">
+                <tr class="separator">
+                    <th>CR5</th>
+                    <th>Funktion</th>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td>Es wird bei Ausgang eines Bytes kein IRQ ausgelöst.</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>Es wird bei Ausgang eines Bytes ein IRQ ausgelöst.</td>
+                </tr>
+            </table>
+            <p>Mit dem Receive Interrupt Enable Bit kann eingestellt werden, ob das RDR-Bit des Status-Registers einen IRQ auslöst.</p>
+            <table class="plain">
+                <tr class="separator">
+                    <th>CR7</th>
+                    <th>Funktion</th>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td>Es wird bei Ausgang eines Bytes kein IRQ ausgelöst.</td>
+                </tr>
+                <tr>
+                    <td>1</td>
+                    <td>Es wird bei Ausgang eines Bytes ein IRQ ausgelöst.</td>
+                </tr>
+            </table>
+            <p>Wenn das TDR-Bit des Status-Registers gesetzt ist, kann man das Datenbyte in das Transmit-Data-Register schreiben. Darauf wird das TDR-Bit gelöscht und bleibt so lange gelöscht, bis die Übertragung beendet ist.</p>
+            <figcaption>Tabelle 3. Die Belegung des Control-Registers beim ACIA 6850</figcaption>
+        </figure>
+
+        <figure>
+            <table class="plain">
+                <tr>
+                    <th colspan="4">Das Status-Register</th>
+                </tr>
+                <tr>
+                    <td>Bit 0</td>
+                    <td>:</td>
+                    <td>Receive Data Register full</td>
+                    <td>(RDR)</td>
+                </tr>
+                <tr>
+                    <td>Bit 1</td>
+                    <td>:</td>
+                    <td>Transmit Data Register empty</td>
+                    <td>(TDR)</td>
+                </tr>
+                <tr>
+                    <td>Bit 2</td>
+                    <td>:</td>
+                    <td>Data Carrier Detect</td>
+                    <td>(DCD)</td>
+                </tr>
+                <tr>
+                    <td>Bit 3</td>
+                    <td>:</td>
+                    <td>Clear to send</td>
+                    <td>(CTS)</td>
+                </tr>
+                <tr>
+                    <td>Bit 4</td>
+                    <td>:</td>
+                    <td>Framing Error</td>
+                    <td>(FE)</td>
+                </tr>
+                <tr>
+                    <td>Bit 5</td>
+                    <td>:</td>
+                    <td>Receiver overrun</td>
+                    <td>(OVRN)</td>
+                </tr>
+                <tr>
+                    <td>Bit 6</td>
+                    <td>:</td>
+                    <td>Parity Error</td>
+                    <td>(PE)</td>
+                </tr>
+                <tr>
+                    <td>Bit 7</td>
+                    <td>:</td>
+                    <td>Interrupt Request</td>
+                    <td>(IRQ)</td>
+                </tr>
+            </table>
+            <p>Bei diesem Register sind die ersten beiden Bits für MIDI-Programme besonders wichtig:</p>
+            <p>Das RDR-Bit wird dann auf 1 gesetzt, wenn das Receive Data Register voll ist. Dann wurde ein vollständiges Datenbyte empfangen. Wird dieses Datenbyte gelesen, so wird das RDR-Bit wieder auf 0 gesetzt, um anzuzeigen, daß der Inhalt des Receive Data Registers nun nicht mehr gültig ist.</p>
+            <p>Das TDR-Bit wird dann auf 1 gesetzt, wenn alles zur Übertragung eines Datenbyte fertig ist. Wird ein Datenbyte in das Transmit Data Register geschrieben, so wird dieses Bit auf 0 gesetzt, um anzuzeigen, daß jetzt mit der Übertragung begonnen wurde und daß kein neues Datenbyte in das Transmit Data Register geschrieben werden darf. Sobald das Datenbyte fertig gesendet wurde, wird das TDR-Bit wieder auf 1 gesetzt.</p>
+            <figcaption>Tabelle 4. Diese Informationen erhält man beim Auslesen des Status-Registers</figcaption>
+        </figure>
+
+        <p>Write-only-Register sind das Control-Register (CR) und das Transmit-Data-Register (TDR). Die Read-only-Register sind das Status-Register (SR) und das Receive-Data-Register (RDR).</p>
+
+        <h2>Der ACIA</h2>
+
+        <p>Die Funktion zweier Register dürfte anhand ihrer Namen schon zu erraten sein. In das TDR schreibt man das zu sendende Byte. Im RDR ist das zuletzt empfangene Byte zu finden und kann von dort ausgelesen werden. Aber wofür sind die beiden anderen Register? Wie schon weiter oben kurz bemerkt, kann der ACIA 6850 die Daten auf verschiedene Arten senden und empfangen. Um nun diese Parameter einzustellen, gibt es das Control-Register. Im CR haben alle acht Bit eine bestimmte Bedeutung. In Tabelle 3 ist die genaue Erklärung und Funktion dieser Bits zu finden.</p>
+
+        <p>Bleibt als letztes nur noch das Status-Register. Dieses Register dient zum Erkennen, ob ein Byte angekommen ist, beziehungsweise ob das zu sendende Byte vollständig übertragen wurde. In Tabelle 4 wurden die Erläuterungen zu den einzelnen Bits des SR aufgeführt.</p>
+
+        <p>Für MIDI sind nur das Bit 0 und das Bit 1 von Bedeutung. Alle anderen können wir außer Betracht lassen. Das Bit 0 wird dann auf 1 gesetzt, wenn alle Bits vollständig im RDR stehen. Solange dieses Bit auf Null steht, kann der Inhalt im RDR nicht als vollständiges Datenbyte gewertet werden. Durch Abfrage dieses Bits kann also getestet werden, ob ein Byte vollständig angekommen ist. Kommen wir zum Bit 1 des SR. Dieses Bit wiederum wird dann auf 1 gesetzt, wenn das in das TDR geschriebene Byte vollständig übertragen wurde.</p>
+
+        <p>Auf diese Art ist es bequem möglich, eine komplette Schnittstelle zu programmieren, mit der Daten sowohl gesendet als auch empfangen werden können.</p>
+
+        <p>Wir haben bislang festgestellt, daß alle Daten über ein einziges Kabel übertragen werden. In einem Musikstück gibt es aber mehrere Instrumente, zum Beispiel Schlagzeug, Baß und Synthesizer. Um diese Instrumente über MIDI getrennt anzusteuern, werden verschiedene Kanäle definiert. Zum Beispiel senden wir auf Kanal 1 die Schlagzeug-Daten, auf Kanal 2 die Baß-Daten und auf Kanal 3 die Synthesizer-Daten. Die Zuordnung der Kanäle erfolgt dabei softwaremäßig. In den MIDI-Daten steht, zu welchem Kanal die Daten gehören, und die Synthesizer oder auch die Schlagzeug-Computer können auf einen MIDI-Kanal eingestellt werden. Wenn jetzt Daten ankommen, werden nur die Daten verarbeitet, die dem eingestellten Kanal entsprechen.</p>
+
+        <p>In den MIDI-Daten werden 4 Bit, also ein halbes Byte, freigehalten, in denen die MIDI-Kanalnummer eingesetzt wird. Da nur 4 Bit dafür vorgesehen sind, läßt sich leicht ausrechnen, wieviele Kanäle es insgesamt geben kann. Wenn alle 4 Bit gleich 1 sind, entspricht dies der Dezimalzahl 15. Das bedeutet, daß es insgesamt 16 MIDI-Kanäle gibt, von Null bis 15. Im allgemeinen Sprachgebrauch sagt man aber, daß es die MIDI-Kanäle 1 bis 16 gibt.</p>
+
+        <p>Der MIDI-Kanal ist also so etwas wie eine Geräteadresse.</p>
+
+        <p>Wir geben den Daten eine Nummer mit (die Kanalnummer) und nur die Instrumente, die auf den entsprechenden Kanal eingestellt sind, verarbeiten die Daten. Alle Daten, die für einen anderen MIDI-Kanal gedacht sind, werden von diesem Instrument ignoriert. Wenn sich an diesem Instrument eine MIDI-THRU-Buchse befindet, werden aber alle (!) Daten durchgeschleift, auch die, die nicht für dieses Instrument gedacht sind.</p>
+
+        <h2>Aus eins mach 16</h2>
+
+        <p>Damit nun alles so abläuft wie gerade geschildert, muß am Instrument der POLY-Mode eingestellt sein. Damit wären wir nun bei den MIDI-Betriebsarten. Von diesen MIDI-Modi gibt es drei: den OMNI-Mode, den POLY-Mode und den MONO-Mode. Was hat es nun mit diesen Betriebsarten auf sich?</p>
+
+        <p>Im OMNI-Mode wird keine Kanaltrennung der Daten im Instrument vorgenommen. Das heißt, daß alle ankommenden MIDI-Daten verarbeitet werden, egal auf welchem Kanal sie gesendet wurden. Diese Betriebsart ist also in einem großen MIDI-Equipment nicht so passend, denn wir möchten ja, daß ein Instrument nur die für ihn bestimmten Daten verarbeitet und nicht alle.</p>
+
+        <p>Dafür gibt es den POLY-Mode. Das Instrument verarbeitet nur die für ihn bestimmten MIDI-Daten.</p>
+
+        <p>Bleibt nun als letztes nur noch der MONO-Mode. In dieser Betriebsart kann jeder Stimme eines Synthesizers ein eigener MIDI-Kanal zugeordnet werden. Das hat große Vorteile, wie wir gleich sehen werden. Nehmen wir einmal an, wir hätten einen 6stimmigen Synthesizer, der im MONO-Mode arbeiten kann. Die erste und zweite Stimme ordnen wir Kanal 1 zu. Die Stimmen 3 bis 5 legen wir auf Kanal 2 und die sechste Stimme auf Kanal 3. Auf dem Kanal 1 übertragen wir die Baß-, auf Kanal 2 die Piano- und auf Kanal 3 die Melodie-Daten. An diesem Beispiel kann man sehen, welche Vorteile der MONO-Mode bietet. Wir brauchen nur einen Synthesizer, um mehrere Instrumente spielen zu lassen.</p>
+
+        <p>Wir möchten jetzt die MIDI-Betriebsarten noch etwas genauer erklären, um die Zusammenhänge noch zu präzisieren. Am Instrument kann man häufig nur zwischen OMNI ON und OMNI OFF wählen. OMNI ON bedeutet immer, daß keine Kanaltrennung im Instrument vorgenommen wird. Im Gegensatz zu OMNI OFF, hier werden immer nur die Daten verarbeitet, die auf dem richtigen MIDI-Kanal ankommen. Die MIDI-Modes POLY und MONO sind immer im Zusammenhang mit der OMNI-Einstellung zu sehen. Es gibt daher vier Möglichkeiten:</p>
+
+        <h2>Orchester aus »Silicon Valley«</h2>
+
+        <table class="plain">
+            <tr>
+                <td>1) OMNI ON</td>
+                <td>–</td>
+                <td>POLY-Mode</td>
+            </tr>
+            <tr>
+                <td>2) OMNI ON</td>
+                <td>–</td>
+                <td>MONO-Mode</td>
+            </tr>
+            <tr>
+                <td>3) OMNI OFF</td>
+                <td>–</td>
+                <td>POLY-Mode</td>
+            </tr>
+            <tr>
+                <td>4) OMNI OFF</td>
+                <td>–</td>
+                <td>MONO-Mode</td>
+            </tr>
+        </table>
+
+        <p>Ist der Synthesizer in Mode 1, so werden alle ankommenden MIDI-Daten verarbeitet. Das heißt aber nicht, daß aus einem 6stimmigen Synthesizer nun ein zehn- oder noch mehrstimmiger Synthesizer wird. Es werden nur so viele MIDI-Daten angenommen, wie der Synthesizer in der Lage ist zu verarbeiten.</p>
+
+        <p>Der Mode 2 kommt in der Praxis nicht vor. Denn das würde bedeuten, daß der Synthesizer zwar alle MIDI-Daten annehmen würde, aber er wäre nur monophon, das heißt es würde nur ein Ton zur Zeit gespielt werden.</p>
+
+        <p>Der häufigste in der Praxis vorkommende Mode ist der Mode 3. Der Synthesizer ist polyphon und er nimmt nur die MIDI-Daten an, die auf dem Kanal ankommen, auf den er eingestellt ist.</p>
+
+        <p>Es gibt leider nur sehr wenige Synthesizer, die den Mode 4 beherrschen. In diesem Mode ist zwar jeder Kanal nur monophon, aber da der Synthesizer mehrstimmig ist, kann jeder Stimme ein Kanal zugeordnet werden. So wie er hier beschrieben worden ist, ist es die genaue Definition des Mode 4. Es gibt jedoch eine Erweiterung dieses Modes. Seit kurzer Zeit existieren Synthesizer und Expander (das sind Synthesizer ohne Tastatur), die im sogenannten erweiterten MONO-Mode arbeiten. Wir wollen uns aber mit diesen Sonderformen nicht mehr befassen.</p>
+
+        <p>Soviel zu MIDI-Systemen. Wie Sie sehen, kann mit einem Computer und mehreren Synthesizern ein sehr komplexes System aufgebaut werden. Hiermit können zum Beispiel schwierige Musikpassagen ohne Probleme in den Computer eingetippt und dann von einem angeschlossenen Synthesizer fehlerfrei gespielt werden. Oder es kann ein einziger Musiker ein ganzes Orchester programmieren und spielen lassen, ohne auch nur einen Finger zu rühren. Der Kreativität sind mit MIDI keine Grenzen gesetzt. Vielleicht hat Sie der Artikel so richtig auf den Geschmack gebracht, den Einstieg in MIDI selber zu wagen.</p>
+
+        <address class="author">(M. Reukauff/ks)</address>
+    </article>
+</body>
+
+</html>

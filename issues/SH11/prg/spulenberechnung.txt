@@ -1,0 +1,37 @@
+
+
+;spulenberechnung.prg ==0801==
+  100 rem berechnung von einlagigen spulen
+  110 rem eng gewickelt
+  120 :
+  130 printchr$(14)"{clr}    Berechnung von einlagigen Spulen"
+  140 print"{down}Dieses Programm errechnet Windungen,"
+  150 print"Guete Ql und Spulenwiderstand Rs von"
+  160 print"einlagigen Spulen mit Eisenkern."
+  170 input"{down}{down}Induktivitaetsfaktor Al [nH] :";al
+  180 input"Induktivitaet [mikroH] :";l
+  190 al=al*10^-9:l=l*10^-6
+  200 n=int(sqr(l/al))
+  210 input"Durchmesser Eisenkern [mm] :";d
+  220 d=d*10^-3
+  230 print"Durchmesser CuL-Draht [mm] :"
+  235 print"mit <SPACE> auswaehlen"
+  240 read cd:read rc:if cd=-1 then restore:goto240
+  250 print"{home}{down}{down}{down}{down}{down}{down}{down}{down}{down}{down}"tab(28);cd;"   "
+  260 geta$:ifa$=""then260
+  270 if a$=" "then240
+  280 if a$<>chr$(13)then260
+  290 print"                             "
+  300 print"Windungen : ";n
+  310 rs=((3.141592654*d)*rc*n)
+  320 print"Spulenwiderstand :";(int(10000*rs))/10000;"Ohm"
+  330 print"{down}Wollen Sie neue Werte eingeben (J/N) ?"
+  340 geta$:ifa$=""then340
+  350 ifa$="j"then run
+  360 ifa$<>"n" then 340
+  370 end
+ 1000 data .065,8.94,.075,6.21,.098,3.49,.122,2.23,.142,1.55,.179,.99
+ 1010 data .23,.56,.285,.36,.337,.25,.444,.14,.551,.089,.659,.062
+ 1020 data .759,.046,.872,.035,1.072,.022,1.291,.015,-1,-1
+10000 data .065,.075,.098,.122,.142,.179500
+

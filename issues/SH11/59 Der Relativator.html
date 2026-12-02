@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Der Relativator</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="M. Stecher, og">
+    <meta name="64er.issue" content="Sonderheft 11">
+    <meta name="64er.pages" content="59-60">
+    <meta name="64er.head1" content="Grafik">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Anwendungen">
+    <meta name="64er.toc_title" content="Relativator">
+    <meta name="64er.index_title" content="Der Relativator">
+    <meta name="64er.index_category" content="Listings zum Abtippen|Relative Dateien">
+    <meta name="64er.id" content="relativator">
+</head>
+
+<body>
+    <article>
+        <h1>Der Relativator</h1>
+        <p class="intro">Daß das Diskettenlaufwerk VC-1541 die Möglichkeit bietet, relative Dateien zu verwalten, ist schon lange bekannt. Daß der Normalverbraucher bei seinem Programm trotzdem auf die sequentielle Datei zurückgreift, liegt sicherlich an der normalerweise aufwendigen Programmierung der relativen Dateien. Der Relativator macht damit jedoch Schluß.</p>
+
+        <p>In manchen Basic-Erweiterungen ist der Befehl RECORD enthalten, mit dem es möglich ist, einen bestimmten Datensatz anzuwählen. Die Hauptarbeit nimmt dieses Kommando aber nicht ab.</p>
+
+        <p>Da in einer relativen Datei alle Datensätze gleich lang sind, müssen kürzere Felder vom Programm mit Leerzeichen aufgefüllt werden. Das kostet Zeit und Speicherplatz. Der Relativator nimmt diese Arbeit ab. Dazu muß nur angegeben werden, welche Struktur ein Datensatz haben soll. Dies geschieht mit dem neuen RLEN-Befehl:</p>
+
+        <pre><code>RLEN l1,l2,...,ln,0...</code></pre>
+
+        <p>l1 bis ln sind dabei die Längen der einzelnen Felder. RLEN 10,4,0 zum Beispiel bedeutet, daß jeder Datensatz zwei Felder (zehn und vier Zeichen Länge) hat. Die Null schließt den Befehl ab. Der Computer springt, sobald er auf den Wert 0 trifft, zum nächsten Befehl. Dadurch ist der Befehl flexibler, wenn zum Beispiel der Datensatzaufbau aus DATA-Zeilen gelesen wird:</p>
+
+        <pre><code>RLEN L0,L1,L2,L3,L4,L5,L6,L7,L8,L9,0</code></pre>
+
+        <p>Durch diesen Befehl werden maximal zehn Felder definiert. Wäre die Variable L4 gleich Null, so werden nur vier Felder definiert (mit den Längen L0 bis L3).</p>
+
+        <p>Nachdem die Struktur festgelegt ist, kann die Datei eröffnet werden. Dies geschieht mit dem Befehl ROPEN:</p>
+
+        <pre><code>ROPEN "name"</code></pre>
+
+        <p>Dieser Befehl ersetzt die beiden Befehle:</p>
+
+        <pre><code>OPEN 14,8,14,"name,L,"+chr$(gesamtlänge)
+OPEN 15,8,15</code></pre>
+
+        <p>Entsprechend steht der Befehl</p>
+
+        <pre><code>RCLOSE für CLOSE 14,15.</code></pre>
+
+        <p>Um der Fehlermeldung »RECORD NOT PRESENT« vorzubeugen, sollte man nach dem ersten Öffnen einer Datei den voraussichtlich letzten Datensatz beschreiben. Das geht sehr einfach mit dem REND-Befehl.</p>
+
+        <pre><code>REND n</code></pre>
+
+        <p>beschreibt alle Datensätze mit CHR$(255). Bei großem »n« kann dies eine Zeitlang dauern.</p>
+
+        <p>Um komfortabel mit der Datei arbeiten zu können, gibt es die Befehle:</p>
+
+        <pre><code>RPUT n,v1$,v2$,...,vn$...
+RGET n,v1$,v2$,...,vn$...</code></pre>
+
+        <p>Mit RPUT werden die Inhalte der Stringvariablen v1$ bis vn$ als n-ter Datensatz auf Diskette geschrieben. Entsprechend liest der Befehl RGET den n-ten Datensatz in die Variablen v1$ bis vn$.</p>
+
+        <p>Bei beiden Befehlen müssen mindestens soviele Variablen angegeben werden, wie der Datensatz Felder hat. Überzählige Variablen werden übersprungen.</p>
+
+        <p>Beim Schreiben mit RPUT werden alle Felder mit Leerzeichen aufgefüllt. Diese Leerzeichen werden beim Einlesen mit RGET wieder abgeschnitten.</p>
+
+        <p>Alle Befehle des Relativators arbeiten im Direktmodus. Daher kann man sich eine bereits angelegte Datei auch im Direktmodus ansehen. Zuerst müssen der RLEN- und der ROPEN-Befehl gegeben werden, dann kann man sich jeden Datensatz mit dem RLIST-Befehl ansehen:</p>
+
+        <pre><code>RLIST n</code></pre>
+
+        <p>Durch diesen Befehl wird der n-te Datensatz auf dem Bildschirm ausgegeben. Jedes Feld wird in eine neue Zeile geschrieben, in Anführungszeichen eingeschlossen. Bei RLIST werden die Auffüll-Leerzeichen nicht abgeschnitten.</p>
+
+        <p>Der Vollständigkeit halber ist auch der RECORD-Befehl enthalten:</p>
+
+        <pre><code>RECORD n oder RECORD n,b</code></pre>
+
+        <p>Er positioniert auf das b-te Byte den n-ten Datensatz. Von dort können dann mit GET #14,A$ einzelne Zeichen aus dem Datensatz gelesen werden.</p>
+
+        <p>Bildschirmmasken kann man einfach mit dem REACH-Befehl programmieren:</p>
+
+        <pre><code>REACH x,y,s$,l,v$,a$</code></pre>
+
+        <p>X oder Y geben die Position an, wo die Eingabe erfolgen soll. Dort wird der Inhalt der Variablen s$ ausgegeben, ein 1 Zeichen langes Feld gelöscht, der Inhalt der Variablen v$ ausgegeben und eine maximal l Zeichen lange Eingabe erwartet. Dabei erscheint kein Cursor, sondern ein Strich.</p>
+
+        <p>Mit der Taste DEL kann dabei das letzte Zeichen gelöscht werden und mit der Taste »Pfeil nach links« kann die gesamte Eingabe gelöscht werden. Erlaubt sind bei der Eingabe die Zeichen ASCII 32 bis ASCII 94 (von Leertaste bis »Pfeil nach oben«) und ASCII 193 bis ASCII 219 (Großbuchstaben).</p>
+
+        <p>Wird ein Zeichen eingegeben, das nicht erlaubt ist (zum Beipiel Cursortasten) so wird die bisherige Eingabe in die Variable v$ gespeichert und das Zeichen, das zum Abbruch führte in a$. Durch Abfrage von a$ im Programm ist es also leicht möglich, mit den Cursortasten in einer Eingabemaske herumzuwandern. Von Vorteil ist dabei, daß der Inhalt der Eingabevariablen beim REACH-Befehl mit ausgegeben wird.</p>
+
+        <p>Da auch der REACH-Befehl im Direktmodus benutzt werden kann, kann man leicht mit ihm experimentieren.</p>
+
+        <p>Der letzte Befehl der Erweiterung ist der einfachste:</p>
+
+        <pre><code>ROFF</code></pre>
+
+        <p>Dieser Befehl dient dazu, den Relativator auszuschalten. Eingeschaltet werden kann er dann wieder, wie auch nach dem Laden mit SYS 49152.</p>
+
+        <h3>Eingabehinweise:</h3>
+
+        <p>Der Relativator (siehe Listing) wird mit dem MSE eingegeben. Danach kann er mit LOAD"RELATIVATOR",8,1 geladen werden. Nach dem Laden sollte man NEW benutzen, da sonst schnell »OUT OF MEMORY« gemeldet wird.</p>
+
+        <p>Gestartet wird er dann mit SYS49152.</p>
+
+        <h3>Befehlsübersicht</h3>
+
+        <table class="plain">
+            <tr>
+                <td>RLEN l1,l2,...ln,0</td>
+                <td>Struktur festlegen</td>
+            </tr>
+            <tr>
+                <td>ROPEN "name"</td>
+                <td>File öffnen</td>
+            </tr>
+            <tr>
+                <td>RCLOSE</td>
+                <td>File schließen</td>
+            </tr>
+            <tr>
+                <td>REND n</td>
+                <td>n-ten Datensatz belegen</td>
+            </tr>
+            <tr>
+                <td>RPUT n,v1$,...,vn$</td>
+                <td>Datensatz schreiben</td>
+            </tr>
+            <tr>
+                <td>RGET n,v1$,...,vn$</td>
+                <td>Datensatz lesen</td>
+            </tr>
+            <tr>
+                <td>RLIST n</td>
+                <td>Datensatz ansehen</td>
+            </tr>
+            <tr>
+                <td>RECORD n,b</td>
+                <td>auf Zeichen positionieren</td>
+            </tr>
+            <tr>
+                <td>REACH x,y,s$,l,v$,a$</td>
+                <td>vom Bildschirm einlesen</td>
+            </tr>
+            <tr>
+                <td>ROFF</td>
+                <td>Relativator aus</td>
+            </tr>
+        </table>
+
+        <address class="author">(M. Stecher/og)</address>
+
+        <figure>
+            <pre data-filename="relativator.prg" data-name="Relativator" data-mse=mse1></pre>
+            <figcaption>Listing »RELATIVATOR«. Das Programm erleichtert die Verarbeitung relativer Files durch nur sieben neue Befehle.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="relativator.prg" data-name="Relativator"></div>
+    </article>
+</body>
+
+</html>

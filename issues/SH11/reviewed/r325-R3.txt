@@ -1,0 +1,74 @@
+# SH11, r325 reader R3, 2026-11-25
+# Articles: 61 Checksummer 64 V3, 62 MSE, 65 Text wirkungsvoll in Szene gesetzt,
+# 67 Des Computers neue Kleider, 160 Titel-Master, 172 Formeln der Elektrotechnik, 178 Impressum.
+# Plate = ~/DNB/SH11/tmp/masters600/NNN.png. Crops in the session scratchpad r325_R3/ (c01..c35).
+
+## FIX (was -> is)
+
+(none) — the whole text of all seven articles agrees with the plate word for word. No HTML file changed.
+
+## REJECT (candidates checked against the plate and kept as transcribed)
+
+| art | site | our text | plate | crop |
+|---|---|---|---|---|
+| 61 | Tabelle 1 row | {SHFT-SPCE} / Shift-Taste & Leertaste | the same (8603/55's HTML has {SHIFT-SPACE} / "Shift-Taste und die Leertaste"; this plate does not) | c08 |
+| 61 | Tabelle 1 row | {RETURN} Shift-Taste & Return | the same | c08 |
+| 61 | Tabelle 1 intro | {CTRL+A} | the same (8603 HTML: [CTRL-A]) | c08 |
+| 61 | li 3 | Starten mit RUN. / »CHECKSUMMER 64, … READY«. | the same; the b6 screen text IS printed here (8603/55's HTML lacks it: a r330 matter, not ours) | c05 |
+| 61 | li 4 | Einschalten des Checksummers 64 V3 mit POKE 1,53. | the same (8603: "Anschalten des Checksummer") | c05 |
+| 61 | bold para | dürfen beim Abtippen nicht eingegeben werden! | the same (8603: "nicht mit eingegeben") | c06 |
+| 61 | li 8 | noch das was dazwischensteht | the same | c06 |
+| 61 | bold para | Commodore-Taste (CBM) oder (<C= >) | the same (SH09/97's HTML has (<CBM>); the plate prints plain (CBM)) | c06 |
+| 61 | body | Handbuch zum C 64, Anhang D, Seite 130 | the same | c07 |
+| 62 | intro / b6 / caption | the SH11 wording (differs from 8602/57) | the same; every sentence differing from 8602 read on the plate | c10-c14 |
+| 62 | caption | "Der MSE … Maschinenprogrammen. Dieses Listing … in diesem Heft eingeben." | p62 prints only the first sentence; p63 prints "MSE (Schluß). Dieses Listing … in diesem Heft eingeben." — joined, words correct | c13, c14 |
+| 65 | body | »MES.C.OBJ« | printed MES.C.OBJ (the listing loads "MESS C.OBJ"; a print inconsistency, harmless: the MSE header names the file) | c15 |
+| 65 | Listing 1 caption | the p66 continuation caption's title "Listing 1. Laufschriftgenerator für den C 64." is not in our merged figcaption | the merge keeps only its last sentence, as in 62; words that are kept are correct | c19, c20 |
+| 67 | body | vielmehr her | printed "viel-/mehr" at a line end; kept closed | c26 |
+| 67 | body | wie oben angekündigt | printed; nothing earlier announces it (an editing remnant of the print, not ours) | c25 |
+| 172 | Bezeichnung | r = Verlustwiderstand der Spule Ohm Ω | the same | c30 |
+| 172 | formula | n = L / A_l (no root) | printed without the root | c34 |
+| 172 | legend | Induktivitätsfator | printed | c35 |
+| 172 | source | U. Tiettze u. Ch. Schenk / Franzis'Verlag | printed (Tiettze is a print typo for Tietze) | c35 |
+| 172 | source | ISBN 3-540-09848-8 | printed; check digit verified (sum 212, 212 mod 11 = 3, check 8) | c35 |
+| 172 | Tiefpaß R1 | numerator 2, C_1 | printed 2 (no root visible at 0.65x), C_1 | c32 |
+| 172 | Bandpaß R1 | C (not C_1) | printed C | c34 |
+| 172 | Bandpaß R2 | \frac{2 f_0^2}{B^2 - V} | the print stacks "2·f0²" over "B² - V" under one small bar | c34 |
+| 178 | phone groups | 042-41 56 56, 862 329, 94 063, (4 15) 3 66-36 00, (0 89), 46 13-249, (07 11) 64 83-0, 46 13-0, 5-22 052 | the same. USA line measured by ink gaps on the master (y 0.3364-0.3435): digit gap 5-6 px, thin space 11-15 px; 3|66 = 11, 36|00 = 13, 4|15 = 15 | c01-c04, c02 |
+| 178 | every entry | names, roles, addresses, prices (DM 14,–), extension numbers (398, 114, 189, 212, 185) | the same, every entry | c01, c03, c04 |
+
+## PRINT-ERROR / Futureteufelchen candidates (record only; owner default is none)
+
+All "reasoned, not run". Ordered by what a reader who used the printed formula would experience.
+
+1. 172 p173/p174 coil formula: printed n = L/A_l; Listing 3 (prg/spulenberechnung.txt line 200) computes n=int(sqr(l/al)). A reader using the printed formula gets L/A_l instead of its square root — off by orders of magnitude. (Briefed; plate c34 confirms no root.)
+2. 172 p173 Hochpaß R2: printed (2·V+1)/(√2·2·π·f0·C1); Listing 2 line 2090 computes (v+1)/(sqr(2)*pi*fo*c1). Disagree by a factor (2V+1)/(2V+2) — small for large V, about 25 % at V=1. Which is right is not settled here (no citable reference to hand; not swept from memory).
+3. 172 p173 Tiefpaß R1: printed 2/(4·π·f0·C1·V); Listing 2 line 1070 computes sqr(2)/(4*pi*fo*c2*v): numerator 2 vs √2 (factor 1.41), and C1 vs C2 (printed C1 = 2·C2·(V+1), so a factor 2(V+1) if read literally). Also printed R2 = V·R1, R3 = V·R1/(V+1) against the program's r2=int(v*r1/v+1), r3=v*r1 (R2/R3 roles swapped, and line 1090 lacks parentheses). Formula and program disagree; not adjudicated.
+4. 172 p173 Bandpaß R2: the print sets 2f0²/(B²−V); Listing 2 line 3100 computes (2*fo^2)/b^2 - v. The fraction bar's extent in small type is the only difference; the program's grouping is the usual 2Q²−V form. Low.
+5. 172 p172 units: the text gives C in nF and f0 in MHz; Listing 1 asks for pF (line 170) and prints KHz (line 220). A reader entering nF as the text says gets f0 off by √1000. Low (the program's prompts say pF/KHz on screen).
+
+No reprint-erratum candidate: 8603/55 and 8602/57 carry no erratum (step 300 already recorded this).
+
+## Notes for control (not edits)
+
+- 67 Des Computers neue Kleider: the HTML has no figures; the plate prints Bild 1-14 with captions (pp67-71). crops_v1/ holds 67-1..67-14 for input 2, so these arrive at placement; the captions then need reading against the plate (not read here).
+- 172: Bild 1-5 also unplaced (crops 172-1..5, captions inside the frames per LOOK_AT). Bild 2's printed caption is "Reihen-Schwingkreis".
+- 61: the listing figure is the disk file 'checksummer' with no data-range; LOG (130) notes the disk file is not the printed V3 and SH09/97 uses data-range="9-30". Listing, out of r325 scope; flagged only.
+- Dump cross-checker: none of my articles has a hand-typed <pre> dump; the only hand-typed <pre> are 65's two BASIC snippets (FL=0:GOTO 100; the two-line 0/1 insert), read on c17/c18 and correct.
+
+## Coverage
+
+Read in full against the plate, every word: 61 (all prose, both <ol>, the bold paragraphs, Tabelle 1 all 31 rows + intro + caption, Hinweis, listing caption), 62 (all prose, both h3, the POKE line, MSE-Befehle aside, both caption parts), 65 (intro, all prose, six h3, both hand-typed <pre>, both listing captions incl. the p66 continuation), 67 (intro, all prose, three h2, byline), 160 (intro, prose, byline, caption), 172 (intro, all prose, value legends, all 13 formulas incl. the 9 MathJax, legends, byline, Literaturhinweise), 178 (every masthead entry).
+Self-checking table: 61 Tabelle 1 colour rows checked as a series — CTRL 1-9,0 = BLACK..RVOFF and C= 1-8 = ORANGE..GREY 3, all 18 consistent and complete.
+Not read: the disk-backed <pre data-filename> listings (out of scope); the unplaced figure captions of 67 and 172 (no figcaptions exist yet).
+Skimmed: nothing.
+h1s: not re-read on the plate (set at 080 from the print; 160's h1 band excluded from crop c27 to keep the scale).
+
+## Crops
+
+crops read / crops seen: 35 / 35 (c01-c35, each loaded and read once). No [media removed].
+Unseen list: none.
+
+## Verification
+
+1-3 above. 4: generate.py --issues SH11 --future --join exits 0 on a scratch copy (r000 recipe; stand-in title.png made from masters600/001.png, tools symlinked; scratch copy deleted afterwards). No title.png in issues/SH11 yet.

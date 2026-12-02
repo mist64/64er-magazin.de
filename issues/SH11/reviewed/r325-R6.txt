@@ -1,0 +1,159 @@
+r325 read for sense -- SH11 -- reader R6 -- 2026-11-25
+Texts: 125 MIDI – Wie von Geisterhand... (pp125-129,132)
+       147 Prima Klima mit dem C 64 (pp147-155)
+       9 Grafic-Calc, R1's leftovers only (p11 L top, p15 R h2, figcaptions of Listings 1-8, 11-14)
+Crops: <scratchpad>/r325_R6/cNN_*.png, cut from ~/DNB/SH11/tmp/masters600/PPP.png,
+greyscale, 42-55 % (several sites stacked per image). Each read once and written down before the next.
+
+METHOD
+1. Every word of 125 and 147 read in the HTML for sense (prose, headings, intro,
+   tables, figcaptions, address). <pre data-filename> not read (no hand-typed <pre> in either).
+2. Independent-ish witness: word diff of the HTML against raw tesseract (ocr/out/NNN.txt).
+   Prose agreed except spacing/O-0 noise; the tables did not diff usefully -> all tables by eye.
+3. Arithmetic over self-checking structures (below).
+4. Vision: 39 crops, candidates and every table first, then prose columns as the cap allowed.
+5. Two dash questions settled by measured ink width (connected components at 600 dpi), not by eye.
+
+FIX TABLE (was -> is, page, crop)
+  (none) -- no transcription error found. No file edited.
+
+REJECT TABLE (candidate -> print says, kept; page, crop)
+  125 »… eines MIDI-Systems« (para ends without full stop)        p125 c01  printed without the stop
+  125 »Master Reset auslösen, nachdem das Interface inaktiv ist«   p128 c03  printed so
+  125 CR7 table text identical to CR5 (»bei Ausgang eines Bytes«)  p128 c05  printed so (see PRINT-ERROR 1)
+  125 OMNI table dash »1) OMNI ON – POLY-Mode«                     p132 c08  measured 34-35 px (hyphen 17-18) -> en dash, HTML right
+  147 Tabelle 1 »0000-1023« etc. (print sets »0000 – 1023«, en dash 28-29 px vs hyphen 14-16 px)
+                                                                   p149 c10  kept: r160 »A NUMERIC RANGE IN A KEY CELL IS SET WITH A HYPHEN«
+  147 Tabelle 1 »1024-2048«                                         p149 c10  printed 2048 (see PRINT-ERROR 3)
+  147 Tabelle 1 »Ladeprogramm/ Entpacker« (space)                   p149 c10  printed with the space
+  147 Tabelle 2 »(in Punkte/ Pixels)« (space)                       p149 c11  printed with the space
+  147 Tabelle 3 »QQ$(1.255)« (one dot; other rows »1..12«)          p149 c12  printed with one dot
+  147 Tabelle 3 »A« listed in both »A,B,W,W$« and »A,A$,A1,A2«      p149 c12  printed so
+  147 bullets »<p>— …« (print: en dash 36-37 px, hyphen 18)          p149 c14, p148 c15, p150 c18
+                                                                   kept: corpus list-marker convention (900 »<p>— « vs 1 »<p>– « in issues/)
+  147 »Anteile Arridität/Humidität in %«                            p148 c15  printed »Arridität«
+  147 »»EXEMPLAR.WERTE« (Listing 9)« vs »EXEMPL.WERTE« on p150       p148 c17  printed so (see PRINT-ERROR 4)
+  147 »Die Optionsabfrage (JA/ NEIN):«                              p147 c30  printed with the space -- confirms 280's kept-as-printed
+  147 »+50 und -50 Grad Celsius« (hyphen-minus)                     p147 c31  short dash printed, as HTML
+  147 h3 »Text- und Zahleneingabe« without colon (siblings have one) p147 c29 printed so
+
+No reader fix reverses an earlier kept-as-printed: there are no fixes. The one 280
+keep in my text (147 »(JA/ NEIN)«) was re-read on the crop and is confirmed.
+
+ARITHMETIC (no picture needed)
+  125 ACIA 6850 CR1/CR0 divide table (00 /1, 01 /16, 10 /64, 11 reset) and CR4..CR2
+      word-select table (000 7E2, 001 7O2, 010 7E1, 011 7O1, 100 8N2, 101 8N1, 110 8E1,
+      111 8O1): internally consistent (8 distinct codes, MIDI row 8N2 = Tabelle 1's
+      8 data bits / 2 stop / no parity, = the text's »Teiler 64« and 31250 Bit/s).
+      Recalled from the MC6850 data sheet, NOT cited -- agrees with the print in any case.
+  125 4 Bit -> max 15 -> 16 channels 0..15 / 1..16: consistent.
+  147 Tabelle 2: all 11 decimal/hex pairs agree (2159=$086F, 2175=$087F, 49152=$C000,
+      49397=$C0F5, 49460=$C134, 49479=$C147, 50688=$C600, 50746=$C63A, 50761=$C649, 49254=$C066).
+  147 Tabelle 1: consecutive ranges abut except 1024-2048/2049 (print error 3) and
+      2296/2304 (gap, plausible); 52224-53247 = $CC00-$CFFF, 57344-65535 = $E000-$FFFF.
+  147 »38 Byte« = 12 months x 3 bytes (T+50, N lo, N hi) + »die beiden verbleibenden Bytes«: consistent.
+  147 Hardcopy »57344 bis 65344« = 57344 + 8000 (bitmap size): consistent.
+  147 10 mm per 5 °C, 1/10 scale above 100 mm: the standard Walter-Lieth convention (not cited).
+  9   Datenblöcke x Datensätze table: all 20 rows seen; products as R1 computed.
+
+PRINT-ERROR / FUTURETEUFELCHEN-CANDIDATE TABLE (record only; owner default = none)
+  Ordered by what a reader would experience. All impacts REASONED, none run.
+  1  125 p128 c05  Tabelle 3, CR7 (Receive Interrupt Enable): both rows printed as
+     »Es wird bei Ausgang eines Bytes (k)ein IRQ ausgelöst« -- a verbatim copy of the CR5
+     table. The paragraph above says CR7 controls whether the RDR bit (receive) raises
+     an IRQ, so the rows should speak of receiving a byte. A reader programming the
+     ACIA from the table would think CR7 duplicates CR5.
+  2  147 p149 c12  Tabelle 3 »QQ$(1.255)« beside 256 Orte in the text (p148 c34) and
+     »256 Datensätzen« (p149 c35); harmless typo of »1..255«, and 255 vs 256 is the
+     program's business. Low.
+  3  147 p149 c10  Tabelle 1 »1024 - 2048 : LowRes-Bildschirm« overlaps the next row
+     »2049 - …«; should end 2047. Harmless (the screen is unused). Low.
+  4  147 p148 c17  The text calls Listing 9 »EXEMPLAR.WERTE«; p150 and the disk call it
+     »EXEMPL.WERTE«. A reader looking for the file by the first name will not find it. Low.
+
+COVERAGE (honest)
+  125 MIDI: every word read in HTML. On the page: Tabelle 1 + para-2 end (c01), Tabelle 2
+      (c02), Tabelle 3 complete (c03-c05), Tabelle 4 complete (c06), p128 L prose
+      y1860-4260 (c07), OMNI table + author (c08), p125 R y1900-3340 (c09), p129 R
+      y470-4760 (c36, c39), p132 L top + lower (c38), p132 R (c37).
+      NOT seen on the page (HTML + tesseract word agreement only):
+        p125 L y500-3300 (intro, first two paragraphs, h2 »MIDI – Was ist das?«, »Aber nun
+        starten wir…« para) and p125 L y3600-5550; p125 R y498-1900; p126 L y500-2900 and
+        R y502-2626, R y3174-5476 (h2 »Zum einen Ohr 'rein...«); p127 L y3060-4650, R
+        y3046-4648; p128 L y502-1860 (incl. h2 »Der Computer wird musikalisch«); p128 R
+        y504-1734; p129 L y486-4744 (incl. h2 »Der ACIA«). (p129 R below y4760 is the cartoon.)
+        Bild captions are not in the HTML.
+  147 Klima: every word read in HTML. On the page: p147 L y1440-6620 (c29, c30), p147 R
+      y810-5280 (c31, c32), p148 L whole column (c15, c33, c34), p148 R whole column
+      (c16, c17), p149 L whole (c35, c10, c11), p149 R Tabelle 3 (c12), Tabelle 4 (c13),
+      y4200-6620 incl. Dokumentation list (c14), p150 L prose (c18), p150 R top + author
+      (c14), all 10 listing captions (c20 L1/L2, c23 L3-L5, c24 L6-L8, + p155 L9/L10 NOT seen).
+      NOT seen: p147 L y826-1440 (intro; HTML + tesseract only); p147 R
+      y5280-5700 (none: Bild 1 begins); p149 R y3938-4200 (~4 lines: »es beim versehentlichen
+      Herausnehmen der Diskette zu einem »NO CHANNEL ERROR« kommen, da mit dem Herausnehmen
+      der Diskette sämtliche laufwerksinternen Schreib-«); p155 captions of Listing 9
+      (y3696 x2626-4566) and Listing 10 (y6502 x2700-4480).
+  9   R1 leftovers: p011 L y470-3090 complete (c19: 2 paragraphs, 20-row table, h2 »Das
+      Hauptmenü«); p015 R h2 »Der Menümodus« (c20); captions Listings 1, 2 (start p021
+      and Schluß p024), 3 (p025 start, p030 Schluß), 4, 5, 6 (p030 start, p033 Schluß),
+      7 (p033 start, p036 Schluß), 8, 11, 12, 13, 14 (c25-c28). All match the HTML.
+      L2's Schluß caption has its first 2-3 letters per line clipped at the crop edge (c28);
+      L14's word »Listing 14.« was left of the crop (c25) -- the remaining text matches.
+      Listing 7 »(Fortsetzung)« caption p035 not seen (it is not the HTML's caption source).
+  Skimmed: nothing. Hand-typed <pre>: none in 125/147; the dump cross-checker has nothing here.
+
+CROPS: read 39 / actually seen 39. No [media removed]; looking stopped one short of the cap.
+  c21 (p153 full-width overview at 0.22) and c22 (p153 bands) were locators, mis-targeted;
+  nothing was decided from them. c27's p024 band showed listing rows only.
+  Unseen list for a next wave (all low value, HTML and tesseract agree word for word):
+    p125 x300-2450 y500-3300 and y3600-5550; p125 x2540-4690 y498-1900;
+    p126 x240-2370 y500-2720; p126 x2480-4620 y500-2630 and y3170-5480;
+    p127 x310-2450 y3060-4650; p127 x2550-4690 y3040-4650;
+    p128 x240-2380 y500-1860; p128 x2480-4610 y500-1740;
+    p129 x260-2440 y480-4750;
+    p147 x330-2470 y820-1440 (intro);
+    p149 x2580-4720 y3930-4210;
+    p155 x2600-4600 y3680-3850 (Listing 9 caption) and x2680-4500 y6490-6590 (Listing 10 caption).
+
+VERIFICATION 4: not run -- no HTML changed by R6, and SH11 has no title.png yet (r325 gap 1).
+
+CROP LOG (as written down, one line per crop)
+c01 p125 L y3300-3520 + R y5060-5560: »eines MIDI-Systems« printed WITHOUT full stop -> REJECT (kept). Tabelle 1: 31250 Bit/s, 8, 2, keine, caption -- all match HTML.
+c02 p126 L y2900-4140: Tabelle 2 box + caption -- every line matches HTML (1 x MIDI-IN, 3 x MIDI-OUT, MIDI-/THRUs, Preis ca. DM 150,– twice).
+c03 p128 R y1900-3720: Control-Register bit list (CR0..CR7), the 2-Funktionen list incl. »nachdem das Interface inaktiv ist« (printed so -> REJECT), CR1/CR0 table 00/01/10/11 -- all match HTML.
+c04 p128 R y3720-5200: Word-Select paragraph, CR4/CR3/CR2 table (8 rows), Transmit-Control paragraph -- all match HTML cell for cell.
+c05 p128 R y5200-6660: CR5 table, RIE paragraph, CR7 table, TDR paragraph, Tabelle 3 caption -- match HTML. CR7 rows are printed IDENTICAL to CR5 (»bei Ausgang eines Bytes«) -> PRINT-ERROR candidate (should be receive/Empfang); kept.
+c06 p128 L y4480-6660: Status-Register bit list (RDR..IRQ), both explanatory paragraphs, Tabelle 4 caption -- all match HTML.
+c07 p128 L y1860-4260: prose »betrieben. Um nämlich ... »Modulport-« incl. 31250 Bit/s, 1541 circa 2400 Bit/s, ACIA 6850, Datenübermittlung, circa 99 Prozent -- word for word as HTML.
+c08 p132 L y1430-2140 + R author: h2 »Orchester aus »Silicon Valley««, OMNI 4-row table, (M. Reukauff/ks) -- match. Dash measured by ink run: 34-35 px at x801 in all 4 rows (hyphen in MONO-Mode 17-18 px) => en dash, HTML – correct.
+c09 p125 R y1900-3340: prose »Er auf seinem Schneider ... in Tabelle 1 finden.« incl. Computer Persönlich, Ausgabe 9/1986, Seite 11 -- word for word as HTML.
+c10 p149 L y2170-4300: Tabelle 1 all 11 rows + caption match HTML values (incl. »1024 - 2048« printed 2048 -> PRINT-ERROR candidate, harmless; »Ladeprogramm/ Entpacker« space printed -> REJECT). Range dash measured: 28-29 px (connected components x679-681), hyphen in same face 14-16 px => print sets EN DASH; HTML hyphen KEPT per r160 »A NUMERIC RANGE IN A KEY CELL IS SET WITH A HYPHEN« -> REJECT. Tabelle 2 rows 2159/$086F, 2175/$087F, 49152/$C000 (full text), 49397/$C0F5, 49460/$C134 match.
+c11 p149 L y4280-6620: Tabelle 2 rows 49479..49254 + caption -- match HTML word for word (»;« oder TAB, P1(x0y0), Punkte/ Pixels with printed space). Self-check: all 11 decimal/hex pairs agree (2159=$086F ... 49254=$C066), computed.
+c12 p149 R y480-1650: Tabelle 3 all 12 rows + caption match HTML. »QQ$(1.255)« printed with ONE dot (others 1..12) -> REJECT, kept as printed. (A,A$,A1,A2 repeats A from A,B,W,W$ -- printed so.)
+c13 p149 R y1730-3850: Tabelle 4 all 15 rows + caption match HTML (A=-1 (True), A=0 (False), X$ ... X, Y).
+c14 p149 R y4200-6620 + p150 R y450-910: prose »und Lesekanäle ... Kanal 2 zu schließen.«, the 3 Erweiterungen bullets, »Version 2.0«, Geografie-Interessierte, the Tabelle 1-4 Dokumentation list (4 rows), »EXEMPL.WERTE« paragraph, (Matthias Kriesell/nj) -- word for word as HTML. Bullet marker measured: 36-37 px (x2588), hyphen 18 px => print en dash; HTML »<p>— « KEPT as corpus list-marker convention (900 <p>— vs 1 <p>– in issues/) -> REJECT.
+c15 p148 L y460-2250: »arid« paragraph, 4 statistic bullets, <3>/<4> h3s and their paragraphs -- word for word as HTML. »Arridität« PRINTED with rr -> REJECT, kept.
+c16 p148 R y460-3560: »Zunächst wird überprüft ... (bei 0 wird die Prozedur abgebrochen)« incl. 73 Blocks, 30 Sekunden, <7> h3, Code-0 -- word for word as HTML.
+c17 p148 R y3530-6620: »folgende Byte ... Die erste ist die« incl. Code-44-255, 255 44mal, 64'er 4/84, Listing 5-9 refs, »EXEMPLAR.WERTE« (Listing 9) -- word for word as HTML. »EXEMPLAR.WERTE« printed (p150 and the disk say EXEMPL.WERTE) -> REJECT, PRINT-ERROR candidate (low).
+c18 p150 L y450-3130: »Allgemein gilt ... sollten Sie zuvor das Pro-« incl. 36864, »SYS 36864«, Sonderheft 6/86, Seite 164, Richard Gresek, Star SG-10, 57344 bis 65344 (= 57344+8000, consistent), SYS36864, 4 bullets -- word for word as HTML.
+c19 p011 L y470-3090 (R1 leftover): »beschriften können, ... anbieten.«, »Die folgende Tabelle ... -sätzen.«, the 3-column table (header + 20 rows, every cell), h2 »Das Hauptmenü« -- all match HTML. Products all agree (R1 arithmetic).
+c20 p015 R y4600-5120 (R1 leftover) + p150 captions: h2 »Der Menümodus« matches; »Listing 1. Ladeprogramm von Klima 64«, »Listing 2. Hauptprogramm Klima 64« match HTML.
+c21 p153 full-width bands at 0.22: overview only (locator), captions too small to read -> nothing decided from it.
+c22 p153 x3500-5300 bands: mistargeted -- shows only »…ing 3. Titelbild von Klima 64« and »…Klima 64«; L3 tail matches, rest re-cropped in c23.
+c23 p153 R captions: »Listing 3. Titelbild von Klima 64«, »Listing 4. Standarddiagramm von Klima 64«, »Listing 5. Kernprogramm von Klima 64« -- match HTML.
+c24 p154 captions: »Listing 6. Proportionalschrift-Zeichensatz von Klima 64« (line-end hyphen is the compound's), »Listing 7. Eingabe-Ausgabe-Routinen zur Proportionalschrift von Klima 64«, »Listing 8. Programm zum Kopieren der relativen und sequentiellen Dateien von Klima 64« -- match HTML.
+c25 p036: »Listing 11. »S-Teil3««, »Listing 12. »S-Teil4««, »Listing 8. »Teil 5« (gepacktes Programm) der erforderlichen Maschinenroutinen«, »…»D-Epson« Druckertreiber für Epson und Kompatible« (L14; the word »Listing 14.« is left of the crop) -- match HTML.
+c26: »Listing 13. »S-Teil5«« (p036 R), »Listing 1. »Start« Ladeprogramm« (p019), »Listing 2. »P/Grafic-Calc/D«« (p021, first part, short form), »Listing 3. »P/Grafic-Calc/G«« (p025, short form) -- match the HTML caption heads; the HTML's full captions come from the Schluß parts.
+c27: p030 R »Listing 5. »Teil 2« der erforderlichen Maschinenroutinen«, p030 L »Listing 3. »P/Grafic-Calc/G« (gepacktes Programm) – Zum Erstellen und Editieren Ihrer Geschäftsgrafiken. (Schluß)« (dash present), p030 »Listing 4. »Teil 1« der erforderlichen Maschinenroutinen« -- match HTML. p024 band y1700-1930 mistargeted (listing rows only).
+c28: p024 R »…sting 2. »P/Grafic-Calc/D« (gepacktes Programm) – In diesem Programmteil werden Daten ein- und ausgegeben. (Schluß)« (left 2-3 letters clipped; rest matches), p030 »Listing 6. »Teil 3««, p033 »Listing 6. »Teil 3« (gepacktes Programm) der erforderlichen Maschinenroutinen (Schluß)«, p033 »Listing 7. »Teil 4««, p036 »Listing 7. »Teil 4« (gepacktes Programm) der erforderlichen Maschinenroutinen (Schluß)« -- match HTML.
+c29 p147 L y1440-4060: »Wer mehr über ... auf den Tasten« incl. 64 Zeichen pro Zeile, LOAD"KLIMA 64",8, 3 / 30 Sekunden, h3 »Text- und Zahleneingabe« (no colon, as printed), <=>, <SHIFT+2> -- word for word as HTML.
+c30 p147 L y4030-6620: »<Klammeraffe>, <*> ... KLIMA 64 verwaltet zwei« incl. h3s »Die Bestätigung mit der <RETURN>-Taste:«, »Die Optionsabfrage (JA/ NEIN):« (space printed, confirms 280's keep), »Menü-Wahl mittels Zahlentasten:« -- word for word as HTML.
+c31 p147 R y810-3060: »Dateien: eine relative Datei ... 350 Millimeter lie-« incl. <1> h3, +50 und -50 (short hyphen-minus as printed), 0 und 350 -- word for word as HTML.
+c32 p147 R y3040-5280: »gen, um eine korrekte ... Niederschlagskurve« incl. <2> h3, 10 mm / 5 Grad Celsius, 100 mm, 10fach (consistent with the Walter-Lieth convention 10 °C = 20 mm, i.e. 5 °C = 10 mm), »humid« (lat. feucht, naß) -- word for word as HTML.
+c33 p148 L y2230-4440: h2 »Dienstprogramme«, Hilfsmenü paragraph, <1>-<4> h3s and texts up to »Besonders bei der Eingabe« -- word for word as HTML.
+c34 p148 L y4420-6620: »fiehlt es sich ... drei Prüfvorgänge statt:« incl. <5>/<6> h3s, 256 Orte twice, Datendiskette 1/2 -- word for word as HTML.
+c35 p149 L y450-2070: »sequentielle Indexdatei »INDEX« ... Allerdings würde« incl. QQ$/QQ, 256 Datensätze, 38 Byte (=12x3+2, consistent), Temperatur+50, LoByte/HiByte -- word for word as HTML.
+c36 p129 R y470-2460: »In den MIDI-Daten werden 4 Bit ... gedacht sind.« + h2 »Aus eins mach 16« -- word for word as HTML (4 Bit, 15, 16 Kanäle, Null bis 15, 1 bis 16: arithmetic consistent).
+c37 p132 R y480-2960: »Der häufigste ... Mode 3«, »Es gibt leider nur ... befassen.«, »Soviel zu MIDI-Systemen ... zu wagen.« -- word for word as HTML.
+c38 p132 L y480-1380 + y2120-3030: »Wir möchten jetzt die MIDI-Betriebsarten ... vier Möglichkeiten:«, »Ist der Synthesizer in Mode 1 ...«, »Der Mode 2 ...« -- word for word as HTML.
+c39 p129 R y2430-4760: »Damit nun alles so abläuft ... spielen zu lassen.« -- word for word as HTML.

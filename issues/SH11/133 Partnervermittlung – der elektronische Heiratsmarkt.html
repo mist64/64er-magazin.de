@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Partnervermittlung – der elektronische Heiratsmarkt</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Hans-Peter Traub, bj">
+    <meta name="64er.issue" content="Sonderheft 11">
+    <meta name="64er.pages" content="133-146">
+    <meta name="64er.head1" content="Anwendung">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Anwendungen">
+    <meta name="64er.toc_title" content="Partnervermittlung">
+    <meta name="64er.index_title" content="Partnervermittlung – der elektronische Heiratsmarkt">
+    <meta name="64er.index_category" content="Listings zum Abtippen|Anwendung">
+    <meta name="64er.id" content="partnervermittlung">
+</head>
+
+<body>
+    <article>
+        <h1>Partnervermittlung – der elektronische Heiratsmarkt</h1>
+        <p class="intro">Das hier vorgestellte Programm sucht aus einer Vielzahl verschiedener Personendaten die optimalen Partner heraus. Ob Sie nun in größerem Maßstab künftige Ehepartner vermitteln möchten, oder unser Programm »Partnervermittlung« für Veranstaltungen oder Parties verwenden, wollen wir Ihrer Einstellung hierzu überlassen. Sicher ist jedoch, daß Sie eine Menge Spaß daran haben werden.</p>
+
+        <figure>
+            <img src="133-0.png" alt="Zeichnung: Ein Roboter mit Herzen über dem Kopf sitzt an einem Schreibtisch einem Mann mit Zigarre gegenüber, darüber eine Blase mit weiteren Robotern und Werkzeugteilen">
+        </figure>
+
+        <p>Das Programm »Partnervermittlung« (Listing 1) entstand aus der Idee, auf einem Schulfest ein »professionelles« Partnervermittlungsbüro für alle Schüler einzurichten. Da diese Idee viel Anklang fand, wurde dieses Programm ständig verbessert. Die erste Version brauchte für eine Dateiauswertung noch die achtfache Zeit. Nach einigen Verbesserungen, dem Compilieren und dem Anfügen einiger Maschinenspracheroutinen, entstand diese ausgereifte Version, die in ihrer Arbeitsgeschwindigkeit anderen Datenbanken kaum nachsteht.</p>
+
+        <h3>Zur Planung:</h3>
+
+        <p>Obwohl dieses Programm ursprünglich für ein Schulfest konzipiert wurde, kann es natürlich auch zu anderen Gelegenheiten eingesetzt werden. Jeder Einsatz der Partnervermittlung bedarf jedoch einer sorgfältigen Vorbereitung, die sich nach der Art der Verwendung richtet. Sollten Sie den Einsatz für größere Feste oder Veranstaltungen planen, bleibt zu bedenken, daß die Auswertung der Datei erhebliche Zeit in Anspruch nimmt. Auch das Eingeben der Personendaten dauert seine Zeit. Deshalb sollten Sie sich überlegen, ob die fertig ausgewerteten Listen bereits zu der Veranstaltung vorliegen sollen oder ob erst bei der Veranstaltung die Daten der zu vermittelnden Personen aufgenommen werden. Wenn Sie bereits die fertige Auswertung präsentieren wollen, sollten Sie unbedingt rechtzeitig vorher mit der Aufnahme von Vermittlungsgesuchen beginnen. Dazu verteilen Sie am besten Zettel, auf denen jeder seine persönlichen Daten und Wünsche aufschreiben und ankreuzen kann. Wenn Sie eine private Vermittlung durchführen, dann sollte auf dem Fragebogen natürlich auch die Adresse der Person stehen. Auf alle Fälle muß auf dem Bogen ein Hinweis darauf gegeben werden, daß die Abgabe des Zettels als Einverständniserklärung für die elektronische Datenspeicherung gilt, denn solche Angaben sind »personenbezogene Daten«, die nur mit Einverständnis gespeichert werden dürfen. Um schnell bestimmte Zettel wiederfinden zu können, kennzeichnen Sie nach dem Eintippen der Daten den Zettel am besten mit der Datensatznummer der Person.</p>
+
+        <p>Das Partnervermittlungssystem ist auf eine Datenbank mit Direktzugriff aufgebaut (relative Datei), deren Größe nach Anwenderwunsch gewählt werden kann. Dabei ist die maximale Datensatzanzahl auf 1000 Datensätze begrenzt. Zu klein gewählte Dateien lassen sich erweitern, ohne dafür extra eine neue Datei zu eröffnen. Zur Datenbearbeitung werden »intelligente« Eingabemasken verwendet, die Fehler vermeiden und die Eingabezeit verkürzen helfen. Häufig auftauchende Eingaben, zum Beispiel verschiedene Augenfarben, können durch einfachen Tastendruck abgerufen werden. Nachträgliches Löschen oder Ändern der Datensätze ist durch Eingabe der Datensatznummer oder des Personennamens und des Geschlechts leicht und schnell möglich. Der Direktzugriff und die Verwaltung der Datensätze erfolgt über drei Indexdateien, die am Ende dieses Artikels genau beschrieben werden. Der Benutzer kann sich mit dem Programm auch geschlechtsspezifische Listen nach verschiedenen Auswahlkriterien erstellen lassen und sie später anderen Listen oder der Hauptdatei zur Partnervermittlung zuordnen. Die Partnerzuweisung bei der Auswertung dauert für zwölf Personen (zwölf Personendaten werden parallel verarbeitet) bei der Zuordnung von 150 möglichen Partnern etwa 21 Minuten. Diese Zeit erscheint lang, doch man bedenke, daß dafür 1800 Datensatzvergleiche nach jeweils 76 Kriterien (also insgesamt 136800 Vergleiche) durchgeführt werden müssen. Ein Mensch würde dafür mindestens 40 Stunden benötigen (ohne Pause und Ermüdungserscheinungen).</p>
+
+        <p>Möchte man also eine Datei mit 150 weiblichen und 150 männlichen Personen für alle weiblichen Personen auswerten, so dauert die Erstellung der Partnerliste etwa viereinhalb Stunden. Das Programm kann in dieser Zeit unbeaufsichtigt laufen, Sie können folglich die Zwischenzeit für andere Dinge nutzen.</p>
+
+        <p>In der Partnerliste werden einer Person jeweils die fünf gegengeschlechtlichen Partner zugeordnet, die den Wünschen der Person am meisten entsprechen, Zusätzlich wird die wahrscheinliche »Wirkung« der eigenen Person auf die fünf ermittelten Traumpartner errechnet.</p>
+
+        <p>Die Verarbeitungsgeschwindigkeit des Programms kann durch Verwendung eines Diskbeschleunigungssystems weiter gesteigert werden.</p>
+
+        <h2>Zur Arbeitsweise</h2>
+
+        <p>Wenn Sie dieses Programm benutzen, werden Sie sich bestimmt einmal fragen, wie es die vielen Informationen über die Personen bewertet und mit anderen Daten vergleicht, denn das Ergebnis einer Computer-Partnervermittlung hängt in entscheidendem Maß von der Bewertung von Informationen ab. Das Alter der Person ist beispielsweise eine sehr wichtige Information, denn es wird mehr Bedeutung haben, auf die richtige Altersgruppe, als auf die richtige Haarfarbe zu bestehen. Daher hat für die Auswertung das Alter relativ zu den anderen Wünschen das größte Gewicht. Und für Leute, die es genau wissen wollen: Das Programm errechnet die relative prozentuale Altersabweichung vom Wunschalter und gibt für geringe prozentuale Abweichungen die höchsten Punktzahlen. Warum denn eigentlich prozentuale Abweichung? – Ganz einfach: Wenn man beispielsweise für einen älteren Menschen einen Partner sucht, ist eine Abweichung von fünf Jahren vom Wunschalter nicht so schlimm, als wenn man einem 13jährigen eine 18jährige Freundin »andrehen« möchte.</p>
+
+        <p>Die Beurteilung der anderen Kriterien erfolgt auf ähnliche Weise, wie oben beschrieben. Trotzdem kann es manchmal zu merkwürdigen Partnervorschlägen kommen. In diesem Fall gibt es wahrscheinlich keinen oder nur wenige Personen mit der richtigen Größe oder aus der richtigen Altersgruppe; dann gewinnen die anderen Kriterien an Gewicht und die Auswertung richtet sich mehr nach den Interessen und Eigenschaften der Personen. Deshalb sollten für eine realistische Auswertung auch genügend Personen aus einer bestimmten Altersgruppe zur Verfügung stehen.</p>
+
+        <p>Bitte machen Sie vor Verwendung dieses Programmes eine Kopie dieses Programmes auf eine separate Diskette, um bei eventuellen Beschädigungen der Originaldiskette nicht in Schwierigkeiten zu kommen und ausreichend Speicherplatz zur Verfügung zu haben. Das Kopieren des Programmes auf eine andere Diskette erreichen Sie am einfachsten, indem Sie es mit »LOAD "Partner",8« einladen und gleich mit »SAVE "Partner",8« abspeichern. Sie sollten auch von Ihrer Datendiskette regelmäßig Sicherheitskopien anlegen (mit einem Programm zum Kopieren einer kompletten Diskettenseite), um sich bei Datenverlust das ärgerliche und zeitaufwendige neue Eintippen der Datei zu ersparen. Während des Programmbetriebs sollten Sie nie das angeschlossene Diskettenlaufwerk ausschalten oder die von Ihnen verwendete Datendiskette entnehmen. Aus Geschwindigkeitsgründen wurde auf eine Sicherheitskontrolle beim Ansprechen des Diskettenlaufwerks verzichtet; ist es also nicht angeschlossen oder abgeschaltet, »verabschiedet« sich das Programm.</p>
+
+        <p>Bei einer Dateiauswertung mit Ausdruck der Ergebnisse übergeht das Programm automatisch einen Ausdruck, wenn kein aktiver Drucker angeschlossen ist. Es können Drucker mit der Gerätenummer »4« verwendet werden, die Sekundäradresse kann im Programm von Ihnen selber gewählt werden (siehe hierzu »Listen ausgeben«).</p>
+
+        <p>Wenn Sie Änderungen an der Partnerdatei vorgenommen haben, so sollten Sie auf keinen Fall vergessen, die Indexdateien mit dem Befehl aus dem Hauptmenü zu sichern, da sonst beim nächsten Laden der Datei die alten Indexdateien verwendet werden. Immer wenn Ihre Indexdateien in Gefahr sind, werden Sie darauf hingewiesen. Haben Sie keine Änderungen vorgenommen, können Sie die Frage »Indexdatei gesichert (J/N)?« guten Gewissens mit &lt;J&gt; beantworten.</p>
+
+        <h2>Laden und Starten</h2>
+
+        <p>1) Schalten Sie Ihren C 64, den Bildschirm und das Diskettenlaufwerk ein.</p>
+
+        <p>2) Legen Sie die Programmdiskette in das Diskettenlaufwerk, geben Sie »LOAD "Partner",8« ein und drücken Sie die &lt;RETURN&gt;-Taste. Nun wird das Programm geladen.</p>
+
+        <p>3) Nach dem Laden des Programms erscheint die Meldung »READY.« auf dem Bildschirm. Jetzt geben Sie bitte »RUN« ein und drücken wieder &lt;RETURN&gt;. Daraufhin erscheint auf dem Bildschirm ein Bild mit dem Titel des Programms.</p>
+
+        <p>4) Warten Sie etwa 20 Sekunden, bis unten auf dem Bildschirm die Meldung »Tastendruck« erscheint. Das Programm ist nun betriebsbereit und wartet auf einen beliebigen Tastendruck von Ihnen. Wenn Sie eine Taste gedrückt haben, wird das Hauptmenü sichtbar und Sie können mit Ihrer Arbeit beginnen.</p>
+
+        <p>5) Vom Hauptmenü aus können Sie die auf dem Bildschirm angezeigten Funktionen durch das Drücken der entsprechenden Funktionstaste auswählen. Haben Sie eine Funktion ausgewählt, so wird sie ausgeführt, oder es erscheint ein neues Menü mit weiteren Funktionen. In welchem Menü Sie sich befinden, wird in der Statuszeile am oberen Bildrand angezeigt. Hier erscheint auch immer eine Meldung, die Auskunft über das gibt, was das Programm von Ihnen erwartet (zum Beispiel »Warten Eingabe«, »Warten Tastendruck«) oder was es gerade tut (zum Beispiel »Speichern Daten«). In diesem oberen Bildschirmbereich werden auch Ergebnisse, Abläufe und Fehler angezeigt sowie Eingaben für bestimmte Funktionen angenommen, doch darüber später mehr.</p>
+
+        <p>6) Wollen Sie die Arbeit mit dem Programm beenden, so wählen Sie den Menüpunkt &lt;F8&gt; »Arbeit beenden«. Damit sie nach Änderungen in Ihrer Datei nicht vergessen, die Indexdateien zu sichern, erfolgt eine Sicherheitsabfrage. Haben Sie keine Änderungen vorgenommen oder schon die Indexdateien mit der Funktion &lt;F2&gt; des Hauptmenüs gesichert, so antworten Sie mit &lt;J&gt;. Antworten Sie jedoch mit &lt;N&gt;, so kehrt das Programm in das Hauptmenü zurück und Sie können mit der Funktion &lt;F2&gt; die Indexdateien sichern.</p>
+
+        <h2>Anlegen einer Datei</h2>
+
+        <p>1) Bevor Sie eine neue Datei anlegen, formatieren Sie vom Diskettenmenü aus eine Diskette. Um Ihre Datenbestände nicht zu gefährden und immer genug Platz für neue Listen und Daten zu haben, sollen Sie die Diskette nur für Ihre Datei und eventuell von Ihnen später angelegte Listen nutzen. Nach ausgiebiger Arbeit mit der Datei und den Listen sollten Sie die Diskette durch den VALIDATE-Befehl vom Diskettenmenü aus aufräumen, um alle nicht benutzten Blöcke der Diskette wieder freizugeben. Dazu noch eine Anmerkung: Beim Laden der Directory wird immer der rechnerisch freie Speicherplatz auf der Diskette angegeben. Die angegebene Anzahl freier Blöcke erhält man manchmal nur dann, wenn man wie oben beschrieben die Diskette aufräumt. Um also sicherzugehen, daß die freien Blöcke wirklich ansprechbar sind, unbedingt mit dem VALIDATE-Befehl arbeiten!</p>
+
+        <p>2) Suchen Sie nun die Karteiverwaltung auf und legen Sie die leere und formatierte Diskette in Ihr Diskettenlaufwerk ein.</p>
+
+        <p>3) Wählen Sie die Option »neue Datei anlegen« aus. Es erscheint oben im Statusbereich die Frage »Index gesichert?«; wenn Sie mit &lt;N&gt; antworten, springt das Programm zurück in die Karteiverwaltung und erzeugt keine Datei. Drücken Sie jedoch &lt;J&gt;, so werden Sie nach der Anzahl der gewünschten Datensätze Ihrer neuen Datei gefragt. Die maximale Anzahl beträgt 999. Wählen Sie lieber eine zu geringe Datensatzzahl, als eine zu große, denn eine zu kleine Datei können Sie später noch vergrößern, aber eine zu große Datei nicht mehr verkleinern. Der Vorteil einer kleineren Datei ist eine geringere Wartezeit beim Speichern und Lesen der Indexdateien.</p>
+
+        <p>4) Haben Sie Ihre Eingabe gemacht, so drücken Sie &lt;RETURN&gt;. Jetzt ist das Programm erst einmal mit dem Anlegen der Datei beschäftigt. Dieser Vorgang kann nach der Anzahl der Datensätze bis zu einigen Minuten beanspruchen.</p>
+
+        <p>5) Ist der Vorgang abgeschlossen, können Sie mit &lt;F5&gt; die Option »Datei laden« anwählen und die neu erzeugte Datei bearbeiten. Vor der Beendigung der Arbeit mit dem Programm sollten Sie die Indexdateien mit &lt;F2&gt; vom Hauptmenü aus sichern. Haben Sie keine Veränderungen vorgenommen, ist die Sicherung nicht notwendig.</p>
+
+        <p>6) Sollte Ihre Datei einmal zu klein geworden sein, so können Sie sie ohne Probleme erweitern. Sorgen Sie vorher dafür, daß die Indexdateien auf dem neuesten Stand sind.</p>
+
+        <p>7) Nun wählen Sie die Option »neue Datei anlegen« an und geben die neue Datensatzanzahl an. Ist die angegebene Anzahl nicht größer als die bereits vorhandene Kapazität, so kehrt das Programm ohne Änderung in die Karteiverwaltung zurück; ansonsten werden sowohl die Datei als auch die Indexdateien vergrößert.</p>
+
+        <p>8) Wollen Sie nun mit der Datei weiterarbeiten, so laden Sie unbedingt die nun vergrößerte Datei mit &lt;F5&gt;, bevor Sie weiterarbeiten, dann haben Sie den neuen Platz für weitere Einträge zur Verfügung.</p>
+
+        <p>Um neue Einträge in eine bestehende Datei einfügen zu können, muß die Datei geladen sein. Dies können Sie an der Anzeige im Statusbereich erkennen. Hier wird entweder nichts angezeigt (wenn weder eine Liste noch Datei geladen ist) oder »Datei« für eine geladene Datei. Laden Sie eine Liste, erscheint die Meldung »Liste: Listenname«. Zu den Listen jedoch später mehr!</p>
+
+        <h2>Ausfüllen der Felder</h2>
+
+        <p>Haben Sie die Datei geladen, drücken Sie &lt;F1&gt; in der Karteiverwaltung und wählen so die Option »neuer Eintrag« an. Es erscheint auf Ihrem Bildschirm die erste der zwei Formularseiten für einen Dateieintrag. Auf dieser ersten Seite sind verschiedene Angaben über Hobbys und Eigenschaften »anzukreuzen«. In der oberen rechten Ecke des Formulars wird die Datensatznummer des neuen Eintrags angezeigt. Sie gibt Auskunft darüber, an welcher Stelle in der Datei der Datensatz abgelegt wird. Beim Ausdruck von Listen erscheint auch diese Nummer. Wenn Sie die Zettel, die Sie für die Vermittlung ausfüllen ließen, mit der Datensatznummer kennzeichnen und sie in dieser Reihenfolge ablegen, so können Sie die Zettel später schneller wiederfinden. Die Felder des Formulars müssen von Ihnen nach den Angaben der Partnervermittlung ausgefüllt werden. Existieren zu einer Kathegorie zwei Felder, so wird in das erste die Angabe zur eigenen Person eingetragen . In das zweite Feld kommt die Angabe über den Wunsch der Person. Zum Beispiel wird in dem ersten Feld der Kategorie »Alter« das Alter der Person, die den Zettel ausgefüllt hat, eingetragen und in das zweite Feld das Wunschalter seines Traumpartners. Die Angaben des Alters und der Größe müssen in vollen Dezimalzahlen erfolgen. In das Feld mit dem Namen »Geschlecht« muß für männliche Personen &lt;M&gt; und für weibliche Personen ein &lt;W&gt; eingetragen werden. Das Feld »Klasse« enthielt bei der Vermittlung in der Schule die Angabe über die Klassenstufe der Person. Dieses Feld wird bei der Auswertung nicht beachtet, aber zur Identifizierung der Person mit ausgegeben. Sie können dieses Feld nach eigenen Vorstellungen nutzen. Am besten ist es zur Identifizierung der Person geeignet, dazu können Sie nach eigenen Wünschen einen Code entwerfen oder eine andere Information über die Person mit aufnehmen.</p>
+
+        <h3>Editorbefehle</h3>
+
+        <p>&lt;DEL&gt; – Benutzen Sie diese Taste, um in einem Feld das zuletzt stehende Zeichen oder die ganze Eingabe zu löschen.</p>
+
+        <p>&lt;RETURN&gt; oder &lt;CRSR down&gt; – Der Cursor springt in das nächste Eingabefeld unterhalb des zuletzt gewählten Feldes.</p>
+
+        <p>&lt;SHIFT+RETURN&gt; oder &lt;CRSR up&gt;– Der Cursor begibt sich in das nächste Feld oberhalb des jetzigen. Mit den vier obigen Befehlen kann auch eine Seite umgeblättert werden, wenn sich das nächste Feld auf der anderen Seite des Formulars befindet.</p>
+
+        <p>&lt;HOME&gt; – Der Cursor springt an den Anfang der Seite oder auf der zweiten Seite an den Anfang eines Eingabeblocks.</p>
+
+        <p>&lt;SHIFT+HOME&gt; – Der Cursor springt an das Ende der Seite oder das Ende eines Eingabeblocks.</p>
+
+        <p>&lt;Pfeil nach links&gt; – Die Dateneingabe wird beendet. Sie werden gefragt, ob Sie den erstellten Datensatz speichern wollen.</p>
+
+        <h3>Eingabehilfen</h3>
+
+        <p>Um Ihnen die Eingabe häufig auftretender Angaben zu ersparen, sind für die Felder »Körperbau«, »Haarfarbe«, »Haarlänge«, »Augenfarbe« und »Kleidung« die möglichen Eingaben schon vordefiniert und über einen Tastendruck zu erreichen. Hier eine Liste der Kriterien:</p>
+
+        <table class="plain">
+            <tr>
+                <th colspan="3">Körperbau:</th>
+                <th colspan="3">Haarfarbe:</th>
+                <th colspan="3">Haarlänge:</th>
+                <th colspan="3">Augenfarbe:</th>
+                <th colspan="3">Kleidung:</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>–</td>
+                <td>dünn</td>
+                <td>1</td>
+                <td>–</td>
+                <td>blond</td>
+                <td>1</td>
+                <td>–</td>
+                <td>kurz</td>
+                <td>1</td>
+                <td>–</td>
+                <td>blau</td>
+                <td>1</td>
+                <td>–</td>
+                <td>normal</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>–</td>
+                <td>zierlich</td>
+                <td>2</td>
+                <td>–</td>
+                <td>schwarz</td>
+                <td>2</td>
+                <td>–</td>
+                <td>normal</td>
+                <td>2</td>
+                <td>–</td>
+                <td>braun</td>
+                <td>2</td>
+                <td>–</td>
+                <td>sportlich</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>–</td>
+                <td>schlank</td>
+                <td>3</td>
+                <td>–</td>
+                <td>braun</td>
+                <td>3</td>
+                <td>–</td>
+                <td>lang</td>
+                <td>3</td>
+                <td>–</td>
+                <td>grau</td>
+                <td>3</td>
+                <td>–</td>
+                <td>konservativ</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>–</td>
+                <td>normal</td>
+                <td>4</td>
+                <td>–</td>
+                <td>rot</td>
+                <td>4</td>
+                <td>–</td>
+                <td>grün</td>
+                <td>4</td>
+                <td>–</td>
+                <td>modern</td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>–</td>
+                <td>kräftig</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>–</td>
+                <td>mollig</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>–</td>
+                <td>dick</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </table>
+
+        <p>Zusätzlich steht in diesen Feldern noch die Funktion &lt;0&gt; (egal) zur Verfügung. Ist es beispielsweise gleichgültig, welche Augenfarbe der gesuchte Partner hat, so trägt man in das zweite Feld vom Typ »Augenfarbe« mit dem Drücken der Taste &lt;0&gt; egal ein.</p>
+
+        <p>Auf der zweiten Formularseite befinden sich 64 Felder, von denen zwei jeweils einem Bereich zugeordnet sind. Die Felder werden durch Drücken der »*«-Taste »angekreuzt«. Um eine ordnungsgemäße Auswertung zu erreichen, sollten in jeder der vier Spalten genau fünf Felder angekreuzt werden. Die Felder der ersten und zweiten Spalte geben Auskunft über die Eigenschaften der Person und des gesuchten Partners. In der ersten Spalte sollten die fünf am besten auf die Person zutreffenden Felder angekreuzt werden. In der zweiten Spalte die fünf am meisten gewünschten Eigenschaften. Die Spalten drei und vier geben die Interessensgebiete an (die dritte Spalte die eigenen und die vierte die gewünschten). Beim Bearbeiten dieser Felder kontrolliert das Programm nicht, ob Sie ordnungsgemäß jeweils genau fünf Felder aus einer Spalte angekreuzt haben, deshalb sollten Sie selbständig darauf achtgeben. Bei den Vergleichen der Datensätze für eine Vermittlung wird nur dann eine vollständige Übereinstimmung der Eigenschaften, die gewünscht wurden und die vorhanden sind, zu einer Trefferzahl von 100 Prozent führen, wenn diese Regel eingehalten wurde. Sie können aber auch die Zahl der anzukreuzenden Felder verändern, nur wird sich dann die maximal erreichbare Prozentzahl für die Übereinstimmung der Datensätze verändern. Da jedes angekreuzte Feld der zweiten Seite 3,5 Prozentpunkte zählt, steigt die erreichbare Prozentzahl für das Ankreuzen von zum Beispiel sechs Feldern pro Spalte auf bis zu 114 Prozent an.</p>
+
+        <p>Wollen Sie in einem Formular ein angekreuztes Feld löschen, so bewegen Sie den Cursor auf das Feld und drücken die &lt;SPACE&gt;-Taste. Haben Sie einen Datensatz fertig ausgefüllt, so drücken Sie die &lt;Pfeil-nach-links&gt;-Taste. Sie werden nun gefragt, ob Sie den Datensatz speichern wollen. Ist dies der Fall, so drücken Sie &lt;J&gt; und der C 64 speichert den Datensatz an der richtigen Stelle ab. Je mehr Datensätze eine Datei enthält, desto länger kann der Einsortiervorgang dauern. Sollten Sie bei der Eingabe des Datensatzes eine notwendige Information vergessen oder falsch angegeben haben, wird das Programm Sie vor dem Speichervorgang darauf aufmerksam machen. Sie erhalten dann Gelegenheit, die Eingaben zu ergänzen oder zu berichtigen.</p>
+
+        <h3>Suchen</h3>
+
+        <p>Um eine Person aus der Datei zu suchen, gibt es zwei Möglichkeiten. Laden Sie zuerst die Datei und rufen Sie die Option »Eintrag suchen« aus der Karteiverwaltung auf. Im Statusbereich erscheint eine Anzeige, die Sie nach der Datensatznummer der gesuchten Person fragt. Die Datensatznummer wird bei der Eingabe eines neuen Datensatzes immer rechts oben angezeigt. Zusätzlich wird die Datensatznummer auch auf den von Ihnen mit diesem Programm erstellten vollständigen Teilnehmerlisten mit ausgegeben. Die Nummer ist die Zahl vor dem Namen in der Personenliste. Wenn Sie die Nummer aus der Liste wissen, geben Sie sie ein und drücken &lt;RETURN&gt;. Über die Angabe der Datensatznummer lassen sich Personen wesentlich schneller finden, da das Programm mit der Datensatznummer direkt auf den Datensatz zugreifen kann. Somit entfällt der Suchvorgang in der ganzen Datei. Wenn Sie die Datensatznummer nicht wissen, drücken Sie &lt;RETURN&gt;, ohne etwas eingegeben zu haben. Nun werden Sie nach dem Namen der Person, die Sie suchen, gefragt. Geben Sie den Namen der Person ein. Achten Sie darauf, daß Sie den Namen genauso schreiben, wie Sie ihn in die Datei geschrieben haben, sonst kann das Programm die Person nicht finden. Nach der Eingabe des Namens folgt wie üblich &lt;RETURN&gt;. Jetzt geben Sie bitte das Geschlecht der Person durch &lt;W&gt; oder &lt;M&gt; an. Sind alle Eingaben abgeschlossen, beginnt das Programm mit der Suche nach der Person. Wird sie nicht gefunden, erscheint die entsprechende Fehlermeldung, sonst wird das Formular der Person dargestellt. Sie können das Formular neu bearbeiten und Änderungen vornehmen.</p>
+
+        <h3>Bearbeiten</h3>
+
+        <p>Sind die Änderungen abgeschlossen oder wollen Sie zum Beispiel ein neues Formular betrachten, so drücken Sie die Pfeiltaste wie bei der Eingabe eines neuen Datensatzes. Allerdings stehen Ihnen nun andere Optionen zur Verfügung:</p>
+
+        <p>&lt;S&gt; – Drücken Sie &lt;S&gt;, so können Sie den dargestellten Datensatz speichern und damit auch Änderungen übernehmen.</p>
+
+        <p>&lt;L&gt; – Drücken Sie &lt;L&gt;, so wird der aktuelle Datensatz aus der Datei gelöscht. Gehen Sie also vorsichtig mit dieser Funktion um!</p>
+
+        <p>&lt;+> – Mit &lt;+> können Sie innerhalb der Datei weiterblättern, um sich andere Datensätze anzusehen. War der zuletzt gewählte Datensatz männlich, so wird in der männlichen Liste geblättert, entsprechendes gilt bei den Frauen.</p>
+
+        <p>&lt;-> – Diese Funktion blättert in der Datei zurück.</p>
+
+        <p>&lt;Pfeil-nach-oben&gt; – Durch das Drücken dieser Taste gelangen Sie in den Bearbeitungsmodus, das heißt, Sie können den aktuellen Datensatz bearbeiten.</p>
+
+        <p>&lt;Pfeil-nach-links&gt; –Sie kehren in die Karteiverwaltung zurück.</p>
+
+        <h2>Auswerten der Daten</h2>
+
+        <h3>Listen ausgeben</h3>
+
+        <p>Wenn Sie sich einmal das Inhaltsverzeichnis Ihrer fertig eingerichteten Datendiskette anschauen, werden Sie sicherlich die vier Einträge für Ihre Datei entdeckt haben. Zwei der Einträge (»w.index« und »m.index«) enthalten die alphabetisch sortierten Listen der Teilnehmer, »w.index« die weiblichen und »m.index« die männlichen. Um einen Überblick über die Teilnehmer zu gewinnen wäre es interessant, diese Listen anzusehen oder auszudrucken. Natürlich wird Ihnen auch dieses ermöglicht. Ist eine Datei geladen, so suchen Sie das Hauptmenü auf und wählen mit &lt;F3&gt;die Option »Listen ausgeben«. Hier wird Ihnen angeboten, die Liste auf dem Bildschirm oder einem Drucker auszugeben. Mit &lt;F1&gt; können Sie zwischen diesen Möglichkeiten wählen. Das jeweils angezeigte Ausgabemedium wird für die Ausgabe benutzt. Ebenso können Sie mit der Option &lt;F2&gt; entscheiden, ob Sie eine Liste der weiblichen oder männlichen Kandidaten ausgeben möchten. Mit &lt;F3&gt; starten Sie die Listenerstellung bei dem ersten Listenelement. Die ganze Liste wird ausgegeben. Wollen Sie ab einem bestimmten Listenelement starten, so wählen Sie &lt;F5&gt;. Anschließend geben Sie die Nummer des ersten Listenelements an. Wenn Sie zum Beispiel 10 angeben, startet die Liste bei der Person »Nummer 10« (die erste Person hat die Nummer 0!). Wollen Sie die Listenerstellung vorzeitig abbrechen, so drücken Sie die &lt;Pfeil-nach-links&gt;-Taste.</p>
+
+        <p>Wenn Sie für die Ansteuerung Ihres Druckers eine andere Sekundäradresse benötigen, so betätigen Sie die &lt;S&gt;-Taste und geben die neue Adresse vor. Die Liste enthält die wichtigsten Informationen über die Personen. Die erste Zahl ist die laufende Nummer in der Liste, die zweite Zahl die Datensatznummer der Person. Über die Datensatznummer kann der Datensatz in der Karteiverwaltung schneller geladen werden. Dann folgen Name, die Information im Feld »Klasse« und das Alter der Person.</p>
+
+        <h3>Listen erstellen</h3>
+
+        <p>Haben Sie eine Datei oder eine Liste geladen, können Sie aus den darin enthaltenen Datensätzen bestimmte, mit von Ihnen gewählten Eigenschaften, aussuchen und damit eine neue Liste erzeugen. So können Sie beispielsweise alle blonden und blauäugigen Männer suchen und in eine neue Liste schreiben lassen. Wählen Sie dazu bitte die Option »Listen erzeugen«. Es erscheint das Ihnen schon bekannte Formular eines Datensatzes. Die Kriterien, nach denen Sie suchen wollen, tragen sie nach gewohnter Art in das Formular ein. Wichtig ist, daß Sie das Feld »Geschlecht« beim Ausfüllen nicht vergessen, denn sonst weiß das Programm nicht, ob es alle weiblichen oder männlichen Personen untersuchen soll.</p>
+
+        <p>Wenn Sie zum Beispiel alle schlanken Frauen, die einen blonden Mann wünschen, suchen, dann tragen Sie in das Feld »Geschlecht« ein &lt;W&gt; und in den vorderen Teil des Feldes »Körperbau« »schlank« ein. Die blauen Augen werden gesucht und deshalb in den zweiten Teil des Feldes »Augenfarbe« eingetragen. Nach diesem Verfahren können alle Informationen gesucht werden. Sollten Sie versehentlich ein Feld mit vorgefertigten Antworten (zum Beispiel »Haarfarbe«) als Kriterium aktiviert haben, so desaktivieren Sie das Feld mit »0« (egal).</p>
+
+        <p>Verlassen Sie das Formular mit &lt;Pfeil-nach-links&gt; und geben Sie den Namen Ihrer neuen Liste an. Das Programm durchsucht dann alle gleichgeschlechtlichen Datensätze nach Ihren Kriterien und verzeichnet die entsprechenden Datensätze in der Liste. Sie können den Suchvorgang mitverfolgen, da der momentan bearbeitete Datensatz in der linken oberen Bildschirmecke angezeigt wird. Entspricht er Ihren Kriterien, so wird er mit einem Stern &lt;*&gt; versehen. Auch hier kann der Suchvorgang vorzeitig durch &lt;Pfeil-nach-links&gt; unterbrochen werden. Sie können Ihre Listen für eine Auswertung von der Karteiverwaltung aus mit der Option »Liste laden« laden. Es erscheint im Statusbereich die Meldung »Liste: Listenname«. Wenn Sie zum Beispiel eine weibliche Liste laden, wird die alte weibliche Liste überschrieben, doch die männliche Liste bleibt erhalten. Die männliche Liste könnte nun ebenfalls noch durch andere überschrieben und auf diese Weise zur Partnerneuauswertung benutzt werden.</p>
+
+        <p>WICHTIG: Die Indexlisten der Datei sind keine normalen Listen und dürfen nicht als solche geladen werden! Wollen Sie die Indexlisten wieder laden, so laden Sie mit &lt;F5&gt; die Datei.</p>
+
+        <h3>Dateiauswertung</h3>
+
+        <p>Das eigentliche Ziel des Programmes ist es, Ihnen die mühsame Auswertungsarbeit zu erleichtern beziehungsweise diese überhaupt zu ermöglichen. Schon bei 20 Personen, die Sie nach über 70 Kriterien möglichst optimal zuordnen wollen, werden Sie sehr bald feststellen, daß dies »per Kopf und Hand« fast unmöglich ist. Mit diesem Programm ist die Auswertung kinderleicht:</p>
+
+        <p>Haben Sie die auszuwertenden Listen oder die Datei geladen, so wählen Sie aus dem Hauptmenü die Option »Dateiauswertung« an. Hier steht Ihnen –wie in der Listenerstellung – die Wahl des Ausgabegerätes (Bildschirm/Drucker), der Sekundäradresse und des Geschlechtes frei. Wählen Sie den Drucker, so sollten Sie nicht vergessen, ihn auch einzuschalten, sonst werden die Daten zwar auf dem Bildschirm ausgegeben, aber nicht gedruckt! Sie können, wie auch in der Listenerstellung, mit dem Auswerten bei der ersten Person oder ab einer bestimmten Person beginnen. In einem Arbeitsdurchgang werden die nächsten zwölf Personen der aktuellen Liste bearbeitet und Ihnen die fünf optimalsten Partner zugewiesen. Allerdings können die Partner nur dann wirklich optimal sein, wenn eine ausreichend große Auswahl vorhanden ist. Die Eigenschaften und Wünsche werden mit allen gegengeschlechtlichen Personen abgeglichen, und das Maß der Übereinstimmung wird durch eine Zahl zwischen 0 und 100 ausgedrückt. Bei der Auswertung werden die Ranglisten der Vermittlung auf dem Bildschirm dargestellt. Jeweils drei Datensätze mit Ihren Ranglisten passen auf einen Bildschirm, deshalb gibt es insgesamt vier Bildschirme, zwischen denen Sie mit den Funktionstasten wählen können (&lt;F1&gt;/&lt;F3&gt;/&lt;F5&gt; und &lt;F7&gt; für die Bildschirme 1–4). Ist die Auswertung in Betrieb, dauert die Umschaltung etwas länger.</p>
+
+        <p>Darstellungsweise für eine Rangliste der Auswertung:</p>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Klasse</th>
+                <th>Alter</th>
+                <th>Größe</th>
+                <td rowspan="2"></td>
+            </tr>
+            <tr>
+                <td>Paul Muster</td>
+                <td>10a</td>
+                <td>16</td>
+                <td>182</td>
+            </tr>
+            <tr>
+                <td colspan="5"></td>
+            </tr>
+            <tr>
+                <th>Nr. Name</th>
+                <th>Klasse</th>
+                <th>Alter</th>
+                <th>Treffer</th>
+                <th>Resonanz</th>
+            </tr>
+            <tr>
+                <td>1 Hannelore X.</td>
+                <td>9b</td>
+                <td>15</td>
+                <td>78%</td>
+                <td>69%</td>
+            </tr>
+            <tr>
+                <td>2 Petra Testper.</td>
+                <td>9b</td>
+                <td>15</td>
+                <td>72%</td>
+                <td>70%</td>
+            </tr>
+            <tr>
+                <td>3 Melanie Z.</td>
+                <td>9c</td>
+                <td>16</td>
+                <td>70%</td>
+                <td>67%</td>
+            </tr>
+            <tr>
+                <td>4 Angela A.</td>
+                <td>10c</td>
+                <td>16</td>
+                <td>68%</td>
+                <td>59%</td>
+            </tr>
+            <tr>
+                <td>5 Maren</td>
+                <td>9a</td>
+                <td>15</td>
+                <td>65%</td>
+                <td>60%</td>
+            </tr>
+        </table>
+
+        <h3>Treffer</h3>
+
+        <p>Die Trefferprozentzahl gibt an, in welchem Maß die Person den Ansprüchen der suchenden Person genügt. Prozentangaben über 70 Prozent sind ein Zeichen dafür, daß die Personen recht gut zusammenpassen. Erscheinen keine ausreichend hohen Werte, so sind keine Personen vorhanden, die den geforderten Ansprüchen genügen.</p>
+
+        <h3>Resonanz</h3>
+
+        <p>Die Resonanz ist wichtig, um beurteilen zu können, ob die suchende Person auch den Ansprüchen der ihr vermittelten Person entspricht. Zum Beispiel eine Person, die zu 89 Prozent den angegebenen Wünschen entspricht, kann umgekehrt eine Resonanz von nur 39 Prozent abgeben, also von dem Vermittlungsvorschlag nicht begeistert sein . In diesem Fall wäre ein Paar mit weniger Trefferprozenten (75 Prozent), aber höherer Resonanz (72 Prozent) wahrscheinlich viel harmonischer.</p>
+
+        <h3>Erstellen der Vermittlungslisten</h3>
+
+        <p>Wie oben beschrieben, können Sie die Vermittlungslisten auf dem Bildschirm oder dem Drucker erstellen. Wollen Sie den Durchlauf unterbrechen, so drücken Sie &lt;Pfeil-nach-links&gt;. Nachdem der aktuelle Datensatz fertig verglichen wurde, erscheint der Statusbereich mit dem Zustand, in dem er sich beim Anhalten der Auswertung befunden hat.</p>
+
+        <p>Sie können zwischen den vier Seiten weiterhin mit den Funktionstasten umschalten und sich die Rangliste genauer betrachten.</p>
+
+        <p>Wenn Sie die Auswertung fortsetzen wollen, drücken Sie dazu bitte eine beliebige Taste, außer den Funktionstasten und &lt;Pfeil-nach-links&gt;. Die Auswertung wird mit den nächsten zwölf Teilnehmern fortgesetzt, die durch die &lt;Pfeil-nach-links&gt;-Taste abgebrochene Auswertung der letzten zwölf Teilnehmer wird nicht zuende geführt. Wollen Sie die Auswertung verlassen, dann drücken Sie &lt;Pfeil-nach-links&gt;. Sie gelangen dann in das Menü der Dateiauswertung zurück.</p>
+
+        <h3>Verwendung von Listen</h3>
+
+        <p>Bei der Dateiauswertung ist es unwichtig, ob Sie die Teilnehmer der Datei, der Datei und einer Liste oder zweier eigener Listen zuordnen. Auf diese Weise kann man gezielt Listen erstellen und untereinander oder mit der Datei auswerten. Haben Sie beispielsweise die Datei geladen und anschließend eine weibliche Liste mit dem Kriterium »blaue Augen« erzeugt und dazugeladen, so bleibt die männliche Liste der Datei erhalten und Sie können gezielt blauäugige Frauen vermitteln. Dies funktioniert natürlich auch mit zwei Listen, zum Beispiel eine weibliche Liste mit dem Kriterium »schlank« und eine männliche Liste mit dem Kriterium »suche schlank«. Auf diese Weise läßt sich Zeit bei der Suche nach Partnern sparen.</p>
+
+        <h3>Weitere Möglichkeiten</h3>
+
+        <p>Wenn Sie aus dem Hauptmenü die Option »Floppy Kommando« wählen, gelangen Sie in das Diskettenmenü, welches Ihnen die Arbeit mit der Diskette erleichtern soll:</p>
+
+        <h4>Directory</h4>
+
+        <p>Sie können mit &lt;F1&gt; das Inhaltsverzeichnis der im Laufwerk befindlichen Diskette auf dem Bildschirm ausgegeben lassen. Die angegebene Zahl der freien Blöcke auf der Diskette bezieht sich auf die physikalisch vorhandene Anzahl der freien Blöcke, diese muß nicht immer mit der momentan verfügbaren Anzahl übereinstimmen. Durch einen VALIDATE-Befehl (»V«) werden alle ungenutzten Blöcke freigegebenen und die Zahl der als frei verzeichneten Blöcke stimmt wieder mit der Anzahl der physikalisch vorhandenen überein.</p>
+
+        <h4>Disk-Befehle</h4>
+
+        <p>Mit &lt;F3&gt; können Sie alle erlaubten Diskettenbefehle senden.</p>
+
+        <p>Wer die in der Datei abgelegten Daten auch für andere Anwendungen, (wie zum Beispiel eine statistische Auswertung) benötigt, den dürfte sicherlich interessieren, wie er mit einem eigenen Programm auf alle Informationen der Datenbank zugreifen kann.</p>
+
+        <p>Die Daten sind wie folgt aufzuschlüsseln:</p>
+
+        <table class="plain">
+            <tr>
+                <td>Datensatzlänge</td>
+                <td>:</td>
+                <td>108 Byte</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Namensfeld</td>
+                <td>:</td>
+                <td>20 Byte</td>
+                <td>01-20</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Geschlecht</td>
+                <td>:</td>
+                <td>1 Byte</td>
+                <td>21</td>
+                <td>–erlaubt sind &lt;W&gt; und &lt;M&gt;</td>
+            </tr>
+            <tr>
+                <td>Klasse</td>
+                <td>:</td>
+                <td>3 Byte</td>
+                <td>22-24</td>
+                <td>–Inhalt beliebig</td>
+            </tr>
+            <tr>
+                <td>eigenes Alter</td>
+                <td>:</td>
+                <td>2 Byte</td>
+                <td>25-26</td>
+                <td>–Inhalt 00 bis 99</td>
+            </tr>
+            <tr>
+                <td>gewünschtes</td>
+                <td>:</td>
+                <td>2 Byte</td>
+                <td>27-28</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>eigene Größe</td>
+                <td>:</td>
+                <td>3 Byte</td>
+                <td>29-31</td>
+                <td>–Inhalt: dreistellige Dezimalzahl</td>
+            </tr>
+            <tr>
+                <td>gewünschte</td>
+                <td>:</td>
+                <td>3 Byte</td>
+                <td>32-34</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Felder für Äußerlichkeiten</td>
+                <td>:</td>
+                <td>1.Byte</td>
+                <td></td>
+                <td>eigene Angabe</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td></td>
+                <td>2.Byte</td>
+                <td></td>
+                <td>gesuchte Angabe</td>
+            </tr>
+            <tr>
+                <td>Körperbau</td>
+                <td>:</td>
+                <td>2 Byte</td>
+                <td>35,36</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Haarfarbe</td>
+                <td>:</td>
+                <td>2 Byte</td>
+                <td>37,38</td>
+                <td rowspan="3">Nummer der gewählten Funktion des Feldes an: etwa 0=egal oder Feld »Augenfarbe« 1=blau</td>
+            </tr>
+            <tr>
+                <td>Haarlänge</td>
+                <td>:</td>
+                <td>2 Byte</td>
+                <td>39,40</td>
+            </tr>
+            <tr>
+                <td>Augenfarbe</td>
+                <td>:</td>
+                <td>2 Byte</td>
+                <td>41,42</td>
+            </tr>
+            <tr>
+                <td>Kleidung</td>
+                <td>:</td>
+                <td>2 Byte</td>
+                <td>43,44</td>
+                <td></td>
+            </tr>
+            <tr>
+                <td>Felder für Eigenschaften</td>
+                <td>:</td>
+                <td>1.Byte</td>
+                <td></td>
+                <td>eigene Eigenschaft und Interessen</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td></td>
+                <td>2.Byte</td>
+                <td></td>
+                <td>gesuchte Eigenschaft</td>
+            </tr>
+        </table>
+
+        <table class="plain">
+            <tr>
+                <th colspan="2">Eigenschaften:</th>
+                <th colspan="2">Interessen:</th>
+            </tr>
+            <tr>
+                <td>höflich</td>
+                <td>45,46</td>
+                <td>Schule/Arbeit</td>
+                <td>77,78</td>
+            </tr>
+            <tr>
+                <td>hilfsbereit</td>
+                <td>47,48</td>
+                <td>Haushalt</td>
+                <td>79,80</td>
+            </tr>
+            <tr>
+                <td>charmant</td>
+                <td>49,50</td>
+                <td>Kirche</td>
+                <td>81,82</td>
+            </tr>
+            <tr>
+                <td>humorvoll</td>
+                <td>51,52</td>
+                <td>Kinder</td>
+                <td>83,84</td>
+            </tr>
+            <tr>
+                <td>zärtlich</td>
+                <td>53,54</td>
+                <td>Politik</td>
+                <td>85,86</td>
+            </tr>
+            <tr>
+                <td>romantisch</td>
+                <td>55,56</td>
+                <td>Kunst/Kultur</td>
+                <td>87,88</td>
+            </tr>
+            <tr>
+                <td>intelligent</td>
+                <td>57,58</td>
+                <td>Musik</td>
+                <td>89,90</td>
+            </tr>
+            <tr>
+                <td>selbstbewußt</td>
+                <td>59,60</td>
+                <td>Basteln/Malen</td>
+                <td>91,92</td>
+            </tr>
+            <tr>
+                <td>ehrgeizig</td>
+                <td>61,62</td>
+                <td>Sport</td>
+                <td>93,94</td>
+            </tr>
+            <tr>
+                <td>ernsthaft</td>
+                <td>63,64</td>
+                <td>Tanzen/Parties</td>
+                <td>95,96</td>
+            </tr>
+            <tr>
+                <td>treu</td>
+                <td>65,66</td>
+                <td>Kochen</td>
+                <td>97,98</td>
+            </tr>
+            <tr>
+                <td>ehrlich</td>
+                <td>67,68</td>
+                <td>Lesen</td>
+                <td>99,100</td>
+            </tr>
+            <tr>
+                <td>tolerant</td>
+                <td>69,70</td>
+                <td>Technik</td>
+                <td>101,102</td>
+            </tr>
+            <tr>
+                <td>häuslich</td>
+                <td>71,72</td>
+                <td>Haustiere</td>
+                <td>103,104</td>
+            </tr>
+            <tr>
+                <td>bescheiden</td>
+                <td>73,74</td>
+                <td>Natur</td>
+                <td>105,106</td>
+            </tr>
+            <tr>
+                <td>spendabel</td>
+                <td>75,76</td>
+                <td>Reisen</td>
+                <td>107,108</td>
+            </tr>
+        </table>
+
+        <p>Nicht angekreuzte Felder enthalten eine »0« und die angekreuzten Felder sind in ihrem Byte mit einer »1« gekennzeichnet.</p>
+
+        <h3>Aufbau der Indexdateien</h3>
+
+        <p>Nun wissen Sie schon, wie Sie die Informationen der einzelnen Datensätze wiederfinden und rekonstruieren können. Doch die Datensätze stehen unsortiert in der relativen Datei und Sie wissen nicht, wie viele Datensätze in der Datei enthalten sind. Wo welche Datensätze stehen und welche belegt sind, ist aus den Indexdateien zu entnehmen. Es gibt insgesamt drei Indexdateien:</p>
+
+        <h3>rel.liste</h3>
+
+        <p>In dieser Datei sind alle Datensätze mit einem Eintrag verzeichnet. Der erste Wert enthält die Anzahl der Datensätze, für die die Datei derzeit maximal dimensioniert ist. Danach folgt das Verzeichnis der Datensätze in der Reihenfolge, die auch in der relativen Datei eingehalten ist. Der erste verzeichnete Datensatz entspricht dem Eintrag Nummer 0 aus der relativen Datei, der zweite dem Eintrag Nummer 1 und so weiter. Ist ein Datensatz der relativen Datei belegt, so steht eine »1« in dem entsprechenden Eintrag der Indexdatei. Ist der Datensatz von Ihnen noch nicht belegt oder schon wieder gelöscht worden, so wird er mit einer »0« in der Indexdatei gekennzeichnet. Über die Datei »rel.liste« können Sie also feststellen, welcher Datensatz belegt und auf wieviele Sätze die Datei ausgelegt worden ist.</p>
+
+        <h3>w.index/m.index</h3>
+
+        <p>Die Indexdateien sind nach dem Geschlecht getrennte und alphabetisch aufsteigend sortierte Listen, in denen die jeweilige Datensatznummer des entsprechenden Datensatzes verzeichnet ist. Der erste Wert der Dateien entspricht der Anzahl der verzeichneten Datensätze. Bei 125 weiblichen Datensätzen wäre also der erste Wert von »w.index« = 125. Die nachfolgenden Werte entsprechen der Datensatznummer des entsprechenden Datensatzes. Die von Ihnen selbst erzeugten Listen unterscheiden sich dadurch, daß der erste Wert der Liste nicht die Anzahl der Einträge enthält, sondern eine »0« für eine weibliche Liste oder eine »1« für eine männliche.</p>
+
+        <p>Mit diesen Informationen und etwas Erfahrung im Programmieren können Sie leicht auch durch eigene Programme auf die Datei zugreifen. Sie sollten sich dazu eventuell noch genauer mit der Floppy-Programmierung beschäftigen. Tips hierzu finden Sie im Bedienungshandbuch der Floppy (Kapitel 6,7 und 8). Bevor Sie mit sonstigen Programmen auf die Datei zugreifen, fertigen Sie bitte sicherheitshalber eine Kopie der Datendiskette.</p>
+
+        <p>An dieser Stelle bleibt eigentlich nur noch, viel Spaß und Erfolg bei der »Arbeit« zu wünschen.</p>
+
+        <address class="author">(Hans-Peter Traub/bj)</address>
+
+        <!-- Das abgedruckte MSE-Listing ist die gepackte Fassung des Programms (0801 bis 4EFF). Die Datei »Partner« der Programmservice-Diskette, die der Text mit LOAD "Partner",8 lädt, ist die entpackte Fassung (0801 bis 5934). -->
+        <figure>
+            <pre data-filename="partner-gepackt.prg" data-mse-name="PARTNER" data-name="Partnervermittlung" data-mse=mse1></pre>
+            <figcaption><a href="#fehlerteufelchen" class="fehlerteufelchen_link">Listing »Partner«</a> übernimmt für Sie die Aufgabe, aus einer gewaltigen Liste Ihren (oder Ihre) Traumpartner auszusuchen. Bitte verwenden Sie zur Eingabe den MSE (Eingabehinweise ab Seite 62).</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="partner-gepackt.prg" data-name="Partnervermittlung (gepackt, wie abgedruckt)"></div>
+        <div class="binary_download" data-filename="partner.prg" data-name="Partnervermittlung (entpackt, von der Diskette)"></div>
+
+        <aside class="fehlerteufelchen" id="fehlerteufelchen">
+            <h2>Fehlerteufelchen</h2>
+
+            <p>Im Programm Partnervermittlung fehlt die MSE-Zeile ab Adresse 3769. Sie ist versehentlich in die nächste Spalte auf der gleichen Seite gerutscht (zwischen 37E1 und 37E9) und muß an entsprechender Stelle eingesetzt beziehungsweise ignoriert werden.</p>
+
+            <!-- Reiner Druckfehler -->
+            <!-- 64'er 1/1987 -->
+        </aside>
+    </article>
+</body>
+
+</html>

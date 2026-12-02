@@ -1,0 +1,79 @@
+SH11 -- the reader-told four: does the reader get told?  Evidence only; no wording is proposed.
+Written 2026-11-30 from LOG.md, the prg/ files, and the 600 dpi pages.  Nothing was re-run except one look at p110.
+
+CASE 1 -- 43 Geschwindigkeit ist Trumpf..., Listing 2 (HiRes-Master demo): the disk holds a different version
+WHAT THE PRINT SAYS:   p49: "Das Listing 2 ist nicht erforderlich, es dient nur als Beispiel für die Leistungsfähigkeit
+                       von HiRes-Master."  Listing 2, pp54-55, lines 10-1680 (197 printed rows).
+WHAT WE SHIP:          Page: the PRINT in the <pre>.  Download hires-demo.prg = the DISK file, lines 10-1740, a different
+                       version.  Differences (checked in the crops at 170):
+                       - print 630 GETA$:IFA$<>""THEN680 against disk 670 ...END;
+                       - print 550-570 "IN DIESEM DEMO..." in capitals against the disk's lower case with reverse numbers;
+                       - print 1540/1550 are REM lines where the disk has live HEX$0:RESUME (BLOCK/BOX, 1600/1610);
+                       - the disk waits for a key (POKE198,0:WAIT198,1) where the print has a wait loop at 180 or none.
+                       The HTML holds an invisible German comment before Listing 2 listing these differences.  It was
+                       written at 170 as a PROPOSAL (r300 (e)), and it is not a decision until he rules.
+WHERE IT WOULD GO:     that comment's place, between the HiRes-Master download and the Listing 2 <figure>.
+IF WE SAY NOTHING:     a reader who types the printed demo (with HiRes-Master loaded) gets the printed version.  A reader
+                       who downloads hires-demo.prg gets the disk version: the same demo with key waits, other text casing,
+                       and two extra drawing commands.  Both run; neither is broken.
+THE RULE REACHES:      r300 (e) "the disk holds a DIFFERENT VERSION" settles WHO decides: the owner.  It does not settle
+                       whether we speak.  (d) cannot apply: there is no right version for the disk to win with.
+
+CASE 2 -- 72 Dem Klang auf der Spur, Modulator: TEMP at $FF in the printed source, $02 everywhere else
+WHAT THE PRINT SAYS:   Listing 6 (the documented source, pp112-114), line 1240 "TEMP = $FF ;ZWISCHENSPEICHER", and the
+                       object bytes of all ten TEMP instructions printed with FF (e.g. line 2120 "C0BA 85 FF STA TEMP").
+                       CORRECTION to the fact list: Listing 4, the MSE listing on p110, prints 02, not FF.
+                       Looked at on the 600 dpi page: row "c0b5 : 85 fc 20 75 c0 85 02 38", row "c0bd : a9 00 e5 02 ...".
+                       The plate contradicts ITSELF: the listing to type has $02, the listing to read has $FF.
+WHAT WE SHIP:          Page: Listing 6 exactly as printed ($FF), and Listing 4 rendered from prg/modulator.prg ($02 at all
+                       ten places, the same bytes as the printed Listing 4).  Download modulator.prg = disk ($02; 8504's
+                       disk has the same).
+WHERE IT WOULD GO:     Listing 6's <figure> (its caption "Der dokumentierte Quellcode für den Modulator").
+IF WE SAY NOTHING:     the article sends the reader to Listing 4 ("Der Sound-Editor ist nur zusammen mit dem Programm
+                       Modulator (Listing 4) lauffähig").  Typed or downloaded, that gives $02, the working program,
+                       identical to the print.  Only a reader who re-assembles Listing 6 gets $FF.  Then TEMP is written
+                       inside the interrupt routine to $00FF, BASIC's number-to-string buffer, so a background IRQ can
+                       corrupt numbers BASIC prints.  That consequence is read from the code (r300), not run.  A reader
+                       comparing the two listings sees 85 02 in one and 85 FF in the other.
+THE RULE REACHES:      r300 (d) reaches only as far as a replaceable fact.  Here the plate prints the fact AND its object
+                       bytes, so Listing 6 stays as printed.  That part is settled.  Whether the reader is told is
+                       r300's "same kind as (e)": the owner's.  NEW for that question: the print's own Listing 4 agrees
+                       with the disk.
+
+CASE 3 -- 133 Partnervermittlung, the 1/87 Fehlerteufelchen quotes addresses of a listing we do not publish
+WHAT THE PRINT SAYS:   SH11 prints the PACKED program as MSE, from p139 (header 0801 4eff; first row "43210 SYS2065 FCC",
+                       the packer stub).  64'er 1/87 p69, shown in our aside verbatim: "Im Programm Partnervermittlung
+                       fehlt die MSE-Zeile ab Adresse 3769. Sie ist versehentlich in die nächste Spalte auf der gleichen
+                       Seite gerutscht (zwischen 37E1 und 37E9) und muß an entsprechender Stelle eingesetzt
+                       beziehungsweise ignoriert werden."
+WHAT WE SHIP:          The MSE listing rendered from prg/partner.prg, the UNPACKED disk program ($0801-$5934, 2614 bytes
+                       longer than the print, "1 SYS2076 PARTNER").  Its row 3769 sits in sequence, "36 a6 28 b1 36 31
+                       a4 0d", different bytes from the printed packed row.  Nothing sits between 37E1 and 37E9.
+                       Download partner.prg = the same file.  The comment that once explained this was STRUCK by control
+                       (e58b0d10) as a process note; its text is in LOG.md.
+WHERE IT WOULD GO:     the Fehlerteufelchen <aside> (#fehlerteufelchen), or Listing »Partner«'s <figure> above it.
+IF WE SAY NOTHING:     a reader typing our listing gets the complete unpacked program, which works: the disk never had the
+                       displaced row.  A reader following the aside looks for a row between 37E1 and 37E9, finds none,
+                       and finds row 3769 already in place.  There is nothing to act on, and nothing breaks.  A reader with
+                       the paper issue sees different bytes and a longer listing.
+THE RULE REACHES:      the aside is THEIR text, a quotation, never edited (r300).  Control ruled at 120: the print is
+                       packed, the disk unpacked, and the disk file ships.  Both are settled.  Whether the reader is told
+                       why the aside's addresses do not match: the owner's.
+
+CASE 4 -- 162 Bundesliga-Tabellenstand, C/Ligabase ships compiled and unpatched
+WHAT THE PRINT SAYS:   p162: "Auf der Leser-Service-Diskette erhalten Sie das Programm sowohl in Basic wie auch als
+                       Compilat."  64'er 6/87 (our aside, verbatim): SP becomes SG in lines 5750, 10193, 11015 and 12050;
+                       13050 becomes "INPUT#2,SG:SP=SG".
+WHAT WE SHIP:          Page and BASIC download: prg/ligabase.txt, patched (r300 (b), header ";inkl. Fehlerteufelchen
+                       6/1987", aside comment "Korrektur im Programm angewendet").  c_ligabase.prg: 15712 bytes, AUSTRO-COMP
+                       E1 output of the same program, shipped as the disk holds it.  It carries the bug by INFERENCE (a
+                       compiler cannot fix a logic error); nobody has disassembled it.
+WHERE IT WOULD GO:     the C/Ligabase download, <div class="binary_download" data-filename="c_ligabase.prg">.
+IF WE SAY NOTHING:     a reader who runs C/Ligabase (the faster one, the version the article recommends) gets, if the
+                       inference holds, the 6/87 bug.  Read from the BASIC source: line 21186 sets SG = the actual
+                       matchday, and 21187 folds SP for the second half of the season (SP = SP-(MA-1)).  So from the second
+                       half on, the matchday shown in "Tabelle bis zum ... Spieltag" (11015), "Ausgef. Spiele des ...
+                       Spieltages" (10193) and the printed heading (5750) is the folded number, and the folded number is
+                       what is saved to the data file (12050).  The BASIC download behaves correctly.
+THE RULE REACHES:      r300 (b2) settles the files: patch the source, ship the compiled copy unpatched, record it.  It
+                       says in so many words that whether the READER is told is the owner's policy question.

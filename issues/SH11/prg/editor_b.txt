@@ -1,0 +1,91 @@
+
+
+;editor_b.prg ==0801==
+    0 ifpeek(124)=76then:@"q"
+    5 ifa=-1thengoto1025
+   10 ifa=0thena=1:load"sa+lo(53240)",8,1
+   20 ifa=1thena=2:load"m^s+e3",8,1
+   21 ifa=2thena=3
+   22 ifa=3thena=4:load"edisprite",8,1
+   25 poke56,60:clr:gosub10000
+   27 poke49329,64
+   30 sys53240
+   40 poke53280,0:poke53281,0:print"{wht}{clr}
+   50 print"{clr}{down}{rght}menue:{down}":poke53269,0
+   55 poke53270,200
+   60 print" 1.laden"
+   70 print" 2.speichern"
+   80 print" 3.testlauf"
+   90 print" 4.editieren"
+  100 print" 5.echtlauf"
+  105 print" 6.parameter"
+  106 print" 7.loeschen"
+  107 print" 8.einfuegen"
+  109 print" 9.ende{down}"
+  110 input" was waehlen sie ";a$
+  120 a=val(a$):ifa<1ora>9then50
+  125 ifa=9thenend
+  130 onagosub1000,2000,3000,4000,5000,6000,7000,8000
+  140 goto40
+  998 end
+  999 :
+ 1000 rem laden
+ 1010 input"{down} name ";a$:ifa$=""thenreturn
+ 1020 a=-1:loada$,8,3
+ 1025 poke49328,((peek(175)-1)and252)+4:goto40
+ 1040 end
+ 1999 :
+ 2000 rem speichern
+ 2010 input"{down} name ";a$:ifa$=""thenreturn
+ 2020 print"{clr}{down}{down}{down}pO43,0:pO44,64:pO45,0:pO46,";peek(49328)
+ 2030 a=peek(43):b=peek(44):c=peek(45):d=peek(46)
+ 2040 print"{down}{down}save";chr$(34);a$;chr$(34);",8,1"
+ 2050 print"{down}{down}{down}pO43,"a":pO44,"b":pO45,"c":pO46,"d":run40{home}"
+ 2060 poke198,3:poke631,13:poke632,13:poke633,13:end
+ 2100 :end
+ 2999 :
+ 3000 rem testlauf
+ 3010 a=peek(49440):poke49440,1:poke53269,255
+ 3020 poke53280,15:poke53281,15:print"{blu}{clr}"
+ 3030 sys49419
+ 3040 poke53269,0:poke49440,a:poke53280,0:poke53281,0:print"{wht}{clr}":return
+ 3100 end
+ 3999 :
+ 4000 rem edit
+ 4010 input"{down} bildnr. ";a$:a=val(a$)-1:ifa<0thenreturn
+ 4015 a=a*4+64
+ 4020 ifa=>peek(49328)then4010
+ 4030 poke49327,a:sys49687
+ 4040 poke53280,0:poke53281,0:print"{wht}{clr}":return
+ 4100 end
+ 4999 :
+ 5000 rem echtlauf
+ 5010 poke53281,15:poke53280,15:print"{blu}{clr}":poke53269,255
+ 5020 sys49419:goto5020
+ 5100 end
+ 5999 :
+ 6000 rem param
+ 6010 print"{clr} verzoegerung  ";peek(49440)
+ 6020 input"{up}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}";a$:a=val(a$)and255
+ 6030 poke49440,a:poke49442,255:ifa=0thenpoke49440,1:poke49442,1
+ 6040 print"{down} ende          ";(peek(49328)-64)/4
+ 6050 input"{up}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}";a$:a=val(a$):ifa=0ora>32then6050
+ 6060 poke49328,a*4+64:return
+ 6999 :
+ 7000 rem loeschen
+ 7010 print"{down} block         ";(peek(49327)-64)/4+1
+ 7020 input"{up}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}";a$:a=val(a$)-1:ifa<0thenreturn
+ 7025 a=a*4+64:ifa>=peek(49328)then7020
+ 7030 poke49327,a:sys49969:return
+ 7999 :
+ 8000 rem inst
+ 8010 print"{down} block         ";(peek(49327)-64)/4+1
+ 8020 input"{up}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}";a$:a=val(a$)-1:ifa<0thenreturn
+ 8025 a=a*4+64:ifa>=peek(49328)then8020
+ 8030 poke49327,a:sys50036:return
+ 8999 :
+10000 poke2040,240:poke2041,241:poke2042,242:poke2043,243:poke2044,247
+10001 poke2045,244:poke2046,245:poke2047,246
+10002 poke53264,0:fori=53287to53287+7:pokei,6 :next
+10014 return
+

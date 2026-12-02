@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Exzesse über den Kreis</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Leif Kobbelt, ah">
+    <meta name="64er.issue" content="Sonderheft 11">
+    <meta name="64er.pages" content="37-40">
+    <meta name="64er.head1" content="Grafik">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Grafik">
+    <meta name="64er.index_category" content="Software-Grundlagen|Programmieren">
+    <meta name="64er.id" content="kreis">
+</head>
+
+<body>
+    <article>
+        <h1>Exzesse über den Kreis</h1>
+        <p class="intro">Anhand vieler Beispiele lernen Sie, wie man Kreise und Ellipsen im HiRes-Modus programmiert. Als Bonbon bekommen Sie noch eine sehr schnelle Routine zum Zeichnen von Kreisen, die sich frei im Speicher verschieben und an eigene Basic-Erweiterungen anpassen läßt.</p>
+
+        <p>Der Kreis als absolute Form hatte schon im Altertum eine elementare Bedeutung für die Naturwissenschaften. Auch heute überzeugt das zeitlose schöne Rund durch sein ästhetisches Aussehen, so daß ihn niemand in einer Computergrafik missen möchte. Um nun einen Kreis oder eine Ellipse auf den Bildschirm seines Computers zu bekommen, haben sich vor allem folgende drei Strategien besonders bewährt.</p>
+
+        <h2>Die primitive Methode</h2>
+
+        <p>Bei dieser Methode verwendet man die Winkelfunktionen Sinus und Cosinus. Hierzu sehen wir uns die Definition am Einheitskreis an (Bild 1). Die Koordinaten des Punktes P unterscheiden sich von denen des Mittelpunktes M in X-Richtung um cosφ und in Y-Richtung um sinφ. Das heißt</p>
+
+        <p>Δx = x<sub>M</sub> + cosφ<br>
+            Δy = y<sub>M</sub> + sinφ</p>
+
+        <figure>
+            <img src="37-1.png" alt="Einheitskreis im Koordinatenkreuz mit Punkt P(φ), Winkel φ sowie den Strecken SIN φ und COS φ">
+            <figcaption>Bild 1. Konstruktion eines Kreises mit Hilfe der Winkelfunktionen</figcaption>
+        </figure>
+
+
+        <p>Die Formel führt auf einen Kreis mit dem Radius 1. Da man einen solchen in den seltensten Fällen auf seinen Bildschirm zeichnen will, müssen wir noch die Koordinatenänderungen mit den Radien multiplizieren. Durch das Zulassen von verschiedenen Radien in X- und Y-Richtung verschaffen wir uns zusätzlich die Möglichkeit, beliebige Ellipsen zu zeichnen. Daraus ergibt sich</p>
+
+        <p>Δx = x<sub>M</sub> + cosφ * r<sub>x</sub><br>
+            Δy = y<sub>M</sub> + sinφ * r<sub>y</sub></p>
+
+
+        <p>Das bedeutet, daß jedem Winkel φ ein Punkt P (φ) auf der Kreislinie zugeordnet ist. Alle P(φ) zusammen ergeben den gesamten Kreis. Durchlaufen wir mit einer Schleife alle Werte von φ, so erhalten wir den gewünschten Kreis, wobei die Schrittweite der Schleife von den Radien abhängig gemacht werden sollte.</p>
+
+        <p>Dies ist alles schön und gut, aber extrem zeitaufwendig, wie jeder, der sich schon einmal auf diese Weise dem Kreis genähert hat, zugeben muß. Dem kann man durch einfache Überlegung abhelfen. Und zwar fällt auf, wenn man sich eine Ellipse ansieht (Bild 2), daß sie zwei Symmetrieachsen besitzt. Diese doppelte Symmetrie kann man ausnutzen, indem man nur eine Viertelellipse berechnet, diese an den Achsen spiegelt und so das Rund vervollständigt. Man erhält jeweils vier zusammengehörige Punkte, deren Koordinaten sich durch Vorzeichenwechsel in der oben aufgestellten Formel ergeben. Faßt man alle bisherigen Überlegungen in einem Programm zusammen, so kommt man zum Listing 1. Um die benötigten Grafikbefehle zur Verfügung zu stellen, existiert noch eine Miniaturgrafikerweiterung, welche bei allen folgenden Basic-Programmen einzusetzen ist. Dieses Grafikmodul enthält zwei Befehle, nämlich »sys 938« um den Grafikbildschirm ab $2000 zu löschen und den PLOT-Befehl (sys 820,x,y). Es ist mit dem MSE abzutippen und zu speichern.</p>
+
+        <figure>
+            <img src="37-2.png" alt="Ellipse mit zwei Symmetrieachsen und vier symmetrisch liegenden Punkten P1 bis P4 mit den Abständen Δx und Δy">
+            <figcaption>Bild 2. Im Gegensatz zum Kreis hat eine Ellipse zwei Symmetrieachsen</figcaption>
+        </figure>
+
+        <figure>
+            <pre data-filename="programm nr. 1" data-name="Programm Nr. 1" data-checksummer="3"></pre>
+            <figcaption>Listing 1. Ein Beispiel zur primitiven Methode</figcaption>
+        </figure>
+
+        <p>Nun zum eigentlichen Programm. Erst wird das Grafikmodul (Listing 2) geladen, dann werden die Koordinaten des Mittelpunktes und der X- beziehungsweise Y-Radius festgelegt. Nach dem Einschalten und Löschen des Grafikbildschirms wird die Ellipse wie oben vereinbart gezeichnet. Schließlich erwartet das Programm noch einen Tastendruck, um in den Textmodus zurückzukehren.</p>
+
+        <figure>
+            <pre data-filename="grafik modul.prg" data-name="Grafik Modul" data-mse=mse1></pre>
+            <figcaption>Listing 2. Die kleine Grafikerweiterung dient dazu, den HiRes-Bildschirm zu löschen und Punkte zu setzen.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="grafik modul.prg" data-name="Grafik Modul"></div>
+
+        <h2>Die schnelle Methode</h2>
+
+        <p>Eine weitere Möglichkeit, einen Kreis zu zeichnen, bietet der Satz des Pythagoras. Aus Bild 3 erhält man zwischen den Abständen in X- und Y-Richtung des Punktes P auf der Kreislinie vom Mittelpunkt folgenden Zusammenhang.</p>
+
+        <p>Δy = sqr(1−Δx<sup>2</sup>)</p>
+
+        <figure>
+            <img src="37-3.png" alt="Kreis im Koordinatenkreuz mit Radius r vom Mittelpunkt M zum Punkt P und rechtwinkligem Dreieck aus Δx und Δy">
+            <figcaption>Bild 3. Schneller kann ein Kreis gemalt werden, wenn man den Satz von Pythagoras anwendet.</figcaption>
+        </figure>
+
+
+        <p>Da Δx zwischen 0 und r<sub>x</sub> und Δy zwischen 0 und r<sub>y</sub> liegt, erweitern wir den Term mit r<sub>x</sub>...Δy=sqr(x<sup>2</sup>−Δx<sup>2</sup>)/r<sub>x</sub>... und multiplizieren mit r<sub>y</sub>. So kommen wir auf</p>
+
+        <p>Δy = (sqr(x<sup>2</sup>−Δx<sup>2</sup>) * r<sub>y</sub>/r<sub>x</sub></p>
+
+
+        <p>Nach dieser Formel ist also jedem Δx ein Δy zugeordnet. Daher ist es sinnvoll, Δx als Laufvariable zu verwenden. Genau wie bei der ersten Methode reicht es auch hier aus, nur ein Viertel zu berechnen und dann zu spiegeln. Allerdings stellt sich an dieser Stelle ein neues Problem. Die berechneten Punkte können nämlich so weit auseinanderliegen, daß sich kein geschlossener Kreis bildet, obwohl die Schrittweite in X-Richtung ausreichend klein war. Man umgeht dies, indem man von dem aktuell errechneten Punkt eine senkrechte Linie zieht, die auf der gleichen Y-Koordinate endet, auf der der vorige Punkt sitzt. Dazu kann man, wenn vorhanden, den LINE-Befehl verwenden, oder aber man erniedrigt (oder erhöht, je nachdem, ob man die Δx-Schleife von 0 nach r<sub>x</sub> oder von r<sub>x</sub> nach 0 gehen läßt) Δy so lange, bis der vorhergehende Δy-Wert erreicht ist (Listing 3). Listing 3 ist die Realisierung der »schnellen Methode«. Es basiert wieder auf dem schon bekannten Grafikmodul und ist exakt so aufgebaut wie das erste Programm, nur der Ellipsen-Algorithmus ist ausgetauscht worden.</p>
+
+        <figure>
+            <pre data-filename="programm nr. 2" data-name="Programm Nr. 2" data-checksummer="3"></pre>
+            <figcaption>Listing 3. Die schnelle Methode – als Basic-Programm</figcaption>
+        </figure>
+
+        <h2>Die elegante Methode</h2>
+
+        <p>Bei dieser Methode muß ich leider auf die Erklärung des mathematischen Hintergrundes verzichten, da sie eine gewisse Vorkenntnis in Sachen linearer Algebra verlangt, die man nicht ohne weiteres voraussetzen kann. Es handelt sich um eine affine Abbildung, nämlich der Drehung. Mit ihr kann man einen Punkt um einen Fixpunkt (Mittelpunkt) drehen. Dreht man nun einen Punkt öfters um einen kleinen Winkel, ergibt das auch wieder einen Kreis. Will man auch Ellipsen zeichnen, ist es sinnvoll, zunächst einen Einheitskreis (Radius = 1) zu erzeugen und dann durch Multiplikation mit den entsprechenden Radien die Koordinatenänderungen zu vergrößern, ähnlich der »primitiven Methode«. Wieder berechnet man nur ein Viertel, das ist ja nichts Neues. Listing 4 ist genauso aufgebaut wie die zuvor beschriebenen Programme, erzeugt die Ellipsen allerdings über die Koordinatendrehung.</p>
+
+        <figure>
+            <pre data-filename="programm nr. 3" data-name="Programm Nr. 3" data-checksummer="3"></pre>
+            <figcaption>Listing 4. Ein Beispiel zur eleganten Methode</figcaption>
+        </figure>
+
+        <p>Für diejenigen, bei denen die Begeisterung für die »Theorie des Kreises« noch nicht ausgebrochen ist, habe ich jetzt noch zwei Zugaben, die meiner Meinung nach interessante Anwendungen darstellen.</p>
+
+        <p>Die erste (Listing 5) ist ein Maschinenprogramm, das einen Kreis natürlich wesentlich schneller zeichnet als die Basic-Lösungen. Es verwendet die »schnelle Methode« und kann mit ein wenig Erfahrung in andere Grafikpakete eingeflochten werden. Eventuell könnte man es auch als Modul für Hypra-Basic aus Ausgabe 4/86 verwenden. Das Programm enthält eine eigene PLOT-Routine, um die größtmögliche Kompatibilität zu erreichen. Die Routine ist als MSE-Listing für den Bereich ab $C000 abgedruckt, kann aber mit dem Programm »circle mover« (Listing 6) an jede Stelle im Speicher verschoben werden. Mit »circle mover« kann man das CIRCLE-Programm auch auf eine andere HiRes-Bitmap ansetzen, wobei auf die Frage nach dem Bildschirm die Startadresse geteilt durch 8192 angegeben werden muß. Mit »circle demo« (Listing 7) kann man sich schließlich von der Geschwindigkeit überzeugen, die immerhin 10mal über der von Simons Basic liegt und nahezu doppelt so hoch ist wie die der Supergrafik von Data-Becker.</p>
+
+        <p>Das letzte Programm (Listing 8) zeigt, wie man durch Kombination der verschiedenen Methoden jede beliebige Ellipse zeichnen kann und nicht, wie bisher, nur solche, die senkrecht oder waagrecht auf dem Bildschirm liegen. Der Trick ist einfach. Man berechnet zuerst eine Ellipse, die zum Beispiel horizontal liegt. (Aus Zeitgründen habe ich hier die »schnelle Methode« verwendet.) Diese Ellipse wird dann mittels Koordinatendrehung »elegante Methode« in die gewünschte Lage gedreht. Deshalb braucht dieses Programm eine Angabe mehr für die Ellipse, nämlich die Koordinaten des Mittelpunktes, X- beziehungsweise Y-Radius und den Drehwinkel.</p>
+
+        <address class="author">(Leif Kobbelt/ah)</address>
+
+        <aside>
+            <h2>Eingabehinweise</h2>
+            <p>Die Basic-Listings 1, 3, 4, 8 benötigen, um fehlerfrei zu arbeiten, das Maschinenprogramm Listing 2. Bevor Sie also eines der Basic-Programme starten, achten Sie bitte darauf, daß sich auch das Listing 2 auf Ihrer Diskette befindet. Die Listings 5, 6, 7 gehören zusammen. Bei ihnen handelt es sich um ein Programmpaket, das Kreise extrem schnell zeichnet. Alle Maschinenprogramme sind mit dem MSE und alle Basic-Programme mit dem Checksummer einzugeben.</p>
+        </aside>
+
+        <figure>
+            <pre data-filename="circle.code.prg" data-name="Circle.Code" data-mse=mse1></pre>
+            <figcaption>Listing 5. Maschinenroutine zur schnellen Methode</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="circle.code.prg" data-name="Circle.Code"></div>
+
+        <figure>
+            <pre data-filename="circle mover" data-name="Circle Mover" data-checksummer="3"></pre>
+            <figcaption>Listing 6. »circle mover« – zum Anpassen der Maschinenroutine an eigene Basic-Erweiterung</figcaption>
+        </figure>
+
+        <figure>
+            <pre data-filename="circle demo" data-name="Circle Demo" data-checksummer="3"></pre>
+            <figcaption>Listing 7. Mit diesem Demoprogramm lassen sich zusammen mit Listing 5 Kreise extrem schnell erzeugen.</figcaption>
+        </figure>
+
+        <figure>
+            <pre data-filename="dreh-elipse" data-name="Dreh-Elipse" data-checksummer="3"></pre>
+            <figcaption>Listing 8. Durch Kombinationen der beiden Methoden zum Zeichnen von Kreisen lassen sich auch Ellipsen in verschiedenen Raumlagen darstellen.</figcaption>
+        </figure>
+    </article>
+</body>
+
+</html>

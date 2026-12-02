@@ -1,0 +1,162 @@
+r325 read for sense -- SH11 -- reader R7 -- 2026-11-25
+Articles: 133 Partnervermittlung - der elektronische Heiratsmarkt (pp133-146; prose pp133-138, p139 caption)
+          156 Werbung am laufenden Band (pp156-159; prose pp156-157)
+          162 Bundesliga-Tabellenstand auf Tastendruck (pp162-171; prose + Bild 1-3 pp162-163)
+          174 Die schnelle Datei (pp174-177; prose + two asides pp174-176)
+Crops: <scratchpad>/r325_R7/cNN_pPPP.png / cNN_montage.png, cut from ~/DNB/SH11/tmp/masters600/PPP.png,
+greyscale, autocontrast, 0.25-1.0 scale. Each read once and written down before the next.
+Measurements (no picture): ink-column segmentation of masters600 lines (scripts in the scratchpad:
+dash.py, dash2.py, the quote-gap probe). Disk witness: prg/datei 64.prg ($C000-$D000).
+
+METHOD
+1. Every word of the four HTML files read for sense (h1-h4, intro, prose, address, figcaptions,
+   every table cell, the three hand-typed <pre><code> LOAD lines in 156). <pre data-filename> not read.
+   The two Fehlerteufelchen asides (1/87, 6/87) read, not edited (magazine text, step 300).
+2. Word diff of the HTML against raw tesseract (ocr/out/NNN.txt): prose agrees almost everywhere,
+   so the eye went to whole pages rather than to diff sites.
+3. Self-checking structures run in full (below).
+4. Vision: every prose page of the four articles read whole on the plate (19 images incl. 3 montages).
+
+FIX TABLE (was -> is, page, evidence)
+  133 p135  "für die Felder, »Körperbau«" -> "für die Felder »Körperbau«"   c05, c17[a]; ink: nothing
+            between "r" (ends x3683) and "»" (x3735) on y4335-4408; the real comma after »Körperbau«
+            is at x4182 and descends to the baseline
+  133 p135  "&lt;CRSR up&gt; – Der Cursor" -> "&lt;CRSR up&gt;– Der Cursor"   c05, c17[b]; measured: en dash
+            x4191 w37, gap before 18 px (spaced "<DEL> – Benutzen" on the same column: 34), after 52.
+            REVERSES 070-hand-fixes L2739 ("print: spaced dash after the key") -- crop decides
+  133 p136  "&lt;Pfeil-nach-links&gt; – Sie kehren" -> "&lt;Pfeil-nach-links&gt; –Sie kehren"   c06, c16[C];
+            measured: en dash x3285 w36, gap before 51, after 6 (letter gap; the hyphens in
+            "Pfeil-nach-links" have 7-8). REVERSES 070-hand-fixes L2773 ("tight only by justification":
+            justification widens spaces, it does not close one to a letter gap; the line's other word
+            gaps are wide) -- crop decides
+  133 p137  "Hier steht Ihnen – wie in der" -> "Hier steht Ihnen –wie in der"   c07; measured: en dash
+            x1489 w35, gap before 23, after 5
+  133 p137  "(&lt;F1&gt;/&lt;F3&gt;/ &lt;F5&gt;" -> "(&lt;F1&gt;/&lt;F3&gt;/&lt;F5&gt;"   c07, c16[B]: the print
+            breaks the line after "<F3>/"; the space is the line-join artefact (r325 note on r280 Pass 3)
+  133 p137  "für die Bildschirme 1-4)" -> "1–4)"   measured: x4001 w35 (en; the hyphen "Auswer-" on the
+            same line is w18)
+  156 p156  LOAD "LAUFTEXT2",8,1 -> LOAD"LAUFTEXT2",8,1   measured: gap LOAD->″ 18 px against 17 for
+            LOAD″LAUFTEXT1″ (HTML closed) two lines above, and ″->L 19 on both: the same construct,
+            set the same way, closed. (The incidental space came in with 070-hand-fixes L3014, whose
+            subject was the comma.) Contrast, kept spaced: p134 »LOAD ″Partner″« 50 px, »SAVE ″« 32,
+            p174 LOAD ″D 64″ 36 -- all with a visible space
+  162 p163  <h2>Zu guter letzt...</h2> -> <h2>Zu guter Letzt...</h2>   c12, c19: capital L on the plate
+            (tesseract's lower case since step 080; the body's "Zu guter Letzt" already capital)
+  174 p174  "nur mit entsprechenden Interface" -> "nur mit entsprechendem Interface"   c13, c18[a]
+  174 p175/p176  both asides (Programmgliederung, Beginn des Hauptprogrammes): every $XXXX-$XXXX range
+            hyphen -> en dash, 35 sites (31 range cells + 4 in descriptions: $0800–$0802, $0803–$0804
+            twice, $0800–$0802). Measured: the range column on p175 (x2846-2885) 16 sites w35-39, on p176
+            (x547-566) 6 sites w36-37; descriptions y3453 w37, y3719 w36, y5321 w34; the hyphens on the
+            same pages are w18-21 ("Positionier-Befehl", "Bildschirm-"). The PROSE ranges on p175
+            ($C000-$CFFF, $0800-$08FF, $0900-$BD82) measure w18 = hyphen and are KEPT as hyphens.
+            C110's "$0800-$0802" (line start) was not resolved by the probe; changed by the table's
+            consistency, low risk.
+
+REJECT TABLE (candidate -> print says, kept; page, crop)
+  133 »entsprechen, Zusätzlich wird« (comma + capital)        p134 c01  printed so
+  133 »Damit sie nach Änderungen« (lower-case sie)            p134 c03  printed so
+  133 »sollen Sie die Diskette nur für Ihre Datei«            p134 c03  printed so
+  133 »Kathegorie« (later »Kategorie«)                        p135 c05  printed so
+  133 »eingetragen . In das zweite Feld« (space before .)     p135 c05  printed so
+  133 Kriterien table row 4 (grün under Haarlänge, modern under Augenfarbe)  p135 c05 + measured:
+      row-4 entries start x3418 and x3844 = the Haarlänge/Augenfarbe columns (headers 3419/3844);
+      the Kleidung column (4272) is empty on that row. HTML follows the plate. See PRINT-ERROR 2
+  133 »mit &lt;F3&gt;die Option« (no space)                   p136 c06  printed so
+  133 »tragen sie nach gewohnter Art« (lower-case)            p136 c06  printed so
+  133 »Die blauen Augen werden gesucht«                      p137 c07  printed so (PRINT-ERROR 3)
+  133 »nicht begeistert sein . In diesem Fall« (space)        p137 c07  printed so
+  133 Rangliste table, all cells (Paul Muster 10a 16 182; 5 rows Hannelore X. .. Maren 9a 15 65% 60%)
+      p137 c07  match
+  133 »nicht zuende geführt«                                  p138 c08  printed so
+  133 »auf dem Bildschirm ausgegeben lassen«                  p138 c08  printed so
+  133 »alle ungenutzten Blöcke freigegebenen«                 p138 c08  printed so
+  133 »(Kapitel 6,7 und 8)«                                   p138 c08  printed so
+  133 Datensatz table + Eigenschaften/Interessen table, every cell   p138 c08  match
+      (incl. »1.Byte«, »–erlaubt sind«, »–Inhalt beliebig« closed: en dash w30/31 measured, closed)
+  133 »Zur Planung:« with colon, own line                     p133 c04  printed so (bold run-in line)
+  133 »chung? – Ganz einfach« dash                            p134      measured en w36, spaced 27/28
+  133 »LOAD "Partner",8« / »SAVE "Partner",8« with space      p134      measured 50/32 px: spaced
+  133 listing caption »Listing »Partner« übernimmt …«        p139 c17[d] match
+  156 »Menüpukt 4«                                            p156 c09  printed so
+  156 »(1 bis 32)« without full stop                          p156 c09  printed so
+  156 »Nach dem Abtippen der beiden Programmteile, müssen«    p156 c09  printed so
+  156 »etc..«                                                 p157 c18[b] printed so
+  156 »Ein eigener Sprite-Satz läß sich«                      p157 c18[b] printed so
+  156 »POKE 50154,44:POKE 50186,44«, »240 x 64«, »50098«, »50100«, »50115«  p157 c10/c18[b] digits as printed
+  156 captions Listing 1 (p157), 3 (p157), 4 (p159), 2 tail (p159)  c10, c17[e,g], c18[c]  match
+  162 »(Balken nach oben: &lt;CRSR&gt;-rechts«               p162 c11  printed so
+  162 »MPS801 oder MPS802« (closed)                           p163 c12  printed so
+  162 Bild 1-3 every cell, incl. »1. FC. K'lautern« (Bild 2), »Vfl Bochum«, Pl. »1« and »3«
+      without full stop (others »2.«, »5.« …)                p163 c12, c16[H]  printed so
+  162 captions Listing 1 (p163), Listing 2 DIR (p171)         c12, c17[h]  match
+  174 »des Computer stehen«                                   p174 c13  printed so
+  174 »$C5DB-$C559«                                           p175 c14, c16[G] at 1.0x: the plate
+      prints D (flat stem) beside the 0 of »$C50B« on the line above -- printed so (PRINT-ERROR 1)
+  174 »LOAD "D 64",8« with space                              p174      measured 36 px: spaced
+  174 captions Listing 1 (p176), Listing 2 (p176)             c15, c17[i]  match
+
+No reader fix reverses an earlier "kept as printed" from 280 or LOG.md. Two fixes reverse
+070-hand-fixes entries (L2739, L2773); both re-checked on the crop AND measured, above. 070-hand-fixes
+L3014 is touched only in its incidental space.
+
+ARITHMETIC / SELF-CHECKING STRUCTURES (no picture needed)
+  133  12 persons x 150 = 1800 comparisons; x 76 criteria = 136800 -- agrees.
+       150 women / 12 per run = 12.5 runs x 21 min = 262 min ~ "viereinhalb Stunden" -- agrees.
+       3,5 points x 5 fields x 4 columns = 70 (+30 page 1 = 100); 6 per column = 84+30 = 114 -- agrees.
+       12 persons / 3 per screen = 4 screens (F1/F3/F5/F7) -- agrees.
+       64 fields = 16 Eigenschaften + 16 Interessen, each own+wanted -- agrees with the byte table.
+       Byte table: Name 01-20, 21, 22-24, 25-26, 27-28, 29-31, 32-34, 35..44 (5 pairs), 45..76
+       (16 pairs), 77..108 (16 pairs) = 108 Byte = Datensatzlänge -- every row contiguous, agrees.
+  162  Bild 3, all 18 rows: Sp = g+u+v; Pkt = 2g+u : 2v+u; Diff columns; goals for 65 = against 65;
+       wins 9 = losses 9; draws even -- all agree. Bild 1 and 2: 18 distinct teams each. Bild 3 is
+       also consistent with the two printed fixtures (a full assignment exists: e.g. Uerdingen-Bremen
+       1:1, B-W Berlin-HSV 4:0, Bayern-Schalke 2:2, Bayern-Düsseldorf 5:0, Stuttgart-Düsseldorf 5:3,
+       Homburg-Stuttgart 5:4 …). Nothing to report.
+  174  Programmgliederung: the ranges chain end-to-start from $C000 to $CFF3 except one link,
+       $C4F4-$C50B followed by $C5DB-$C559. Disk witness prg/datei 64.prg: every printed start
+       address is a JSR/JMP target in the binary ($C50B 4 times), $C5DB never. -> PRINT-ERROR 1.
+       Loader SYS 50641 = $C5D1 = "Beginn des Hauptprogrammes" -- agrees.
+       68 records/100 blocks -> 664/100*68 = 451 ~ "etwa 450" -- agrees.
+
+PRINT-ERROR / FUTURETEUFELCHEN-CANDIDATE TABLE (record only; owner default = none)
+  Ordered by what a reader would experience. All impacts REASONED, none run.
+  1  174 p175 c14/c16[G]  Programmgliederung »$C5DB-$C559 : Striche für Eingabe ziehen« -- the
+     routine starts at $C50B: the previous range ends there, and the binary calls $C50B four times
+     and $C5DB never. A reader studying the memory map with a monitor looks at the wrong address.
+  2  133 p135 c05  Eingabehilfen table: row 4 is set one column to the left -- »4-grün« stands under
+     Haarlänge and »4-modern« under Augenfarbe, Kleidung has no 4. By sense (and by »Augenfarbe
+     1=blau« in the byte table) grün is Augenfarbe 4 and modern is Kleidung 4. A reader filling the
+     form from the table would think Haarlänge has a fourth value »grün«.
+  3  133 p137 c07  Listen erstellen example: »alle schlanken Frauen, die einen blonden Mann wünschen
+     … Die blauen Augen werden gesucht und deshalb in den zweiten Teil des Feldes »Augenfarbe«
+     eingetragen.« The example asks for blond (Haarfarbe), the instruction fills Augenfarbe.
+     Confusing, harmless.
+  4  133 p133/p135  »maximale Datensatzanzahl auf 1000 Datensätze begrenzt« vs »Die maximale Anzahl
+     beträgt 999«. Off by one, harmless.
+
+COVERAGE (honest)
+  133  every word read in HTML AND on the plate: p133 (c04, intro + both columns), p134 (c01, c02,
+       c03), p135 (c05), p136 (c06), p137 (c07), p138 (c08), p139 caption (c17[d]; its last line
+       "ab Seite 62)" HTML + tesseract only). Continuation captions »Listing. »Partner«« pp141-146 and
+       the Fehlerteufelchen aside (not on SH11's pages) not seen.
+  156  every word on the plate: p156 (c09), p157 (c10 top, c18[b] "Wichtige Informationen" section);
+       captions L1/L3 (p157), L4 (p159), L2 tail (p159). L2's head "Listing 2. »Lauftext2« –
+       enthält" HTML + tesseract only. The three <pre><code> LOAD lines seen (c09, c10).
+  162  every word on the plate: p162 (c11), p163 (c12, c19) incl. Bild 1-3 every cell; captions L1
+       (p163), L2 (p171). The other two printed L1 captions (p165/167/169, owner question) not read.
+  174  every word on the plate: p174 (c13), p175 (c14), p176 asides + L1/L2 captions (c15, c17[i]).
+  Hand-typed dumps: none in these articles; the dump cross-checker has nothing to parse here.
+  Skimmed: nothing.
+
+CROPS: read 19 / actually seen 19 (16 single crops + 3 montages c16/c17/c18 of 8, 9 and 3 strips).
+No [media removed]. Three montage strips missed their target line on the first try (c16 A/D/F) and
+were re-cut into c17/c18 -- counted as new crops, not re-reads. Unseen list: none needed for the
+prose; optional only: p139 caption last line, p159 L2 caption head, pp141-146 continuation captions,
+p165/p167/p169 alternative Ligabase captions.
+
+VERIFICATION 4: not run by R7 -- SH11 has no title.png yet (r325 gap 1); the orchestrator's end gate
+covers it. The four files parse (html.parser) after the edits.
+
+CONTROL 77f90758 (2026-11-25):
+- 133, the three tight dashes (p135 "<CRSR up>– Der", p136 "–Sie", p137 "Ihnen –wie") are KEPT. Control measured the gaps against the word spaces of the SAME line (p135: letters 8-18, words 45-60; p136: 5-10 / 22-47; p137: 5-13 / 20-52). All three gaps fall in their own line's letter cluster, so the plate sets no space. 070-hand-fixes 2739/2773/2795 were wrong; comparing against a neighbouring line decides nothing.
+- 174 C110 "$0800–$0802": SET BY ANALOGY, NOT MEASURED (34 measured en dashes in the same table). It could not be measured because the block sits on a tint: an absolute threshold of 128 gives 34% ink and no blank rows, so line and glyph segmentation finds nothing. A future measurement needs a threshold relative to the tint.

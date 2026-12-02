@@ -1,0 +1,208 @@
+r325 read-for-sense -- SH11 -- reader R2 -- 2026-11-25
+Articles: 37 Exzesse über den Kreis (pp37-40), 40 Die 64-Zeichenkarte (p40),
+43 Geschwindigkeit ist Trumpf... (pp43-55), 56 Speed-Copy (pp56-57),
+57 Hardcopy MPS 801/GP 100 VC (pp57-58), 59 Der Relativator (pp59-60),
+60 Von LowRes nach HiRes (p60).
+Page images: ~/DNB/SH11/tmp/masters600/NNN.png, grey + autocontrast, Lanczos
+to <=1.15 MP (scale noted per crop). Nothing written under /Volumes/S.
+
+======================================================================
+FIX (3 sites, 3 files)
+======================================================================
+F1  43 Listing 2 (inline <pre>, hand-typed print version), pp54-55
+    was: 29 continuation rows at the print's 50-column listing width
+         (e.g. '560 TEXT0,10,"VERSCHIEDENER GROESSE IN NUR 180.9 S' / 'EK."',
+         1180-1370 A$() hex strings, 1380, 1400, 1460, 1520, 1540, 1560,
+         1660, 1670)
+    is:  each joined onto its BASIC line WITHOUT a space (owner convention:
+         no column-wrap breaks; code wraps joined without spaces;
+         r325 "the print's LINE BREAKS are not re-laid ... Code joins
+         without a space"). 197 rows -> 168 lines, numbered 10..1680 step 10,
+         contiguous (checked by script).
+    evidence: c23/c24/c25 (wraps visible on the plate); and the disk
+         witness below shows the joined lines are byte-identical to the
+         disk's lines for every shared row (e.g. the A$() strings).
+F2  57, p57 left column
+    was: <p>Mit SYS 49152,"NAME",8<br> werden ... ab $2000 geladen. Mit <E>
+         können Sie das Programm verlassen, ...</p>
+    is:  paragraph split before 'Mit &lt;E&gt; können Sie ...' -- the print
+         starts it as a new indented paragraph (like the following
+         '<R>' and '<C>' paragraphs).            crop c28
+F3  59, p60 left column, the REACH syntax <pre>
+    was: REACH x,y,s$,1,v$,a$
+    is:  REACH x,y,s$,l,v$,a$
+    evidence: c33 at full resolution: the glyph has the typewriter 'l'
+         shape (flat top serif to the left, no angled flag); the digit 1 of
+         'v1$' in the same face on p59 (same composite) has the angled
+         flag. The Befehlsübersicht table (c34) and our HTML table already
+         read 'l'. No earlier "kept as printed" on this site (grep LOG.md,
+         reviewed/: none) -- not a reversal.
+(F1 counts as one structural fix over 29 rows.)
+
+======================================================================
+REJECT / KEPT AS PRINTED (verified on the crop; HTML = plate)
+======================================================================
+R1  37 p37  'das zeitlose schöne Rund'                          c01
+R2  37 p37  'Δy = (sqr(x²−Δx²) * r_y/r_x' unbalanced '(' and 'x²'
+            for r_x² -- 230's two kept slips, re-seen          c03
+R3  37 p37  'Δx = x_M + cosφ' (Δx '=' x_M + ...) as printed    c01
+R4  43 p43  'Mehr als 30 Befehle' vs intro 'mehr als 40' vs 'Alle 43
+            Befehle' -- the magazine's own counts               c07
+R5  43 p43  'der nur im Modus Zeichnen zu Verfügung steht'      c08
+R6  43 p43  'den EFFEKT-Befehl' (command is EFFECT)             c08
+R7  43 p44  Hex/Dez/Bin table header 'Dex'                      c10
+R8  43 p46  '(Seitenverkehrt)'                                  c14
+R9  43 p47  PAGE table row 2 Farbadresse $6000/24576 (overlaps page 3's
+            bitmap $6000; hex=dec consistent, printed so)       c15
+R10 43 p48  address table '$AAE9 TEXT' and '$A173 PLOT' -- printed so;
+            see PRINT-ERROR P1/P2                               c19
+R11 43 p48  'Vergleichen ... (HSG-W, Grafik 2000, ...)'         c18
+R12 59 p59  'RLEN l1,l2,...,ln,0...' -- the leading glyphs of '11'/'12'
+            are optically the same shape as the 'l' of 'ln' (c32 strip A,
+            full resolution); undecidable by glyph, decided by the series
+            and the prose 'l1 bis ln sind dabei die Längen' (route 2/5):
+            l. = 280's reading; kept.
+R13 59 p60  'X oder Y geben die Position an'                    c31
+R14 59 p60  'Er positioniert auf das b-te Byte den n-ten Datensatz' c31
+R15 59 p60  'ein 1 Zeichen langes Feld' -- sans digit 1 with flag (c33
+            strip D) though it means the parameter l; print, kept.
+R16 59 p60  'zum Beipiel'                                       c34
+R17 59 p59  caption '... durch nur sieben neue Befehle' (ten are defined)
+            -- print; P4                                         c36
+R18 60 p60  code line 'wait198,0' -- digit 0 clear; print; P3    c35
+R19 43 pp43-49  dash list items '<p>— ' kept: corpus convention (900 sites)
+R20 43 p48  SEI block spacing: measured, not looked at -- pitch 41.3 px
+            (J 236 / S 277 / R 318); 'JSR $XXXX' '$'@403 = col 4, ';'@701 =
+            col 11 -> two spaces before the comment = HTML; 'LDA #$30' '#'@414
+            sits in col 4 like 'STA $01' '$'@403 -> one space = HTML ('#' is
+            a wide glyph, no absolute column taken across it).
+R21 43 p49  033C fragment: comment column = col 15 on every row in HTML;
+            print sets the same column (c22); '#' rows show one visual space
+            because '#' is a wide glyph -- kept.
+
+======================================================================
+PRINT-ERROR / Futureteufelchen candidates (RECORD ONLY -- owner default is
+no Futureteufelchen; for LOG.md, not the owner list)
+======================================================================
+P1  43 p48 Einsprungadressen: '$AAE9 – TEXT'. Disk witness: the dispatch
+    table inside prg/hires-master.prg (file offset 11167.., token order,
+    stored addr-1) gives 46 entries that agree with the printed table
+    except TEXT = $ADE9 and PLOT (P2). $AAE9 lies 15 bytes before ROLL
+    ($AAF8), inside the mask routines (bytes there: f4 ca 99 f4 ca e8 c8 e4,
+    mid-loop), and breaks the table's ascending order; $ADE9 begins
+    '20 46 c6 20 31 c6' -- the same parameter-fetch prologue as CIRCLE at
+    $A504. One hex digit, A for D. Reader impact (REASONED, not run): a
+    machine-language caller who JSRs $AAE9 for TEXT jumps into the middle of
+    STOMSK's copy loop -- garbage or a crash. The glyph is clearly 'A' on
+    the plate (c19 at 0.62): a magazine error, not ours.
+P2  43 p48 '$A173 – PLOT'. The disk's dispatch entry is $A185. $A173 is
+    itself the target of three JSRs inside the binary (an internal plot
+    entry), so the printed address is not obviously wrong for a caller who
+    has set the registers; low confidence. Impact: unknown (REASONED).
+P3  60 p60 'wait198,0' in the check line. WAIT 198,0 masks with 0 and can
+    never end, so the "beliebige Taste" return described in the next
+    sentence cannot happen; the line as printed hangs until RUN/STOP+RESTORE.
+    Presumably 'wait198,1'. REASONED, not run. Digit 0 is clear on the plate.
+P4  59 p59 caption 'durch nur sieben neue Befehle' -- the article and its
+    Befehlsübersicht define ten (RLEN ROPEN RCLOSE REND RPUT RGET RLIST
+    RECORD REACH ROFF). Harmless.
+P5  59 p60 'ein 1 Zeichen langes Feld' -- digit for the parameter l.
+    Mildly misleading, harmless in practice.
+
+======================================================================
+SELF-CHECKS RUN (machine, no picture)
+======================================================================
+- 43 Listing 2 vs disk prg/hires-demo.prg, detokenised (V2 table + the 19
+  HiRes-Master tokens $CE-$ED mapped from the print), aligned by line
+  content: 160 of 168 printed lines byte-identical to a disk line. The 8
+  that differ are exactly the documented version differences (print 180,
+  190, 270, 310, 530, 550-570 text, 630, 910, 1540/1550); each of those
+  was then read on the plate (c23, c24, c25) and = HTML.
+  => 160 rows NOT read by eye for bytes; bytes verified against
+     prg/hires-demo.prg by content diff; line structure checked on c23-c25
+     (10-690, 890-920, 1530-1560) and by line-number continuity 10..1680.
+- 43 Hex/Dez/Bin table: all 16 rows int(hex)=int(dec)=int(bin,2). OK.
+- 43 16x16 FILL pattern: every row's four binary groups = its four hex
+  digits; the SETMSK string = the 64 hex digits concatenated; pattern is
+  vertically symmetric. OK.
+- 43 PAGE table: hex = dec in all 16 address cells. OK.
+- 43 Einsprungadressen: ascending-order check -> one break ($AAE9 after
+  $AAF8) -> P1; cross-check vs the binary's dispatch table -> P1, P2.
+- 43 033C fragment: addresses advance by instruction length on all 16
+  rows; comment values $A0=160, $64=100, $42=66 agree. OK.
+- 43 SEI fragment: no addresses (nothing to check) -- r325_dump_crosscheck
+  not run; it reads neither form in these articles (no byte column):
+  0 of 24 hand-typed assembler rows would be parsed.
+- Hand-typed <pre> rows in scope: 43 = 17 (pattern) + 1 + 1 + 1 + 1 + 2
+  + 8 + 16 + 168 (Listing 2); 59 = 13 rows in 11 blocks; 60 = 1. All read
+  or verified as stated in COVERAGE.
+
+======================================================================
+COVERAGE
+======================================================================
+Read for sense: every word of the seven articles' HTML (prose, headings,
+intro, captions, tables, address/aside, <pre> without data-filename).
+Seen by eye against the page (crop list below): all running prose of 37,
+40, 43, 56, 57, 59, 60; all 43 command headings and their text; the 37
+aside; all hand-typed <pre> in 43/59/60 except Listing 2's 160 disk-verified
+rows (see above); tables: 43 hex/dec/bin, PAGE, Einsprungadressen; 59
+Befehlsübersicht; 60 code line.
+Captions: 37 L1, 56 L1, 59 seen by eye (c36); 37 L2/L3/L5-L8, 40, 43 L2,
+56 L2 compared against the step-020 OCR blocks; 37 L4, 43 L1, 57 L1
+compared against a fresh tesseract (deu) pass of pp38/39/49/58 (no picture)
+-- all = HTML.
+NOT seen by eye: p48 right column's one-sentence note 'Spezialroutinen, die
+von anderen Routinen aufgerufen werden, sind durch ein Sternchen (*)
+gekennzeichnet.' (crop c20 was cut and deleted unviewed to save budget; the
+step-020 OCR block reads the same); figure captions Bild 1-13 are not in the
+HTML (owner crops), out of scope; disk-rendered <pre data-filename> out of
+scope. The 37 formula glyphs were read at 0.41-0.50 (no magnification
+needed: no change proposed).
+
+Verification 4: generate.py --issues SH11 --future --join -> rc 1 on the
+real tree (FileNotFoundError issues/SH11/title.png, known gap 1); on a
+scratch copy per r000's recipe with a 25 % reduction of masters600/001.png
+as the stand-in title.png: rc 0 (only 'Missing PDF', expected). Scratch
+copy deleted; nothing copied back.
+
+======================================================================
+CROPS: read 35 / seen 35 (c01-c19, c21-c36; c20 cut and deleted unviewed,
+not counted). No [media removed]. Unseen list: none.
+======================================================================
+c01 p037 L 300,1170 2150x3170 @0.41  intro..'Daraus ergibt sich'
+c02 p037 L 300,4330 2160x2320 @0.48  formulas 2..'PLOT-Befehl'
+c03 p037 R 2540,480 2150x2180 @0.50  '(sys 820,x,y)'..formula 4
+c04 p037 R 2540,2620 2150x4010 @0.37 'Nach dieser Formel'..'Basic-'
+c05 p038 top 240,480 4380x1720 @0.36 'Lösungen'..author, Eingabehinweise
+c06 p040 240,4930 4380x1720 @0.36    article 40 complete
+c07 p043 L 310,3250 2150x3400 @0.40
+c08 p043 R 2510,3250 2180x3400 @0.39
+c09 p044 L 215,2210 2180x4420 @0.35
+c10 p044 R 2460,2220 2170x4420 @0.35 incl. hex/dez/bin table
+c11 p045 L 300,2170 2160x4470 @0.35  incl. FILL pattern, SETMSK
+c12 p045 R 2550,2180 2160x4460 @0.35
+c13 p046 L 215,485 2160x2860 @0.43
+c14 p046 R 2420,2530 2200x820 @0.71
+c15 p047 L 310,3880 2150x2760 @0.44  incl. PAGE table
+c16 p047 R 2530,480 2170x3090 @0.41
+c17 p047 R 2530,3540 2170x3100 @0.41
+c18 p048 L 225,2220 2150x4410 @0.35  incl. SEI block
+c19 p048 table 2560,2250 2040x2050 @0.62  Einsprungadressen
+c21 p048 R 2455,4415 2160x2230 @0.49
+c22 p049 top 300,450 4400x1450 @0.36 033C fragment, Eingabehinweise
+c23 p054 L 300,4080 2200x2470 @0.46  Listing 2 10-370
+c24 p054 R 2530,4080 2050x2190 @0.51 Listing 2 380-690
+c25 p055 composite (370,1840 2010x280; 2590,3360 2020x360) @0.62  890-920, 1530-1560
+c26 p056 L 180,890 2200x1310 @0.63
+c27 p056 R 2460,890 2180x2510 @0.46
+c28 p057 composite (310,4330 2160x2310; 2560,6290 2160x370) @0.44  article 57
+c29 p059 L 295,960 2150x2400 @0.47
+c30 p059 R 2535,960 2160x2410 @0.47
+c31 p060 L 250,500 2160x3120 @0.41
+c32 composite @1.0: p59 RLEN line (A); B-E mis-located (prose lines, = HTML)
+c33 composite @1.0: p59 RPUT 'v1$' ref, p60 REACH line, p60 'ein 1', (E missed)
+c34 p060 R 2490,500 2160x3080 @0.42  incl. Befehlsübersicht
+c35 p060 LowRes 255,4310 2160x2350 @0.48
+c36 composite @0.7: captions p38 L1, p56 L1, p59
+
+CONTROL c8da605e (2026-11-25), on P1: NOT VERIFIED. hires-master.prg holds neither the word $ADE9 nor $AAE9 (plain or addr-1). Its only table near there ($3280-$32D0) is a keyword-offset index, not a dispatch table, and the relocated image's dispatch table has not been located. "The disk's dispatch table has $ADE9" was an inference. $AAE9 stays as printed. All 20 wave-1 candidates are recorded only; none is r300 case (d).

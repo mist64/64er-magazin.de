@@ -1,0 +1,61 @@
+# r120 check 5: the printed extent of each raw binary.
+# <filename> TAB $start-$end        end INCLUSIVE (the last byte of the program)
+# <filename> TAB $start-$end excl   end AS THE HEADER PRINTS IT, one past the last byte
+# <filename> TAB $start-$end disasm  span off the FIRST and LAST printed address (no `Name :` header)
+# <filename> TAB not printed        not in the magazine at all -- a disk-only extra
+# <filename> TAB no span <reason>   printed, extent NOT established -- stays red
+# ... TAB $start-$end ; <reason>    the spans disagree and the difference is disposed of; the reason is the evidence
+# STRENGTH OF THE READINGS (SH11, r120, 2026-11-25): each a single reading by one agent of the header row, cropped from a4600/<page>.png at full resolution and stacked (1500x64 px per row, shown at 1000 px); header positions found by tesseract word boxes; every header also cross-read against the file's own load address and length (all agree except partner).
+# Headers read ("Name :" or "programm :" rows): spritebasic v3 p7, start p18, p/grafic-calc/d p21, p/grafic-calc/g p24, teil1 + teil2 + p/teil3 p30, p/teil4 p33, p/teil5 + d-epson p36, grafik modul + circle.code p39, hypra-screen 64 p41, hires-master p49, speed-copy $c p56, din-a-4-hardcopy p58, relativator p59, low-->hires p60, mess c.obj p66, modulator p110, musik + sequencer.obj + kobold.song + seq.erg.obj p122, test.song p123, partner p139, klima 64 p150, klima 64/b-d p153, klima 64/e-f p154, hardcopy p155, lauftext2 p158, dir p171, datei 64 p176.
+# Loader, computed: mse from the p62 loader (FOR I=2048 TO 3755); byte-identical to SH10/prg/mse.prg (sha1 126a7d0f...), answered as SH10 did.
+# not printed: grafic-calc/d, grafic-calc/g, teil3, teil4, teil5 -- p9 prints these only PACKED (the P/ files, all read above) and says so: "bis auf START, TEIL1 und TEIL2 alle Programme in gepackter Form"; the reader unpacks them with the S- savers (now .txt). editor (B, BASIC), m^s+e3, sa+lo(53240) are WRITTEN by the printed lauftext1 (p157, Listing 1: OPEN 2,8,2,"EDITOR,P,W" / "M^S+E3,P,W" / "SA+LO(53240),P,W") from lauftext2's data; edisprite is written by the printed linker (p157: "unter dem Namen EDISPRITE gespeichert"). c_ligabase is the compiled ligabase (1 SYS2076); p162-171 print only ligabase (BASIC, Listing 1) and dir (MSE, Listing 2).
+# RED partner.prg: the header reads 0801 4eff and the first rows (p139) are 0e 08 ca a8 9e 32 30 36 / 35 20 46 43 43 = "43210 SYS2065 FCC", the PACKER stub of the P/ files -- the print is the PACKED program. The disk file is the UNPACKED one ("1 SYS2076 PARTNER", the same stub shape as start and c_ligabase, $0801-$5934, 2614 bytes past the printed end, its tail the program's string constants). Not a truncation; the two are different forms of the program. For control.
+spritebasic v3.prg	$0801-$102C excl
+start.prg	$0801-$20E8 excl
+grafic-calc_d.prg	not printed
+grafic-calc_g.prg	not printed
+teil1.prg	$033C-$03FA excl
+teil2.prg	$C417-$C600 excl
+teil3.prg	not printed
+teil4.prg	not printed
+teil5.prg	not printed
+d-epson.prg	$C000-$C0C1 excl
+p_grafic-calc_d.prg	$0801-$2423 excl
+p_grafic-calc_g.prg	$0801-$37AC excl
+p_teil3.prg	$0801-$258A excl
+p_teil4.prg	$0801-$141C excl
+p_teil5.prg	$0801-$09AD excl
+grafik modul.prg	$0334-$03BF excl
+circle.code.prg	$C000-$C1D9 excl
+hypra-screen 64.prg	$0801-$1800 excl
+hires-master.prg	$0801-$3418 excl
+hires-demo.prg	not machine code; a BASIC program in HiRes-Master's own tokens, printed as Listing 2 on p054
+speed-copy $c000.prg	$C000-$C0D3 excl
+speed-copy quell.prg	not machine code; an assembler source at $1FD8, printed as text, p056 Listing 2
+din-a-4-hardcopy.prg	$C000-$C514 excl
+relativator.prg	$C000-$C3CC excl
+low-->hires.prg	$CF00-$CFD9 excl
+mse.prg	$0801-$0EAB disasm
+mess c.obj.prg	$C401-$C543 excl
+modulator.prg	$C075-$C426 excl
+musik.prg	$C800-$C950 excl
+sequencer.obj.prg	$C480-$C77A excl
+kobold.song.prg	$9A08-$9B75 excl
+seq.erg.obj.prg	$C739-$C855 excl
+test.song.prg	$9A08-$9A5B excl
+partner-gepackt.prg	$0801-$4EFF excl; the PRINTED packed program (p139-146), transcribed 2026-11-30 and proven row by row against the printed MSE1 sums (reviewed/partner-gepackt-proof.txt); the last printed row is padded with ff ff, not reproduced (r170)
+partner.prg	$0801-$4EFF excl; ruled by control 2026-11-25: the print is the PACKED program and the disk the UNPACKED one -- two forms, not a truncation; the disk file ships; SINCE 2026-11-30 (owner, r170): partner.prg is offered as the unpacked disk file, a plain download without MSE; the printed program is partner-gepackt.prg
+klima 64.prg	$0801-$08E9 excl
+klima 64_b.prg	$0900-$0AF7 excl
+klima 64_c.prg	$0900-$0C81 excl
+klima 64_d.prg	$C000-$C4AD excl
+klima 64_e.prg	$C600-$C672 excl
+klima 64_f.prg	$C918-$CC00 excl
+hardcopy.prg	$9000-$9130 excl
+m^s+e3.prg	not printed
+sa+lo(53240).prg	not printed
+edisprite.prg	not printed
+lauftext2.prg	$0A78-$1AB4 excl
+dir.prg	$C400-$C45F excl
+c_ligabase.prg	not printed
+datei 64.prg	$C000-$D000 excl

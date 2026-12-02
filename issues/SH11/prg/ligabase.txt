@@ -1,0 +1,1164 @@
+
+
+;ligabase.prg ==0801==
+;inkl. Fehlerteufelchen 6/1987 (Zeilen 5750, 10193, 11015, 12050 und 13050)
+  500 ifpeek(253)then1000
+  510 poke253,1:load"dir",8,8
+ 1000 poke53280,0:poke53281,0:poke646,15
+ 1001 clr:printchr$(147)chr$(14)chr$(8)
+ 1007 hr=1:h=1:s=1:dr=1:du=1:t=1
+ 1008 i$="                 "
+ 1009 dima$(20),ma$(20)
+ 1010 dimpa(20),ph(20)
+ 1011 diman(20),gw(20)
+ 1012 dimta(20),th(20)
+ 1013 dimus(20),vl(20)
+ 1014 dimpd(20),td(20)
+ 1015 :
+ 1016 rem * print at *
+ 1017 :
+ 1020 fori=828to828+19
+ 1025 readq:pokei,q:next
+ 1030 data 032,253,174,032,158,183,138
+ 1040 data 072,032,253,174,032,158,183
+ 1050 data 104,168,024,076,240,255
+ 1055 cu=828
+ 1059 :
+ 1060 rem * bildaufbau *
+ 1061 :
+ 1065 gosub1210:gosub20560
+ 1070 syscu,3,3:print"LIGABASE V1.0   by Martin Boedding"
+ 1071 r$(1)="Alte Liga bearbeiten"
+ 1072 r$(2)="Neue Liga einrichten"
+ 1075 c=1:y=8:ra=2:gosub20010
+ 1076 ifdp=1thendp=0:goto1070
+ 1080 oncgoto1275,4510
+ 1199 :
+ 1200 rem * menue kopf *
+ 1201 :
+ 1210 syscu,0,0:print"{rvon}                                        {rvof}"
+ 1215 syscu,0,1:print"{rvon}                                        {rvof}"
+ 1220 syscu,3,2:print"{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}"
+ 1225 syscu,3,3:print"{rvon} {CBM-+}{CBM-+}{CBM-+} {rvof}                        {rvon} {CBM-+}{CBM-+}{CBM-+} {rvof}"
+ 1230 syscu,3,4:print"{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}"
+ 1235 return
+ 1269 :
+ 1270 rem * hauptmenue *
+ 1271 :
+ 1275 gosub20560:gosub1210
+ 1276 gosub1515
+ 1278 gosub2010
+ 1279 ifdp=2thendp=0:gosub20560:goto1275
+ 1280 gosub20560
+ 1290 syscu,8,3:print"       HAUPTMENUE       "
+ 1295 r$(1)="Spieltage"
+ 1300 r$(2)="Tabelle"
+ 1310 r$(3)="Drucken"
+ 1320 r$(4)="Dienstmenue"
+ 1330 ra=4:y=8:c=h:gosub20010
+ 1335 h=c:ifdp=1thendp=0:gosub20560:goto1275
+ 1340 oncgoto2080,10010,5010,6000
+ 1499 :
+ 1500 rem * liganame *
+ 1505 :
+ 1510 gosub20560
+ 1515 syscu,8,3:print"        LIGANAME        "
+ 1520 syscu,0,0:print"{rvon}                     "
+ 1525 syscu,12,7:print"Bitte geben Sie"
+ 1530 syscu,11,9:print"den Liganamen ein"
+ 1535 syscu,12,11:print"{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}"
+ 1540 syscu,11,12:print"{CBM-N}               {CBM-H}"
+ 1545 syscu,12,13:print"{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}"
+ 1550 aa$=ln$
+ 1560 x=13:y=12:z=13:gosub20210
+ 1570 ifdp=1thendp=0:goto1060
+ 1580 ifaa$=""then1550
+ 1590 ln$=aa$
+ 1600 ln$=aa$+left$(i$,13-len(aa$))
+ 1620 syscu,0,0:print"{rvon}Liga: ";ln$
+ 1640 return
+ 1998 :
+ 2000 rem * liga laden *
+ 2001 :
+ 2010 syscu,8,3:print"       LIGA LADEN       "
+ 2012 gosub9510
+ 2015 ifdp=1thendp=0:goto2010
+ 2025 ifdp=2thendp=0:goto1275
+ 2030 return
+ 2074 :
+ 2075 rem * spieltage *
+ 2076 :
+ 2080 gosub20560:az=0
+ 2085 syscu,8,3:print"       SPIELTAGE        "
+ 2086 syscu,26,0:print"{rvon}             "
+ 2090 r$(1)="Spieltage erstellen"
+ 2095 r$(2)="Ergebnisse erfassen/aendern"
+ 2100 r$(3)="Spieltage anzeigen"
+ 2110 y=8:ra=3:c=s:gosub20010
+ 2120 s=c:ifdp=1thendp=0:goto1280
+ 2130 oncgoto2200,4005,4010
+ 2189 :
+ 2190 rem * spieltage erstellen *
+ 2195 :
+ 2200 syscu,8,3:print"  SPIELTAGE ERSTELLEN   "
+ 2201 :
+ 2202 se=1:gosub21160:ifdp=1thendp=0:goto2080
+ 2203 ifsg>ma-1then2201
+ 2205 gosub20560
+ 2210 syscu,15,6:print"Paarungen:"
+ 2215 syscu,0,21:print"Mannschaft:"
+ 2216 forx=1toma
+ 2217 a$(x)=ma$(x)
+ 2218 nextx
+ 2220 forx=8to8+(ma/2)-1
+ 2225 syscu,20,x:print"-"
+ 2230 nextx
+ 2240 x=0:y=8:i=1:z=1
+ 2250 :
+ 2255 syscu,x,y:print"{rvon}";i$
+ 2265 syscu,14,21:print"{rvon}"i$+"  "
+ 2270 syscu,14,21:print"{rvon} ";a$(z);" "
+ 2280 gosub20410
+ 2290 getq$:q=asc(q$)
+ 2300 ifq= 17thenz=z+1:goto2345
+ 2310 ifq= 29thenz=z-1:goto2345
+ 2320 ifq= 13thengoto2400
+ 2330 ifq= 94then2500
+ 2340 goto2280
+ 2345 ifz>mathenz=1
+ 2350 ifz<1thenz=ma
+ 2355 ifa$(z)=""andq=17thenz=z+1:goto2345
+ 2360 ifa$(z)=""andq= 29thenz=z-1:goto2345
+ 2365 goto2255
+ 2389 :
+ 2390 :
+ 2391 :
+ 2400 ifx=22then2450
+ 2405 he$(i)=a$(z):a$(z)=""
+ 2410 syscu,x,y:printi$
+ 2420 syscu,x,y:printhe$(i)
+ 2430 x=22
+ 2440 z=z+1:q=17:goto2345
+ 2450 ga$(i)=a$(z):a$(z)=""
+ 2460 syscu,x,y:printi$
+ 2470 syscu,x,y:printga$(i)
+ 2480 x=0:y=y+1
+ 2485 i=i+1:ifi>ma/2then2705
+ 2490 z=z+1:q=17:goto2345
+ 2499 :
+ 2500 rem * rueckwaerts *
+ 2502 :
+ 2505 ifx=22then2545
+ 2510 z=1:i=i-1:ifi<1then2200
+ 2520 ifa$(z)=""thena$(z)=ga$(i):ga$(i)="":goto2530
+ 2525 z=z+1:goto2520
+ 2530 syscu,x,y:printi$
+ 2540 y=y-1:x=22:syscu,x,y:print"{rvon}";i$
+ 2542 goto2345
+ 2545 z=1
+ 2550 ifa$(z)=""thena$(z)=he$(i):he$(i)="":goto2560
+ 2555 z=z+1:goto2550
+ 2560 syscu,x,y:printi$
+ 2570 x=0:syscu,x,y:print"{rvon}";i$
+ 2580 goto2345
+ 2600 goto2080
+ 2699 :
+ 2700 rem * spieltag saven *
+ 2701 :
+ 2705 syscu,0,21:print"      [Return] = Spieltag speichern"
+ 2710 syscu,11,23:print"[^] = zurueck"
+ 2715 gosub20410
+ 2720 getq$:q=asc(q$)
+ 2725 ifq=13then2775
+ 2730 ifq=94then2740
+ 2735 goto2715
+ 2740 forx=21to23:poke781,x:sys59903:next
+ 2745 syscu,0,21:print"Mannschaft:"
+ 2750 goto2505
+ 2755 :
+ 2775 gosub9160
+ 2780 ifdp=1thendp=0:goto2775
+ 2785 ifdp=2thendp=0:goto2200
+ 3005 goto2080
+ 3999 :
+ 4000 rem * spieltage anzeigen/aendern *
+ 4001 :
+ 4005 syscu,8,3:print"   ERGEBNISSE ERFASSEN  ":az=1:goto4016
+ 4010 syscu,8,3:print"   SPIELTAGE ANZEIGEN   "
+ 4016 gosub21160:ifdp=1thendp=0:goto2080
+ 4018 gosub9010
+ 4020 ifdp=1thendp=0:goto4018
+ 4022 ifdp=2thendp=0:goto4016
+ 4025 ifen=62thengosub21745:dp=0:goto4018
+ 4026 gosub9310
+ 4030 ifdp=1thendp=0:goto4018
+ 4035 ifen=62thendp=0:goto4037
+ 4036 goto4050
+ 4037 forx=1toma/2
+ 4038 h$(x)=" a":g$(x)=" a"
+ 4039 next
+ 4050 gosub20560
+ 4060 syscu,12,5:print"Datum:{rvon}";da$
+ 4070 syscu,14,7:print"Begegnungen:"
+ 4075 ifaz=1thensyscu,9,22:print"{rvon} F1 {rvof} = Ergebnis saven"
+ 4076 ifaz=1thensyscu,5,20:print"{rvon} CTRL-D {rvof} = Datum aendern"
+ 4080 forx=1toma/2
+ 4090 syscu,0,x+8:printhe$(x)
+ 4100 syscu,16,x+8:print"-"
+ 4110 syscu,17,x+8:printga$(x)
+ 4115 h$(x)=right$(" "+h$(x),2)
+ 4120 syscu,34,x+8:printh$(x)
+ 4130 syscu,36,x+8:print":"
+ 4135 g$(x)=right$(" "+g$(x),2)
+ 4140 syscu,37,x+8:printg$(x)
+ 4150 ifh$(x)=" a"thensyscu,33,x+8:print"ausgef."
+ 4155 nextx
+ 4160 ifaz=0thengosub20410:goto2080
+ 4165 fori=1to9:c$(i)="":next
+ 4190 c=1
+ 4192 gosub4240
+ 4195 c$(c)="{rvon}"
+ 4200 gosub4240
+ 4202 gosub20410
+ 4205 getq$:q=asc(q$)
+ 4207 ifq=17thengoto4225
+ 4210 ifq=29thengoto4230
+ 4212 ifq=13then4300
+ 4215 ifq=94then2080
+ 4216 ifq=133then4430
+ 4217 ifq=4then4400
+ 4220 goto4202
+ 4225 c$(c)="":gosub4240:c=c+1:goto4235
+ 4230 c$(c)="":gosub4240:c=c-1
+ 4235 ifc>ma/2thenc=1
+ 4236 ifc<1thenc=ma/2
+ 4237 goto4195
+ 4240 fori=1toma/2
+ 4242 ifh$(i)=" a"thensyscu,33,i+8:printc$(i)"ausgef.":goto4250
+ 4245 syscu,34,i+8:printc$(i)h$(i)":"g$(i)
+ 4250 next:return
+ 4300 syscu,33,c+8:print"   :   "
+ 4305 aa$="":y=c+8:x=34:z=2:gosub20205
+ 4310 ifdp=1thendp=0:goto4195
+ 4315 ifaa$=""thenh$(c)=" a":goto4195
+ 4320 h$(c)=right$(" "+aa$,2)
+ 4325 aa$="":x=37:z=2:gosub20205
+ 4330 ifdp=1thendp=0:goto4300
+ 4340 ifaa$=""thengoto4325
+ 4345 g$(c)=right$(" "+aa$,2)
+ 4350 syscu,33,c+8:print"   :   ":goto4195
+ 4400 c$(c)="":gosub4240
+ 4401 aa$=da$:x=18:y=5:z=10:gosub20210
+ 4402 ifaa$=""thenaa$="          "
+ 4405 da$=aa$:dp=0
+ 4410 syscu,18,5:print"{rvon}"da$
+ 4415 goto4195
+ 4430 gosub9410
+ 4435 ifdp=1thendp=0:goto4430
+ 4440 ifdp=2thendp=0:goto4050
+ 4455 goto2080
+ 4470 :
+ 4500 rem * neue liga einrichten *
+ 4501 :
+ 4510 gosub1210:gosub20560
+ 4511 syscu,8,3:print"       NEUE LIGA        "
+ 4515 gosub20560:gosub1520
+ 4520 gosub20560
+ 4530 syscu,8,11:print"Wieviele Mannschaften ?"
+ 4531 syscu,18,13:print"{CBM-P}{CBM-P}{CBM-P}{CBM-P}"
+ 4532 syscu,17,14:print"{CBM-N}    {CBM-H}"
+ 4533 syscu,18,15:print"{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}"
+ 4535 aa$=right$(str$(ma),2)
+ 4540 x=19:y=14:z=2:gosub20210
+ 4545 ifdp=1thendp=0:goto4515
+ 4550 ifaa$=""then4540
+ 4560 ma=val(aa$)
+ 4570 forx=2to20step2
+ 4580 ifma=xthen4600
+ 4590 nextx
+ 4595 goto4540
+ 4600 gosub20560:e=1
+ 4610 syscu,12,7:print"Bitte geben Sie"
+ 4620 syscu,9,9:print"die Mannschaften ein."
+ 4625 syscu,16,11:print".Mannschaft"
+ 4630 syscu,11,13:print"{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}"
+ 4635 syscu,10,14:print"{CBM-N}                  {CBM-H}"
+ 4640 syscu,11,15:print"{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}"
+ 4650 :
+ 4651 ife<1then4520
+ 4655 syscu,13,11:printright$(" "+str$(e),2)
+ 4660 aa$=ma$(e)
+ 4665 x=12:y=14:z=16:gosub20210
+ 4675 ifdp=1thendp=0:e=e-1:goto4650
+ 4680 ifaa$=""then4665
+ 4684 ma$(e)=left$(aa$+i$,16)
+ 4685 e=e+1:ife>mathen4720
+ 4686 goto4650
+ 4720 gosub20560
+ 4730 syscu,10,9:print"Muss die Datendiskette"
+ 4740 syscu,9,11:print"erst formatiert werden ?"
+ 4745 c=1
+ 4750 r$(1)="Nein"
+ 4755 r$(2)=" Ja "
+ 4760 ra=2:y=13:gosub20010
+ 4770 ifdp=1thendp=0:goto4600
+ 4780 oncgoto4800,4785
+ 4785 gosub20560
+ 4786 de$="Leerdiskette":gosub20615
+ 4787 ifdp=2thendp=0:goto4720
+ 4788 gosub20710:ifdp=1thendp=0:goto4786
+ 4790 open1,8,15,"n:lb-data,lb":close1
+ 4795 open15,8,15:gosub20960
+ 4796 ifdp=1thendp=0:goto4785
+ 4800 gosub20560
+ 4810 gosub9610
+ 4820 ifdp=1thendp=0:goto4810
+ 4830 ifdp=2thendp=0:goto4720
+ 4840 goto1280
+ 4999 :
+ 5000 rem * drucken *
+ 5001 :
+ 5010 gosub20560
+ 5015 syscu,8,3:print"         DRUCKEN        "
+ 5016 syscu,25,0:print"{rvon}                "
+ 5020 r$(1)="Spieltage drucken"
+ 5030 r$(2)="Spielplan drucken"
+ 5040 r$(3)="Tabelle drucken"
+ 5050 c=dr:y=8:ra=3:gosub20010
+ 5055 dr=c
+ 5060 ifdp=1thendp=0:goto1280
+ 5070 oncgoto5105,5310,5710
+ 5099 :
+ 5100 rem * spieltag drucken *
+ 5101 :
+ 5105 syscu,8,3:print"    SPIELTAG DRUCKEN    "
+ 5110 gosub21160
+ 5115 ifdp=1thendp=0:goto5010
+ 5120 gosub9010
+ 5124 ifdp=1thendp=0:goto5120
+ 5125 ifdp=2thendp=0:goto5010
+ 5126 ifen=62thengosub21745:dp=0:goto5120
+ 5127 gosub9310
+ 5128 ifdp=1thendp=0:goto5120
+ 5129 ifen=62thengosub21745:dp=0:goto5120
+ 5130 gosub21210
+ 5140 ifdp=1thendp=0:goto5130
+ 5200 open4,4,7
+ 5235 ifw=1thenw=0:da$=""
+ 5236 print#4,sg$".Spieltag     Datum:"da$:print#4
+ 5240 forx=1toma/2
+ 5250 print#4,he$(x)"-"ga$(x)" ";
+ 5255 ifright$(h$(x),1)="a"thenprint#4,"ausgef.":goto5260
+ 5256 print#4,right$(" "+h$(x),2)":"right$(" "+g$(x),2)
+ 5260 nextx:print#4
+ 5265 close4
+ 5270 goto5010
+ 5299 :
+ 5300 rem * spielplan drucken *
+ 5301 :
+ 5310 syscu,10,3:print" SPIELPLAN DRUCKEN "
+ 5315 syscu,25,0:print"{rvon}                "
+ 5316 gosub20560
+ 5320 r$(1)="Hinrunde"
+ 5325 r$(2)="Rueckrunde"
+ 5330 c=hr:y=8:ra=2:gosub20010
+ 5335 hr=c:ifdp=1thendp=0:goto5010
+ 5340 gosub20560:hr=c
+ 5345 syscu,28,0:print"{rvon}"r$(c)
+ 5350 gosub21210
+ 5352 ifdp=1thendp=0:goto5345
+ 5353 open4,4,7
+ 5354 print#4,chr$(14)"      Spielplan fuer "ln$
+ 5355 print#4:print#4,chr$(14)"               ";r$(c)chr$(15):print#4
+ 5356 i=1:ifhr=2theni=ma
+ 5358 sp=i:gosub21185
+ 5359 gosub9014:s1$=sg$
+ 5360 ifdp=1thendp=0:close4:goto5315
+ 5365 ifen=62thengosub21745:dp=0:goto5356
+ 5366 ifhr=2thend1$="":goto5370
+ 5370 forx=1toma/2
+ 5375 g1$(x)=ga$(x):h1$(x)=he$(x)
+ 5380 next
+ 5385 i=i+1:ifi=(ma-1)*hr+1thendp=1:goto5480
+ 5390 sp=i:gosub21185
+ 5392 gosub9014:s2$=sg$
+ 5393 ifdp=1then5480
+ 5395 ifen=62thengosub21745:dp=0:goto5356
+ 5400 forx=1toma/2
+ 5405 g2$(x)=ga$(x):h2$(x)=he$(x)
+ 5410 next
+ 5480 print#4
+ 5485 print#4
+ 5490 print#4,"  "s1$".Spieltag      Datum:"left$(i$,16);
+ 5492 ifdp=1thenprint#4:print#4:goto5500
+ 5495 print#4,"   "s2$".Spieltag      Datum:":print#4
+ 5500 forx=1toma/2
+ 5505 print#4,h1$(x)"-"g1$(x);
+ 5510 print#4," {CBM-@}{CBM-@}:{CBM-@}{CBM-@}  ";
+ 5511 ifdp=1thenprint#4:goto5525
+ 5515 print#4,h2$(x)"-"g2$(x);
+ 5520 print#4," {CBM-@}{CBM-@}:{CBM-@}{CBM-@}";
+ 5525 next
+ 5530 dp=0:print#4:close2
+ 5533 ifi>(ma-1)*hrthen5540
+ 5534 :
+ 5537 i=i+1:goto5358
+ 5540 close4:goto5010
+ 5699 :
+ 5700 rem * tabelle drucken *
+ 5701 :
+ 5710 gosub20560
+ 5720 syscu,10,3:print"   TABELLE DRUCKEN   "
+ 5730 gosub13010
+ 5731 ifdp=1thendp=0:goto5730
+ 5732 ifdp=2thendp=0:goto5010
+ 5733 gosub21210
+ 5734 ifdp=1thendp=0:goto5010
+ 5740 open4,4,7
+ 5745 print#4,chr$(14)"       Tabelle fuer ";ln$:print#4
+;vor Fehlerteufelchen 6/1987
+;5750 print#4,chr$(14)"         bis zum ";sp-1;".Spieltag."chr$(15):print#4
+ 5750 print#4,chr$(14)"         bis zum ";sg-1;".Spieltag."chr$(15):print#4
+ 5760 print#4,"Pl. Mannschaft           Sp.   gew.  u.  verl.   Punkte  Diff.";
+ 5765 print#4,"    Tore     Diff."
+ 5766 print#4,"{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}";
+ 5767 print#4,"{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}"
+ 5770 forx=1toma
+ 5780 print#4,right$(" "+str$(x),2)". "ma$(x)spc(6);
+ 5781 print#4,right$(" "+str$(an(x)),2)spc(4);
+ 5782 print#4,right$(" "+str$(gw(x)),2)spc(3);
+ 5783 print#4,right$(" "+str$(us(x)),2)spc(4);
+ 5784 print#4,right$(" "+str$(vl(x)),2)spc(5);
+ 5785 print#4,right$(" "+str$(ph(x)),2)":";
+ 5786 print#4,right$(" "+str$(pa(x)),2)spc(3);
+ 5787 print#4,right$(" "+str$(pd(x)),3)spc(4)
+ 5788 print#4,right$(" "+str$(th(x)),3)":";
+ 5789 print#4,right$(" "+str$(ta(x)),3)spc(5);
+ 5790 print#4,right$(" "+str$(td(x)),3)
+ 5791 next
+ 5792 close4:goto5010
+ 5999 :
+ 6000 rem * dienstmenue *
+ 6001 :
+ 6010 gosub20560
+ 6020 syscu,10,3:print"    DIENSTMENUE    "
+ 6030 r$(1)="Disk-Befehl senden"
+ 6035 r$(2)="Directory"
+ 6040 r$(3)="Programmende"
+ 6045 ra=3:y=8:c=du:gosub20010
+ 6050 du=c:ifdp=1thendp=0:goto1280
+ 6055 oncgoto6060,6610,6700
+ 6057 :
+ 6058 rem * diskbefehl senden *
+ 6059 :
+ 6060 gosub20560:db$=""
+ 6065 syscu,10,3:print" DISK-BEFEHL SENDEN   "
+ 6067 m$(1)="{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}"
+ 6068 m$(2)="{CBM-N}                  {CBM-H}"
+ 6069 m$(3)="{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}"
+ 6070 r$(1)="File loeschen"
+ 6071 r$(2)="File umbenennen"
+ 6072 r$(3)="Disk validieren"
+ 6073 r$(4)=" Disk formatieren"
+ 6075 c=1:ra=4:y=8:gosub20010
+ 6076 ifdp=1thendp=0:goto6010
+ 6077 oncgoto6105,6150,6235,6310
+ 6080 :
+ 6100 rem * file loeschen *
+ 6101 :
+ 6105 syscu,10,3:print"   FILE LOESCHEN   "
+ 6110 gosub20560
+ 6115 syscu,15,6:print"Filename:"
+ 6116 syscu,11,8:printm$(1)
+ 6117 syscu,10,9:printm$(2)               "
+ 6118 syscu,11,10:printm$(3)
+ 6120 aa$="":x=12:y=9:z=16:gosub20210
+ 6125 ifdp=1thendp=0:goto6060
+ 6126 ifaa$=""then6120
+ 6132 db$="s:"+aa$
+ 6133 gosub6440
+ 6135 ifdp=1thendp=0:goto6120
+ 6140 goto6060
+ 6147 :
+ 6148 rem * file umbenennen *
+ 6149 :
+ 6150 gosub20560
+ 6151 syscu,10,3:print"  FILE UMBENENNEN  "
+ 6152 syscu,11,8:printm$(1)
+ 6153 syscu,10,9:printm$(2)
+ 6154 syscu,11,10:printm$(3)
+ 6155 syscu,12,6:print"Alter Filename:"
+ 6160 aa$=r1$:x=12:y=9:z=16:gosub20210
+ 6165 ifdp=1thendp=0:goto6060
+ 6170 ifaa$=""then6160
+ 6175 r1$=aa$
+ 6180 syscu,11,14:printm$(1)
+ 6185 syscu,10,15:printm$(2)
+ 6190 syscu,11,16:printm$(3)
+ 6195 syscu,12,12:print"Neuer Filename:"
+ 6200 aa$=r2$:x=12:y=15:z=16:gosub20210
+ 6205 ifdp=1thendp=0:goto6160
+ 6210 ifaa$=""then6200
+ 6220 r2$=aa$
+ 6221 db$="r:"+r2$+"="+r1$
+ 6222 gosub6440
+ 6223 ifdp=1thendp=0:goto6200
+ 6225 goto6060
+ 6229 :
+ 6230 rem * disk validieren *
+ 6231 :
+ 6235 gosub20560
+ 6260 syscu,10,3:print"  DISK VALIDIEREN  "
+ 6261 syscu,7,8:print"Diskette wird validiert..."
+ 6265 db$="v"
+ 6270 gosub6440
+ 6275 ifdp=1thendp=0
+ 6280 goto6060
+ 6299 :
+ 6300 rem * disk formatieren *
+ 6310 gosub20560
+ 6320 syscu,10,3:print"  DISK FORMATIEREN "
+ 6325 syscu,8,8:printm$(1)"   {CBM-P}{CBM-P}"
+ 6326 syscu,7,9:printm$(2)" {CBM-N}  {CBM-H}"
+ 6327 syscu,8,10:printm$(3)"   {CBM-Y}{CBM-Y}"
+ 6330 syscu,8,7:print"Diskname:            ID:"
+ 6340 aa$="":x=9:y=9:z=16:gosub20210
+ 6345 ifdp=1thendp=0:goto6060
+ 6350 ifaa$=""then6340
+ 6355 n$=aa$
+ 6360 aa$="":x=29:y=9:z=2:gosub20210
+ 6365 ifdp=1thendp=0:goto6340
+ 6370 ifaa$=""then6360
+ 6371 iflen(aa$)=1thenaa$=aa$+" "
+ 6375 id$=aa$
+ 6380 gosub20710
+ 6385 ifdp=1thendp=0:goto6340
+ 6390 open1,8,15,"n:"+n$+","+id$:close1
+ 6395 open15,8,15:gosub20960
+ 6400 ifdp=1thendp=0:goto6340
+ 6410 goto6060
+ 6420 :
+ 6430 rem * disk befehl ausfuehren *
+ 6440 gosub20710
+ 6450 ifdp=1thenreturn
+ 6460 open12,8,15,db$
+ 6470 open15,8,15:gosub20960
+ 6475 close12
+ 6490 return
+ 6500 :
+ 6510 rem * directory *
+ 6600 :
+ 6610 gosub20710
+ 6615 ifdp=1thendp=0:goto6060
+ 6620 printchr$(147)
+ 6625 sys50176
+ 6630 open15,8,15:gosub20960
+ 6635 ifdp=1thendp=0:goto6060
+ 6636 gosub20410
+ 6640 print"{clr}":gosub1210:syscu,0,0:print"{rvon}Liga: ";ln$
+ 6650 goto6010
+ 6680 :
+ 6690 rem * prg ende *
+ 6695 :
+ 6700 gosub20560
+ 6710 syscu,10,3:print"    PROGRAMMENDE   "
+ 6715 syscu,12,8:print"Sind Sie sicher ?"
+ 6720 r$(1)="Nein"
+ 6725 r$(2)="Ja"
+ 6730 c=1:ra=2:y=10:gosub20010
+ 6735 ifdp=1thendp=0:goto6010
+ 6740 oncgoto6010,6750
+ 6750 sys64738
+ 8903 rem >>>>>>floppy - routinen<<<<<<<
+ 8999 :
+ 9000 rem * spieltage laden *
+ 9001 :
+ 9010 gosub20610:ifdp=2thenreturn
+ 9014 gosub20710:ifdp=1thenreturn
+ 9015 gosub20800:ifdp=1thenreturn
+ 9036 open15,8,15
+ 9037 ue$=sg$+".Spieltag"
+ 9038 open2,8,8,left$(ln$,3)+"/"+sp$+".spieltag,s,r"
+ 9039 de=62:gosub20960:ifen=62thenclose2:return
+ 9040 ifdp=1then9122
+ 9050 forx=1toma/2
+ 9055 ifw=1then9100
+ 9060 input#2,he$(x)
+ 9070 input#2,ga$(x)
+ 9080 nextx:goto9122
+ 9100 input#2,ga$(x)
+ 9110 input#2,he$(x)
+ 9120 nextx
+ 9122 close2
+ 9125 gosub20960
+ 9130 w=0:return
+ 9149 :
+ 9150 rem * spieltage-saven *
+ 9151 :
+ 9160 gosub20610:ifdp=2thenreturn
+ 9162 gosub20710:ifdp=1thenreturn
+ 9163 gosub20800:ifdp=1thenreturn
+ 9167 open15,8,15
+ 9168 ue$=sg$+".Spieltag"
+ 9169 open2,8,8,wr$+left$(ln$,3)+"/"+sp$+".spieltag,s,w"
+ 9170 gosub21510:ifdp=1then9232
+ 9175 ifwr=1thenwr=0:close2:goto9162
+ 9190 forx=1toma/2
+ 9200 print#2,he$(x)
+ 9220 print#2,ga$(x)
+ 9230 nextx
+ 9232 close2
+ 9235 gosub20960
+ 9240 close15:return
+ 9299 :
+ 9300 rem * ergebnis-laden *
+ 9310 :
+ 9314 gosub20710:ifdp=1thenreturn
+ 9315 gosub20800:ifdp=1thenreturn
+ 9316 open15,8,15
+ 9317 ue$=sg$+".Ergebnis"
+ 9319 open2,8,8,left$(ln$,3)+"/"+sg$+".ergebnis,s,r"
+ 9320 de=62:gosub20960:ifen=62thenclose2:return
+ 9325 ifdp=1then9382
+ 9330 input#2,da$:ifda$="k"thenda$=""
+ 9335 gosub20960:ifdp=1then9382
+ 9350 forx=1toma/2
+ 9360 input#2,h$(x)
+ 9370 input#2,g$(x)
+ 9380 nextx
+ 9382 close2
+ 9385 gosub20960
+ 9390 close15
+ 9395 return
+ 9399 :
+ 9400 rem * ergebnis-saven *
+ 9401 :
+ 9410 gosub20610:ifdp=2thenreturn
+ 9412 gosub20710:ifdp=1thenreturn
+ 9415 gosub20800:ifdp=1thenreturn
+ 9416 open15,8,15
+ 9417 ue$=sg$+".Ergebnis"
+ 9419 open2,8,8,wr$+left$(ln$,3)+"/"+sg$+".ergebnis,s,w"
+ 9420 gosub21510:ifdp=1then9462
+ 9425 ifwr=1thenwr=0:close2:goto9412
+ 9426 ifval(da$)=0thenda$="k"
+ 9427 print#2,da$
+ 9430 forx=1toma/2
+ 9440 print#2,h$(x)
+ 9450 print#2,g$(x)
+ 9460 nextx
+ 9462 close2
+ 9465 gosub20960
+ 9470 close15:return
+ 9499 :
+ 9500 rem * liga laden *
+ 9501 :
+ 9510 gosub20610:ifdp=2thenreturn
+ 9514 gosub20710:ifdp=1thenreturn
+ 9516 gosub20800:ifdp=1thenreturn
+ 9517 open15,8,15
+ 9518 ue$="Liga"
+ 9519 open2,8,3,ln$+" /l,s,r"
+ 9520 gosub21710:ifdp=1then9562
+ 9530 input#2,ma
+ 9540 forx=1toma
+ 9550 input#2,ma$(x)
+ 9560 next
+ 9562 close2
+ 9565 gosub20960
+ 9570 close15:return
+ 9599 :
+ 9600 rem * liga saven *
+ 9601 :
+ 9610 gosub20610:ifdp=2thenreturn
+ 9611 gosub20710:ifdp=1thenreturn
+ 9612 gosub20800:ifdp=1thenreturn
+ 9613 open15,8,15
+ 9614 ue$="Liga"
+ 9615 open2,8,3,wr$+ln$+" /l,s,w"
+ 9620 gosub21510:ifdp=1then9662
+ 9625 ifwr=1thenwr=0:close2:goto9611
+ 9630 print#2,ma
+ 9635 gosub20960:ifdp=1then9662
+ 9640 forx=1toma
+ 9650 print#2,ma$(x)
+ 9660 next
+ 9662 close2
+ 9665 gosub20960
+ 9670 return
+10000 :
+10002 rem * tabelle *
+10003 :
+10010 gosub20560:sp=1
+10020 syscu,8,3:print"        TABELLE         "
+10030 r$(1)="Neue Tabelle errechnen"
+10040 r$(2)="Alte Tabelle ergaenzen"
+10045 r$(3)="Tabelle anzeigen "
+10050 c=t:ra=3:y=8:gosub20010:t=c
+10060 ifdp=1thendp=0:goto1280
+10070 oncgoto10105,11800,11610
+10090 :
+10100 rem * neue tabelle errechnen *
+10102 :
+10105 gosub10222
+10106 syscu,8,3:print" NEUE TABELLE ERRECHNEN ":p=1
+10110 gosub20560
+10120 syscu,6,5:print"Bitte {rvon}Datendiskette{rvof} einlegen"
+10121 syscu,8,6:print"und in der Floppy lassen."
+10125 syscu,7,8:print"Bitte druecken Sie [Return]"
+10131 gosub20410
+10132 getq$:q=asc(q$)
+10133 ifq=13then10136
+10134 ifq=94then10010
+10135 goto10131
+10136 sp=p
+10137 syscu,7,8:print" Tabelle wird errechnet... "
+10150 gosub21185
+10160 gosub9014:ifdp=1thendp=0:goto10110
+10170 ifen=62then10600
+10180 gosub9310:ifdp=1thendp=0:goto10110
+10190 ifen=62then10600
+;vor Fehlerteufelchen 6/1987
+;10193 syscu,0,10:print"Ausgef. Spiele des";sp;"{left}.Spieltages:"
+10193 syscu,0,10:print"Ausgef. Spiele des";sg;"{left}.Spieltages:"
+10194 as=12:gosub10250
+10195 goto10320
+10199 :
+10200 rem * ausgef. spiele *
+10201 :
+10205 syscu,3,as:printhe$(i)"-"ga$(i)
+10210 as=as+1:return
+10219 :
+10220 rem * variablen loeschen *
+10221 :
+10222 forx=1toma
+10230 an(x)=0:gw(x)=0:us(x)=0:vl(x)=0
+10231 ph(x)=0:pa(x)=0:ta(x)=0:th(x)=0
+10232 td(x)=0:pd(x)=0
+10235 next:return
+10239 :
+10240 rem * loeschen *
+10242 :
+10250 forx=12to22
+10260 poke781,x:sys59903
+10270 next:return
+10309 :
+10310 rem * spieltag auswerten *
+10311 :
+10320 fori=1toma/2
+10335 forx=1toma
+10340 ifhe$(i)=ma$(x)then10350
+10342 nextx
+10350 fory=1toma
+10355 ifga$(i)=ma$(y)then10360
+10356 nexty
+10360 ifh$(i)="a"thengosub10205:nexti:goto10575
+10370 h(i)=val(h$(i)):g(i)=val(g$(i))
+10375 ifh(i)>g(i)then10400
+10380 ifh(i)=g(i)then10450
+10390 ifh(i)<g(i)then10500
+10395 goto10370
+10400 ph(x)=ph(x)+2:gw(x)=gw(x)+1
+10405 pa(y)=pa(y)+2:vl(y)=vl(y)+1
+10420 goto10550
+10450 ph(x)=ph(x)+1:us(x)=us(x)+1
+10460 pa(x)=pa(x)+1:us(y)=us(y)+1
+10470 pa(y)=pa(y)+1:ph(y)=ph(y)+1
+10490 goto10550
+10500 pa(x)=pa(x)+2:vl(x)=vl(x)+1
+10510 ph(y)=ph(y)+2:gw(y)=gw(y)+1
+10520 goto10550
+10550 th(x)=th(x)+h(i)
+10555 ta(x)=ta(x)+g(i)
+10560 ta(y)=ta(y)+h(i)
+10565 th(y)=th(y)+g(i)
+10566 an(y)=an(y)+1
+10567 an(x)=an(x)+1
+10568 pd(x)=ph(x)-pa(x):pd(y)=ph(y)-pa(y)
+10569 td(x)=th(x)-ta(x):td(y)=th(y)-ta(y)
+10570 nexti
+10575 ifp>(ma-1)*2then10600
+10576 ifas>12thenforx=1to2000:next
+10580 p=p+1:goto10136
+10600 gosub10710
+10610 gosub11010
+10615 ifdp=1thendp=0:goto10105
+10620 syscu,8,3:print"   TABELLE ABSPEICHERN  "
+10630 gosub12010
+10635 ifdp=1thendp=0:goto10630
+10640 ifdp=2thendp=0:goto10610
+10645 goto10010
+10699 :
+10700 rem * tabelle sortieren *
+10701 :
+10710 gosub20560
+10711 syscu,8,7:print"Tabelle wird sortiert..."
+10713 syscu,25,0:print"{rvon}               "
+10715 v=0
+10720 fori=1toma-1
+10730 ifph(i)>ph(i+1)then10774
+10735 ifph(i)=ph(i+1)then10790
+10750 p$=ma$(i):ma$(i)=ma$(i+1):ma$(i+1)=p$
+10755 p=gw(i):gw(i)=gw(i+1):gw(i+1)=p
+10756 p=vl(i):vl(i)=vl(i+1):vl(i+1)=p
+10757 p=us(i):us(i)=us(i+1):us(i+1)=p
+10760 p=an(i):an(i)=an(i+1):an(i+1)=p
+10761 p=ph(i):ph(i)=ph(i+1):ph(i+1)=p
+10762 p=pa(i):pa(i)=pa(i+1):pa(i+1)=p
+10763 p=ta(i):ta(i)=ta(i+1):ta(i+1)=p
+10764 p=th(i):th(i)=th(i+1):th(i+1)=p
+10765 p=pd(i):pd(i)=pd(i+1):pd(i+1)=p
+10766 p=td(i):td(i)=td(i+1):td(i+1)=p
+10773 v=1
+10774 nexti
+10775 ifv=1then10715
+10780 return
+10790 ifpa(i)<pa(i+1)then10774
+10795 ifpa(i)=pa(i+1)then10830
+10800 goto10750
+10830 iftd(i)>td(i+1)then10774
+10835 iftd(i)=td(i+1)then10840
+10836 goto10750
+10840 ifth(i)=>th(i+1)then10774
+10850 goto10750
+10998 rem
+10999 :
+11000 rem * tabelle anzeigen *
+11005 :
+11010 print"{clr}"
+;vor Fehlerteufelchen 6/1987
+;11015 syscu,6,0:print"Tabelle bis zum ";sp-1;"{left}.Spieltag"
+11015 syscu,6,0:print"Tabelle bis zum ";sg-1;"{left}.Spieltag"
+11020 syscu,0,2:print"Pl. Mannschaft      Sp.  Punkte    Tore   "
+11030 syscu,0,3:print"{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}"
+11040 forx=1toma
+11045 syscu,0,x+3:printright$(" "+str$(x),2)"."ma$(x);
+11050 print" "right$("  "+str$(an(x)),2);
+11055 print"   "right$("  "+str$(ph(x)),2);
+11060 print":"right$("  "+str$(pa(x)),2);
+11065 print"   "right$("  "+str$(th(x)),3);
+11070 print":"right$("  "+str$(ta(x)),3);
+11075 next
+11080 gosub20410
+11081 getq$:q=asc(q$)
+11082 print"{clr}":gosub1210:syscu,0,0:print"{rvon}Liga: ";ln$
+11085 ifq=94thendp=1:return
+11086 return
+11599 :
+11600 rem *  tabelle anzeigen   *
+11602 :
+11610 gosub20560
+11615 syscu,8,3:print"    TABELLE ANZEIGEN    "
+11619 gosub13010
+11620 ifdp=1thendp=0:goto11619
+11625 ifdp=2thendp=0:goto10010
+11630 gosub11000
+11635 ifdp=1thendp=0:goto11610
+11640 goto10010
+11799 :
+11800 rem *  tabelle ergaenzen  *
+11801 :
+11810 gosub20560
+11815 syscu,8,3:print" ALTE TABELLE ERGAENZEN "
+11819 gosub13010
+11820 ifdp=1thendp=0:goto11819
+11825 ifdp=2thendp=0:goto10010
+11830 gosub11000
+11835 ifdp=1thendp=0:goto11810
+11839 syscu,8,3:print" ALTE TABELLE ERGAENZEN "
+11840 p=sp:goto10110
+11999 :
+12000 rem * tabelle saven *
+12001 :
+12010 gosub21800:ifdp=2thenreturn
+12015 gosub20610:ifdp=2thendp=0:goto12010
+12020 gosub20710:ifdp=1thenreturn
+12025 gosub20800:ifdp=1thenreturn
+12026 open15,8,15
+12030 ue$="Tabelle"
+12035 open2,8,2,wr$+tn$+",s,w"
+12040 gosub21510:ifdp=1thenclose2:goto12010
+12041 ifwr=1thenwr=0:close2:goto12020
+;vor Fehlerteufelchen 6/1987
+;12050 print#2,sp:ifdp=1then12100
+12050 print#2,sg:ifdp=1then12100
+12060 forx=1toma
+12070 print#2,ma$(x)chr$(13)an(x)
+12074 print#2,gw(x)chr$(13)us(x)
+12078 print#2,vl(x)chr$(13)ph(x)
+12082 print#2,pa(x)chr$(13)th(x)
+12086 print#2,ta(x)chr$(13)td(x)
+12090 print#2,pd(x)
+12092 next
+12100 close2
+12101 gosub20960
+12102 close15:return
+12999 :
+13000 rem * tabelle laden *
+13001 :
+13010 gosub21810:ifdp=2thenreturn
+13015 gosub20610:ifdp=2thendp=0:goto13010
+13020 gosub20710:ifdp=1thenreturn
+13025 gosub20800:ifdp=1thenreturn
+13030 ue$="Tabelle"
+13032 open15,8,15
+13035 open2,8,2,tn$+"s,r"
+13040 gosub21710:ifdp=1then13100
+;vor Fehlerteufelchen 6/1987
+;13050 input#2,sp
+13050 input#2,sg:sp=sg
+13055 gosub20960:ifdp=1then13100
+13060 forx=1toma
+13070 input#2,ma$(x),an(x),gw(x),us(x)
+13072 input#2,vl(x),ph(x),pa(x),th(x)
+13074 input#2,ta(x),td(x),pd(x)
+13092 next
+13100 close2
+13110 gosub20960
+13120 return
+19999 :
+20000 rem * revers-menue *
+20005 :
+20010 forx=1to9
+20011 c$(x)=""
+20015 next
+20019 gosub20100
+20020 c$(c)="{rvon}"
+20025 gosub20100
+20030 gosub20410
+20035 getq$:q=asc(q$)
+20040 ifq=17then20070
+20045 ifq=29then20075
+20050 ifq=13then20130
+20055 ifq=94thendp=1:return
+20060 goto20030
+20070 c$(c)="":gosub20100:c=c+1:goto20080
+20075 c$(c)="":gosub20100:c=c-1:goto20080
+20080 ifc>rathenc=1
+20090 ifc<1thenc=ra
+20095 goto20020
+20100 j=0:fori=1tora
+20110 rl=len(r$(i)):x=int((39-rl)/2)
+20120 syscu,x,y+j:printc$(i)" "r$(i)" "
+20125 j=j+2:next
+20130 return
+20199 :
+20200 rem * get routine *
+20201 :
+20205 kk=47:gk=58:kg=kk:gg=gk:goto20215
+20210 kk=31:gk=96:kg=192:gg=219
+20215 z=z-1:g=x+z:sa=0
+20220 :
+20225 :
+20230 :
+20231 syscu,x,y:printaa$
+20235 ifx>gthenx=g
+20240 ifx<g-zthenx=g-z
+20245 zs=1024+x+40*y
+20250 zi=peek(zs)
+20255 pokezs,zi+128
+20260 poke198,0:wait198,1
+20265 getq$:q=asc(q$)
+20270 ifq= 29then20330
+20275 ifq=157then20335
+20280 ifq= 20then20310
+20285 ifq=148then20350
+20290 ifq= 13then20370
+20291 ifq= 94thendp=1:pokezs,zi:return
+20295 ifq>kkandq<gkthen20340
+20300 ifq>kgandq<ggthen20340
+20305 goto20260
+20310 ifx=g-zthen20260
+20315 gosub20342
+20320 syscu,x-1,y:printaa$;" "
+20325 x=x-1:goto20235
+20330 pokezs,zi:x=x+1:goto20235
+20335 pokezs,zi:x=x-1:goto20235
+20340 syscu,x,y:printq$
+20341 x=x+1:goto20235
+20342 aa$="":open1,3
+20343 fori=xtog
+20345 syscu,i,y:get#1,a$
+20346 aa$=aa$+a$
+20347 next:close1:return
+20350 gosub20342
+20355 ifright$(aa$,1)<>" "then20260
+20360 syscu,x,y:print" "left$(aa$,len(aa$)-1)
+20365 goto20235
+20370 sa=0:aa$="":open1,3
+20371 fori=gtog-zstep-1
+20375 syscu,i,y:get#1,a$
+20376 ifsa=1then20385
+20380 ifa$=" "then20390
+20382 sa=1
+20385 aa$=a$+aa$
+20390 next:close1:pokezs,zi
+20395 return
+20399 :
+20400 rem * tastendruck *
+20405 :
+20410 poke198,0:wait198,1
+20420 return
+20449 :
+20450 rem * fehler *
+20455 :
+20460 si=54272
+20465 pokesi+24,15
+20470 pokesi+5,15
+20475 pokesi+6,0
+20480 pokesi+2,0
+20485 pokesi+3,8
+20490 pokesi,1
+20495 pokesi+1,10
+20500 pokesi+4,33
+20505 forx=1to300:nextx
+20510 pokesi+4,0
+20520 gosub20410
+20530 return
+20549 :
+20550 rem * bildschirm-loeschen *
+20555 :
+20560 forx=5to23
+20570 poke781,x:sys59903
+20580 nextx
+20590 return
+20599 :
+20600 rem * disk einlegen *
+20605 :
+20610 de$="Datendiskette"
+20615 gosub20560
+20616 syscu,11,12:print"Bitte legen Sie die"
+20620 syscu,9,14:print"{rvon} ";de$;" {rvof} ein und"
+20630 syscu,12,16:print"druecken [RETURN]."
+20640 gosub20410
+20650 getq$:q=asc(q$)
+20660 ifq=94thendp=2:return
+20670 ifq=13thenreturn
+20680 goto20640
+20699 :
+20700 rem * floppy device *
+20701 :
+20710 poke768,185
+20720 open15,8,15,"i":close15
+20730 poke768,139
+20740 ifst<>-128then20775
+20750 syscu,9,1:print"{rvon}Bitte Floppy anstellen.{rvof}"
+20760 gosub20460
+20770 gosub21010
+20771 dp=1:return
+20775 open15,8,15
+20776 gosub20960:ifdp=1thenreturn
+20780 close15:return
+20789 :
+20790 rem * datendiskette pruefen *
+20791 :
+20800 d$="":open20,8,15
+20810 open21,8,2,"#"
+20820 print#20,"u1 2 0 18 0"
+20830 print#20,"b-p 2 144"
+20836 forx=1to16
+20837 get#21,a$
+20840 ifa$=chr$(160)then20870
+20850 d$=d$+a$
+20860 next
+20870 close21:close20
+20905 ifd$="lb-data"thenreturn
+20910 syscu,6,1:print"{rvon}Dies ist keine Datendiskette.{rvof}"
+20920 gosub20460
+20930 gosub21010
+20940 dp=1:return
+20949 :
+20950 rem * disk fehler *
+20955 :
+20960 input#15,en,em$,et,es
+20962 ifen=0thende=0:return
+20963 ifen=1thenen=0
+20964 ifen=dethende=0:return
+20965 :
+20970 syscu,1,1:print"{rvon}Disk-Fehler: ";em$
+20975 gosub20460
+20980 gosub21010
+20985 de=0:dp=1:return
+20999 :
+21000 rem * fehler-loeschen *
+21005 :
+21010 syscu,0,1:print"{rvon}                                        {rvof}"
+21020 return
+21149 :
+21150 rem * spieltag *
+21155 :
+21160 gosub20560
+21161 syscu,26,0:print"{rvon}                    "
+21162 syscu,16,7:print"Spieltag:"
+21163 syscu,18,8:print"{CBM-P}{CBM-P}{CBM-P}{CBM-P}"
+21164 syscu,17,9:print"{CBM-N}    {CBM-H}"
+21165 syscu,18,10:print"{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}"
+21170 aa$="":x=19:y=9:z=2:gosub20205
+21174 ifdp=1thense=0:return
+21175 sp=val(aa$)
+21176 ifse=1andsp>ma-1then21161
+21180 ifsp<1orsp>(ma-1)*2then21161
+21185 syscu,26,0:print"{rvon}Spieltag:   {left}{left}{left}";sp
+21186 sg=sp
+21187 ifsp>ma-1thensp=sp-(ma-1):w=1
+21188 sp$=right$(" "+str$(sp),2)
+21189 sg$=right$(" "+str$(sg),2)
+21190 se=0:return
+21199 :
+21200 rem * drucker device *
+21201 :
+21210 open4,4
+21220 poke768,185
+21230 print#4:close4
+21240 poke768,139
+21250 ifst<>-128thenreturn
+21260 syscu,9,1:print"{rvon}Bitte Drucker anstellen.{rvof}"
+21270 gosub20460
+21275 gosub21010
+21280 gosub20410
+21290 getq$:q=asc(q$)
+21295 ifq=13thendp=1:return
+21300 ifq=94then5010
+21310 goto21280
+21499 :
+21500 rem * ueberschreiben ? *
+21501 :
+21510 wr$="":wr=0
+21515 de=63:gosub20960
+21520 ifen=63then21545
+21530 ifdp=1thenreturn
+21540 return
+21545 ue$=ue$+" ueberschreiben ?"
+21546 syscu,(39-len(ue$))/2,1:print"{rvon}"ue$
+21550 gosub20460
+21570 getq$:q=asc(q$)
+21580 ifq=13thenwr$="@:":gosub21010:wr=1:return
+21590 ifq=94thendp=1:gosub21010:return
+21600 goto21550
+21699 :
+21700 rem * existiert nicht *
+21701 :
+21710 de=62:gosub20960
+21720 ifen=62then21745
+21730 ifdp=1thenreturn
+21740 return
+21745 ue$=ue$+" existiert nicht."
+21746 syscu,(39-len(ue$))/2,1:print"{rvon}"ue$
+21750 gosub20460
+21765 gosub21010
+21770 dp=1:return
+21799 :
+21800 rem * tabellenname *
+21801 :
+21810 gosub20560
+21820 syscu,12,7:print"Name der Tabelle:"
+21830 syscu,13,9:print"{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}{CBM-P}"
+21831 syscu,12,10:print"{CBM-N}               {CBM-H}"
+21832 syscu,13,11:print"{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}{CBM-Y}"
+21835 aa$=t$:x=14:y=10:z=13:gosub20210
+21840 ifdp=1thendp=2:return
+21850 aa$=left$(aa$+left$(i$,13),13)
+21855 t$=aa$
+21860 tn$=t$+" /t"
+21880 return
+

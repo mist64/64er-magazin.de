@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Text wirkungsvoll in Szene gesetzt</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Ralf Winkler, nj">
+    <meta name="64er.issue" content="Sonderheft 11">
+    <meta name="64er.pages" content="65-66">
+    <meta name="64er.head1" content="Grafik">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Anwendungen">
+    <meta name="64er.index_title" content="Text wirkungsvoll in Szene setzen">
+    <meta name="64er.index_category" content="Listings zum Abtippen|Laufschrift">
+    <meta name="64er.id" content="messages">
+</head>
+
+<body>
+    <article>
+        <h1>Text wirkungsvoll in Szene gesetzt</h1>
+        <p class="intro">Wer kennt sie nicht, die Laufschriften in Schaufenstern und im Vorspann professioneller Programme. Nutzen Sie die magische Anziehungskraft bewegter Texte in eigenen Programmen – mit 8fach vergrößerten, frei definierbaren Zeichen.</p>
+
+        <p>Das Programm »MESSAGES« verwandelt Texte mit einer maximalen Länge von 2736 Zeichen in eine Laufschrift, die mit einem einzigen SYS-Befehl gestartet werden kann. So kann diese leicht auch in eigenen Programmen verwendet werden. Jedes einzelne Zeichen wird bei dem flimmer- und ruckfreien Scrollen aus 64 Zeichen dargestellt, also 8fach vergrößert. Die Lesbarkeit ist also auch bei größerer Distanz vom Bildschirm gewährleistet. Sie können auf diese Weise leicht die Blicke anderer anziehen und an Ihren Monitor fesseln – Ihre Mitteilung gewinnt an Bedeutung.</p>
+
+        <p>MESSAGES besteht aus dem Programm »EDITOR« (Listing 1) und dem Maschinenprogramm »MES.C.OBJ« (Listing 2), das vom Editor nach RUN automatisch nachgeladen wird. Die Bedienung des Editors ist sehr einfach, da er vollkommen menügesteuert arbeitet. Er bietet die folgenden Optionen:</p>
+
+        <h3>&lt;1&gt; Text erstellen</h3>
+
+        <p>Hier geben Sie Ihren Text ein, der, wie bereits oben erwähnt, aus bis zu 2736 Zeichen bestehen kann. Bei der Eingabe sind alle Groß- und Kleinbuchstaben, Zahlen und Sonderzeichen erlaubt, mit Ausnahme der Commodore-Grafikzeichen und der inversen Zeichen. Die Eingabe wird mit &lt;RETURN&gt; abgeschlossen. Der Text wird daraufhin vom Programm als Laufschrift aufbereitet.</p>
+
+        <h3>&lt;2&gt; Schrift ansehen</h3>
+
+        <p>Hier können Sie sich den vorher eingegebenen Text ansehen. Der Text scrollt, wie später in Ihrem eigenen Programm, von rechts nach links über den Bildschirm. Die Farbe für Hintergrund, Rahmen und Schrift können Sie in eigenen Programmen selbstverständlich individuell einstellen. Mit &lt;CBM+SHIFT&gt; können Sie, wie gewohnt, die Schrift umschalten (Klein- beziehungsweise Großbuchstaben). Jede andere Taste, mit Ausnahme von &lt;RUN/STOP&gt; führt in den Menümodus zurück.</p>
+
+        <h3>&lt;3&gt; Text verbessern</h3>
+
+        <p>Mit diesem Menüpunkt läßt sich der eingegebene Text noch einmal ändern beziehungsweise korrigieren. Mit den Tasten &lt;+> und &lt;-> kann der Text durchgeblättert werden. Wird die zu ändernde Textstelle auf dem Bildschirm angezeigt, drücken Sie einfach &lt;F1&gt;, worauf dieser Textabschnitt erneut dargestellt wird. Die Darstellung geschieht nun aber mit dem blinkenden Cursor, so daß Sie den Text überschreiben können. Nach der gewünschten Korrektur drücken Sie wieder &lt;RETURN&gt;.</p>
+
+        <h3>&lt;4&gt; Character ändern</h3>
+
+        <p>Das Aussehen der Laufschrift kann mit diesem Menüpunkt geändert werden. Jedes dargestellte Zeichen setzt sich nämlich aus 64 (8 mal 8) Zeichen des Original-Zeichensatzes zusammen. Welches Zeichen hierfür verwendet wird, können Sie hier festlegen. Beim Start des Programms ist der ASCII-Code 120 voreingestellt, also ein waagerechter Balken. Es sind grundsätzlich alle Zeichen erlaubt, die Werte finden Sie im Handbuch des C 64 ab Seite 133. Es gibt aber noch eine Alternative: Geben Sie einmal eine negative Zahl ein (egal welche). In diesem Fall wird jedes einzelne Zeichen des Textes aus diesem Zeichen zusammengesetzt.</p>
+
+        <h3>&lt;5&gt; Laufschrift speichern</h3>
+
+        <p>Der eingegebene Text wird mit diesem Menüpunkt zusammen mit der Scroll-Routine auf Diskette gespeichert. Er kann später mit »LOAD"name",8,1« geladen und mit »SYS 50177« innerhalb eines Programmes oder im Direktmodus gestartet werden.</p>
+
+        <h3>&lt;6&gt; Verlassen des Editors</h3>
+
+        <p>Mit dem letzten Menüpunkt verlassen Sie den Editor. Haben Sie ihn versehentlich angewählt, gelangen Sie mit</p>
+
+        <pre><code>FL=0:GOTO 100</code></pre>
+
+        <p>zurück ins Programm. Alle bisherigen Eingaben (Text und Zeichen-Code) bleiben erhalten.</p>
+
+        <p>Um eine Laufschrift in Ihr Basic-Programm einzubinden, gehen Sie bitte wie folgt vor:</p>
+
+        <p>Erstellen Sie die Schrift mit dem Editor wie oben beschrieben. Speichern Sie diese mit Menüpunkt 5 auf Diskette. Nun laden Sie Ihr Basic-Programm. Fügen Sie an den Anfang des Programms zwei Zeilen ein:</p>
+
+        <pre><code>0 IF A=1 THEN (Nummer der übernächsten Prg.zeile)
+1 A=1: LOAD"Name der Schrift",8,1 (oder ,1,1)</code></pre>
+
+        <p>Aufgerufen wird die Schrift, wie oben angegeben, mit SYS 50177. Um die Schrift zu stoppen, brauchen Sie nur irgendeine Taste zu drücken (außer &lt;RUN/STOP&gt;). Das Programm fährt dann mit der Abarbeitung des Programms fort, das heißt mit dem ersten Befehl nach dem SYS-Aufruf.</p>
+
+        <p>Es ist auch möglich, selbstgestaltete Zeichensätze in diesen Bereich einzublenden und bei der Scroll-Routine zu verwenden. Hierzu müssen Sie vor dem Laden und Aufruf des Maschinenprogramms den gewünschten Zeichensatz in den Bereich ab $C000 laden und die Routine nicht mit SYS 50177, sondern mit SYS 50241 aktivieren. Bei diesem Einsprung wird der Original-Zeichensatz nicht zuvor ins RAM ab $C000 kopiert, der geänderte Zeichensatz würde andernfalls überschrieben.</p>
+
+        <address class="author">(Ralf Winkler/nj)</address>
+
+        <figure>
+            <pre data-filename="editor_a" data-name="MESSAGES-Editor" data-checksummer="3"></pre>
+            <figcaption>Listing 1. Editor des Laufschriftgenerators. Bitte beachten Sie die Eingabehinweise auf Seite 61.</figcaption>
+        </figure>
+
+        <figure>
+            <pre data-filename="mess c.obj.prg" data-name="MESS C.OBJ" data-mse=mse1></pre>
+            <figcaption>Listing 2. Maschinenprogramm zum Laufschriftgenerator. Bitte verwenden Sie für die Eingabe den MSE auf Seite 62.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="mess c.obj.prg" data-name="MESS C.OBJ"></div>
+    </article>
+</body>
+
+</html>

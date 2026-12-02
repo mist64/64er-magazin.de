@@ -1,0 +1,79 @@
+
+
+;exempl. werte.prg ==0801==
+   10 rem ********************************
+   12 rem * klima 64: exempl. klimawerte *
+   14 rem ********************************
+   16 :
+  100 rem *** daten einlesen ************
+  102 qq=10:dimqq$(qq),t(qq,12),n(qq,12)
+  104 fori=1toqq:readqq$(i)
+  106 forj=1to12:readt(i,j):next
+  108 forj=1to12:readn(i,j):next
+  110 next
+  112 z$=chr$(0)
+  114 :
+  200 rem *** daten schreiben ***********
+  202 poke53280,6:poke53281,6:print"{clr}{dish}{swlc}{wht}"
+  204 print"{rvon} Klima 64: Exemplarische Klimawerte "
+  206 print"{down}{down}Datendiskette einlegen, [RETURN]."
+  208 geta$:ifa$<>chr$(13)then208
+  210 :
+  212 open1,8,15,"i"
+  214 open2,8,2,"index,p,w"
+  216 input#1,a,a$,a1,a2:ifa=0then300
+  218 print"{down}{down}Datendiskette mit {rvon} 0 {rvof} erfassten Orten"
+  220 print"{down}Orten einlegen. Programm neu starten."
+  222 close2:close1:print:end
+  224 :
+  300 rem *** "index" *******************
+  302 print#2,qq:print"{down}Index schreiben:"
+  304 fori=1toqq:print"/";qq$(i)
+  306 print#2,qq$(i):next:close2
+  308 :
+  400 rem *** "daten" *******************
+  402 open2,8,2,"daten,l,"+chr$(38)
+  404 print"{down}Daten schreiben:":fori=1toqq
+  406 print#1,"p{CTRL-B}"+chr$(i)+z$+z$
+  408 print"/";qq$(i):a$="":forj=1to12
+  410 l=(n(i,j)and255):h=int(n(i,j)/256)
+  412 a$=a$+chr$(50+t(i,j))
+  414 a$=a$+chr$(l)+chr$(h):next
+  416 print#2,a$
+  418 next
+  420 close2:close1
+  422 print"{down}Schreibvorgang beendet."
+  424 print:end
+  426 :
+  500 rem *** klimawerte ****************
+  502 data "Aachen"
+  504 data 2,3,5,8,13,15,17,16,14,10,5,3
+  506 data 68,58,61,61,60,75,91,78,70,75,65,78
+  508 data "Stockholm"
+  510 data -3,-3,-1,3,9,14,17,15,12,6,2,-2
+  512 data 36,33,33,38,38,43,61,74,48,46,48,48
+  514 data "Paris"
+  516 data 2,4,6,10,13,17,18,18,15,10,6,3
+  518 data 35,36,39,41,49,56,50,48,49,58,47,44
+  520 data "Barcelona"
+  522 data 9,10,12,14,17,21,23,24,21,18,13,11
+  524 data 25,49,52,53,56,35,28,34,67,99,66,36
+  526 data "Leningrad"
+  528 data -9,-8,-5,2,9,15,18,16,11,5,-2,-7
+  530 data 27,25,22,30,41,54,59,82,60,46,35,32
+  532 data "Kalkutta"
+  534 data 20,23,27,31,31,30,29,29,29,28,24,20
+  536 data 11,12,22,35,82,250,322,288,304,132,16,3
+  538 data "Peking"
+  540 data -4,-2,6,13,21,24,27,25,21,13,4,-2
+  542 data 3,5,5,15,38,36,211,155,64,18,8,3
+  544 data "Perth"
+  546 data 23,23,22,19,16,14,13,13,14,16,19,22
+  548 data 8,10,20,43,130,180,170,143,86,56,20,15
+  550 data "Rio de Janeiro"
+  552 data 26,26,25,24,22,21,21,21,21,22,23,24
+  554 data 127,114,140,107,84,58,46,48,66,86,104,140
+  556 data "Mac Murdo"
+  558 data -3,-9,-18,-23,-23,-25,-27,-29,-23,-20,-10,-4
+  560 data 11,4,6,6,13,5,5,11,12,8,6,7
+

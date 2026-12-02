@@ -1,0 +1,125 @@
+r325 read for sense -- SH11 -- reader R1 -- 2026-11-25
+Articles: 3 (editorial, p3), 6 Sprites ohne PEEK und POKE (pp6-8),
+          9 Vom Säulen- zum Kuchendiagramm mit »Grafic-Calc« (pp9-33,35-36)
+Crops: <scratchpad>/r325_R1/cNN_pPPP_*.png, cut from ~/DNB/SH11/tmp/masters600/PPP.png,
+greyscale, 40-70 %. Each read once and written down before the next.
+
+METHOD
+1. Every word of the three HTML files read for sense (prose, headings, intro,
+   address, figcaptions, table cells, the hand-typed <pre><code> one-liners).
+   <pre data-filename> (disk) not read.
+2. Independent witness: a word-level diff of the HTML against the raw tesseract
+   text of the same pages (ocr/out/NNN.txt, hyphenation joined). Every
+   disagreement that was not hyphenation/spacing/O-0 noise became a candidate.
+3. Arithmetic over every self-checking structure (below).
+4. Vision: 40 crops, chosen to cover every candidate first, then as much
+   remaining prose as the cap allowed.
+
+FIX TABLE (was -> is, page, crop)
+  (none) -- no transcription error found in the three articles.
+
+REJECT TABLE (candidate -> print says, kept; page, crop)
+  3   »DATAs !« space before !           p3   c08  printed with the space
+  6   W,1,255,0,2,0 (tesseract »W1«)     p6   c01  comma printed; HTML right
+  6   ← P,SNR,X,Y (tesseract »PSNR«)     p6   c01  comma printed; HTML right
+  6   W,1,USR(18),USR(16),0,0 (»W1«)     p6   c03  comma printed; HTML right
+  6   »genauso gleichzeitig«             p6   c06  printed so
+  6   »← J –« / »← Z –« dash (tesseract dropped it)  p6 c06/c02  dash printed
+  6   »(Phillip Herzog/dm)«              p7   c07  printed so
+  9   »26, WRITE PROTECT ON,Track,Sektor« (tesseract »ON/Track«)  p10 c12  comma printed
+  9   »21, READ ERROR,Track,Sektor«      p10  c12  comma printed
+  9   »fünf betrachtenden Limonaden«     p10  c13  printed so
+  9   »12 x 12=144«                      p10  c13  printed so (see PRINT-ERROR 3)
+  9   »Falls bereits ein File dieses Namen existiert«  p11 c14  printed so
+  9   »chaotisches Bitgestümmel«         p11  c14  printed so
+  9   table head »Grafik-Calc« (Torte 3-D Version I; elsewhere Grafic-Calc)  p13 c16  printed so
+  9   Torte 3-D Version II table = header row only  p13 c17  printed so: the next line is the h3 »Tortengrafik 2-D«
+  9   »welcher Datensatz dargestellt werden soll« (section is »Datenblöcke wählen«)  p14 c18  printed so
+  9   »<SHIFT/RETURN) verlassen«          p14  c24  printed ')' -- confirms 280's kept-as-printed
+  9   »… wenn nur ein Datenblock im Speicher ist zum Hauptmenü.«  p14 c19  printed so (no comma/»bzw.«)
+  9   »<RVS Off>« (beside »<RVS ON>«)     p15  c20  printed so
+  9   »Duch die <RETURN>-Taste«          p16  c21  printed so -- confirms 280's kept-as-printed
+  9   »Eine zu einer Linie entartetes Rechteck«  p16 c21  printed so
+  9   Block KOPIERen »Quellgebiet wird jedoch gelöscht«  p16 c21  printed so (see PRINT-ERROR 4)
+  9   »mit dem Cursortasten«             p17  c26  printed so
+  9   »Durch die <CRSR>-hoch/-unten können Sie« (no »Tasten«)  p17 c26  printed so
+  9   1 SYS (57812)"D-name",8:POKE 193,0:POKE 194,192:POKE 174,193:POKE 175,192:SYS 62957  p18 c22  matches the print; print wraps after »POKE«, joined with the space the statement needs
+  9   »Superprint« (Ausgabe 5/86), »Hardmaker« (Ausgabe 4/86 und 9/86)  p18 c22  digits as printed
+  9   Listing 10 caption »S-Grafic Calc/D«  p36  c23  printed so (see PRINT-ERROR 5)
+
+No reader fix reverses an earlier kept-as-printed: there are no fixes. The two
+280 keeps that touch my articles (»Duch«, »<SHIFT/RETURN)«) were re-read on the
+crop and are confirmed as printed.
+
+ARITHMETIC (no picture needed)
+  9  Datenblöcke x Datensätze = Datenelemente, 20 rows: all 20 products agree
+     (1x120 ... 20x14=280). Table cells consistent with themselves.
+  6  every decimal/hex pair: 51243=$C82B, 51236=$C824, 53198=$CFCE,
+     53199=$CFCF, 53247=$CFFF, 49152=$C000, 49214=$C03E, 776/777=$0308/9,
+     788/789=$0314/5, 785/786=$0311/2, 792/793=$0318/9, 63=$3F -- all agree.
+  6  T"...AABCBAA.." = 12 characters, as the text requires.
+  6  USR ranges: 16+A*2+B spans 16..19; 256+SNR*2+A spans 256..271 -- agree.
+  9  »acht Teile« = START + /D + /G + Teil 1-5; »fünf gepackte Files« = /D, /G,
+     Teil 3-5 (Teil 1/2 and START unpacked) -- agree.
+  9  DOS error numbers 26/21/62/72/74 match their texts (1541 DOS, from memory;
+     not cited -- consistent with the print in any case).
+
+PRINT-ERROR / FUTURETEUFELCHEN-CANDIDATE TABLE (record only; owner default = none)
+  Ordered by what a reader would experience. All impacts REASONED, none run.
+  1  6 p6 c01  »W,1,255,0,2,0 bewegt Sprite 1 jeden dritten Interrupt um einen
+     Schritt nach oben.« By the article's own syntax W,SNR,XS,YS,XV,YV, 255 is
+     XS (horizontal) and YS=0, so the sprite moves LEFT, not up. A reader who
+     types it sees a sideways move and doubts his understanding of W.
+  2  6 p6 c03  USR joystick: »Wenn A=1, dann waagerechte Abfrage« and »Wenn A=1
+     dann senkrechte Abfrage« -- both A=1. The printed example
+     W,1,USR(18),USR(16),0,0 puts USR(18) (A=1) in XS and USR(16) (A=0) in YS,
+     so the second line should read A=0. A reader following the text has no
+     way to get the vertical axis.
+  3  9 p10 c13  »12 Datenblöcke und 24 Datensätze … über 12 x 12=144
+     Datenelemente« -- by the article's own definition (product of blocks and
+     sets) it is 12 x 24 = 288. Harmless to the program, wrong as arithmetic.
+  4  9 p16 c21  »Block KOPIERen: Wie »Block verSCHIEBen«, Quellgebiet wird
+     jedoch gelöscht.« A copy that deletes its source is a move; the two
+     descriptions read as swapped. Not verified against the program.
+  5  9 p36 c23  Listing 10 is captioned »S-Grafic Calc/D« (same as Listing 9),
+     but its printed SYS line writes "GRAFIC-CALC/G" -- it is the /G unpacker.
+     Our data-name already says S-Grafic-Calc/G; the caption follows the print.
+  (Torte 3-D Version II's empty table, p13 c17, is an omission rather than a
+   misleading statement; listed under REJECT only.)
+
+COVERAGE (honest)
+  3  editorial: every word read in HTML AND on the page (c08, c09, c10). Complete.
+  6  every word of the prose read in HTML AND on the page (p6 both columns
+     c01-c06, p7 top c07). Listing captions on p7/p8 read in HTML only
+     (tesseract agrees word for word).
+  9  every word read in HTML. On the page: p9 L+R lower (c38, c11), p10 all
+     four column quarters (c31, c32, c12, c13), p11 L lower + R full (c14,
+     c29, c30), p12 L full + R lower (c27, c28, c15), p13 L lower + R full
+     (c37, c40, c16, c17), p14 L full + R lower (c18, c24, c19), p15 L + R
+     (c33, c20, c34), p16 L full + R lower (c21, c35, c36), p17 L + R
+     (c25, c26), p18 L + R (c39, c22), p36 captions 9/10 (c23).
+     NOT seen on the page, HTML + tesseract agreement only:
+       - p11 left column top (y 480-3080): »beschriften können, hier würden
+         …«, »Die folgende Tabelle zeigt …«, the Datenblöcke/Datensätze table
+         (arithmetically self-consistent in all 20 rows), h2 »Das Hauptmenü«;
+       - p15 right y 4660-5100: h2 »Der Menümodus«;
+       - figcaptions of Listings 1-8, 11-14 (pp19-36) and Listing 1/2 of 6 (p7/p8).
+     The page areas between are Bild screenshots and their captions (Bilder are
+     not in my HTML; crop placement is the owner's) and listings (disk-backed,
+     out of scope).
+  Hand-typed <pre><code> in 9: 3 one-liners (2 LOAD, 1 SYS). All three seen
+  (c11, c22). No monitor dumps in these articles; the dump cross-checker has
+  nothing to parse here.
+  Skimmed: nothing.
+
+CROPS: read 40 / actually seen 40. No [media removed]; the cap, not a failure,
+ended the looking. Unseen list (for a next wave, if wanted):
+  p011 x260-2500 y480-3080; p015 x2550-4750 y4640-5100;
+  listing captions p007 (y~6420), p008 (y~6290), pp19-33/35-36 except p36
+  Listings 9/10.
+
+OUTSIDE SCOPE, NOTED
+  - p6 prints every command head bold (»← P,SNR,X,Y«, »← W,SNR,XS,YS,XV,YV«);
+    the HTML sets them plain. Markup, not transcription -- for control.
+VERIFICATION 4: not run by R1 -- no HTML changed, and SH11 has no title.png yet
+  (r325 gap 1); the orchestrator's end gate covers it.

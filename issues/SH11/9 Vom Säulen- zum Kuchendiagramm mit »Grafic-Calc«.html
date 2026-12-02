@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Vom Säulen- zum Kuchendiagramm mit »Grafic-Calc«</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Frank Riemenschneider, ah">
+    <meta name="64er.issue" content="Sonderheft 11">
+    <meta name="64er.pages" content="9-33,35-36">
+    <meta name="64er.head1" content="Grafik">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Grafik">
+    <meta name="64er.toc_title" content="Vom Säulen- zum Kuchendiagramm">
+    <meta name="64er.index_title" content="Vom Säulen zum Kuchendiagramm">
+    <meta name="64er.index_category" content="Listings zum Abtippen|Grafik">
+    <meta name="64er.id" content="grafic-calc">
+</head>
+
+<body>
+    <article>
+        <h1>Vom Säulen- zum Kuchendiagramm mit »Grafic-Calc«</h1>
+        <p class="intro">Ab jetzt können Sie Ihre Jahresbilanzen grafisch auswerten wie die Profis. Schriftgröße und -art zur optischen Aufbereitung der erstellten Grafiken sind genauso frei definierbar wie die Füllmuster zum Kennzeichnen wichtiger Flächen.</p>
+
+        <img src="9-0.png" alt="Titelbild »GRAFIC-CALC 64« mit sechs Beispielgrafiken: Säulen-, Torten-, Linien- und Flächendiagramme">
+
+        <p>Programme zur grafischen Darstellung beliebiger Business-Grafiken gibt es viele für den C 64. Ein Programm jedoch, das in der Lage ist, Bilanzen in zehn verschiedenen Variationen auszugeben, das gab es bisher noch nie. Grafic-Calc kann aber noch mehr. Der eingebaute Editor sorgt dafür, daß die vom Programm erstellten Grafiken vor dem Drucken oder Speichern in bezug auf optische Gestaltung beliebig verändert werden können. So läßt sich der Text in allen vier Richtungen, in unterschiedlichen Größen und Formen an beliebige Stellen setzen. Auch das Ausfüllen von Flächen mit 36 möglichen Mustern oder das Kopieren, Verschieben oder Verkleinern von Ausschnitten oder ganzen Seiten ist für Grafic-Calc kein Problem.</p>
+
+        <p>Grafic-Calc 64 besteht aus acht Teilen:</p>
+
+        <table class="plain">
+            <tr>
+                <td>dem Ladeprogramm:</td>
+                <td>START</td>
+            </tr>
+            <tr>
+                <td>dem Datenmodus:</td>
+                <td>GRAFIC-CALC/D</td>
+            </tr>
+            <tr>
+                <td>dem Grafikmodus:</td>
+                <td>GRAFIC-CALC/G</td>
+            </tr>
+        </table>
+
+        <p>Die restlichen Programmteile »Teil 1« bis »Teil 5« enthalten die erforderlichen Maschinenroutinen. Um Ihnen Tipparbeit zu ersparen, sind bis auf »START«, »TEIL1« und »TEIL2« alle Programme in gepackter (= komprimierter) Form veröffentlicht. Bevor Sie mit Grafic-Calc 64 arbeiten können, müssen diese gepackten Files, die Sie an dem Vorsatz »P/« im Programmnamen erkennen, entpackt und gespeichert werden. Dazu gehen Sie wie folgt vor:</p>
+
+        <p>Gepacktes File mit</p>
+
+        <pre><code>LOAD "P/name",8:&lt;SHIFT+RUN/STOP&gt;</code></pre>
+
+        <p>laden und starten. Nachdem NEW &lt;RETURN&gt; eingegeben wurde, ist das jeweils dazugehörige kurze Basic-Programm, das Sie am Vorsatz »S-« erkennen, abzutippen oder mit LOAD "S-name",8 zu laden. Wird das Programm mit RUN gestartet, erzeugt es die originale, lauffähige Grafic-Calc-Routine auf der Diskette. Befinden sich alle fünf gepackten Files in entpackter Form auf der Diskette, wird Grafic-Calc mit</p>
+
+        <pre><code>LOAD "START",8:&lt;SHIFT+RUN/STOP&gt;</code></pre>
+
+        <p>geladen und gestartet. Alle erforderlichen Routinen werden automatisch nachgeladen.</p>
+
+        <p>Daraufhin wird der Datenmodus automatisch gestartet.</p>
+
+        <p>Bitte beachten Sie, daß weder der Grafik- noch der Datenmodus allein lauffähig ist. Nach einem Programmende müssen Sie in jedem Fall immer neu beginnen, das heißt das Ladeprogramm (Start) laden.</p>
+
+        <h2>Komfortabler Eingabemodus</h2>
+
+        <p>Bei Grafic-Calc 64 werden Eingabefehler durch spitze Klammern gekennzeichnet. Während der Eingabe stehen folgende Funktionen zur Verfügung:</p>
+
+        <table class="plain">
+            <tr>
+                <td>&lt;CURSOR&gt; links/rechts</td>
+                <td>:</td>
+                <td>Bewegung des Cursors im Eingabefeld.</td>
+            </tr>
+            <tr>
+                <td>&lt;CLR&gt;</td>
+                <td>:</td>
+                <td>Das Eingabefeld wird gelöscht, der Cursor springt an den Anfang des Feldes.</td>
+            </tr>
+            <tr>
+                <td>&lt;HOME&gt;</td>
+                <td>:</td>
+                <td>Der Cursor springt an den Anfang des Eingabefeldes</td>
+            </tr>
+            <tr>
+                <td>&lt;INST&gt;</td>
+                <td>:</td>
+                <td>An der Cursorposition wird ein Leerzeichen eingefügt. Das letzte Zeichen des Eingabefeldes geht verloren.</td>
+            </tr>
+            <tr>
+                <td>&lt;DEL&gt;</td>
+                <td>:</td>
+                <td>Das unter dem Cursor stehende Zeichen wird gelöscht.</td>
+            </tr>
+            <tr>
+                <td>&lt;RETURN&gt;</td>
+                <td>:</td>
+                <td>Beendet die Eingabe, falls eine zulässige Eingabe erfolgte.</td>
+            </tr>
+            <tr>
+                <td>&lt;F3&gt;</td>
+                <td>:</td>
+                <td>Die Eingabe wird abgebrochen, ohne daß der Inhalt des Eingabefeldes übernommen wird.</td>
+            </tr>
+        </table>
+
+        <p>Eingaben, bei denen nur numerische Zahlen erlaubt sind, führen dazu, daß alle Tasten, außer den Zahlen 0 bis 9 und dem Punkt, gesperrt sind.</p>
+
+        <h2>Fehlermeldungen des Diskettenlaufwerkes</h2>
+
+        <h3>Floppy nicht eingeschaltet</h3>
+
+        <p>Beim Versuch, die Floppystation unter der Geräteadresse 8 anzusprechen, konnte keine Reaktion vom seriellen Bus festgestellt werden. Bitte schalten Sie die Floppystation ein und drücken Sie &lt;RETURN&gt;.</p>
+
+        <h3>Fehlermeldungen vom Floppy-DOS</h3>
+
+        <p>Alle weiteren Fehlermeldungen werden direkt vom Betriebssystem der Floppystation (DOS) erzeugt und zeigen eine fehlerhafte Diskettenoperation an. Im Handbuch zum Laufwerk sind die Ursachen dafür erläutert.</p>
+
+        <p>An dieser Stelle können aus Platzgründen nur die häufigsten Fehlermeldungen erklärt werden:</p>
+
+        <p>1) 26, WRITE PROTECT ON,Track,Sektor</p>
+
+        <p>Es wurde versucht, auf eine Diskette zu schreiben, die mit einem Schreibschutzkleber versehen ist. Bitte entfernen Sie ihn.</p>
+
+        <p>2) 21, READ ERROR,Track,Sektor</p>
+
+        <p>Die SYNC-Markierung eines Blocks wurde nicht gefunden. Der Grund ist meistens eine nichtformatierte Diskette. Nehmen Sie daher eine neue Diskette oder springen Sie in den Programmteil (Diskette formatieren).</p>
+
+        <p>3) 62, FILE NOT FOUND,00,00</p>
+
+        <p>Sie haben versucht, auf eine nicht existierende Datei zuzugreifen. Sehen Sie sich bitte im Programmteil (Directory zeigen) den Disketteninhalt an.</p>
+
+        <p>4) 72, DISK FULL,00,00</p>
+
+        <p>Die Diskette enthält nicht mehr genügend Speicherplatz. Speichern Sie Ihre Grafik daher auf einer anderen Diskette.</p>
+
+        <p>5) 74, DRIVE NOT READY,00,00</p>
+
+        <p>Diese Fehlermeldung tritt dann auf, wenn man auf die Floppystation zugreift, ohne daß sich eine Diskette im Laufwerk befindet. Legen Sie daher eine ein und drücken &lt;RETURN&gt;, so daß die Diskettenoperation wiederholt wird.</p>
+
+        <h3>Die Reaktionen auf Fehlermeldungen</h3>
+
+        <p>Tritt eine Fehlermeldung auf, haben Sie in jedem Fall zwei Möglichkeiten:</p>
+
+        <p>1: Sie drücken die &lt;RETURN&gt;-Taste. Dadurch wird die Operation wiederholt. Dies hat natürlich nur dann Zweck, wenn die Fehlerursache vorher beseitigt wurde.</p>
+
+        <p>2: Sie drücken die &lt;F3&gt;-Taste. Damit wird der Programmteil verlassen. Diese Reaktion ist immer dann angebracht, wenn sich die Fehlerursache nicht sofort beseitigen läßt, zum Beispiel bei einer vollen Diskette.</p>
+
+        <h3>Die Sicherheitsabfragen</h3>
+
+        <p>Bevor im Daten- oder Grafikmodus das Programm beendet wird, muß man dies noch einmal zur Sicherheit bestätigen. Auf die Frage »Sind Sie sicher ?« führt &lt;J&gt; zum Programmabbruch, während eine andere Taste die Rückkehr zum Hauptmenü (Datenmodus) beziehungsweise zum Edit-Modus (Grafikmodus) bewirkt.</p>
+
+        <h2>Alles über Datenblöcke, -sätze und -elemente</h2>
+
+        <p>Jedes Programm, das mit Daten aller Art arbeitet, muß für diese sinnvolle Bezeichnungen einführen. Dies ist bei Grafic-Calc 64 nicht anders. Um Ihnen möglichst einfach das Prinzip einer Grafic-Calc-Datei zu erläutern, sollen hier an Hand eines konkreten Beispieles die drei wichtigen Begriffe Datenblock, Datensatz und Datenelement erläutert werden.</p>
+
+        <p>Stellen Sie sich vor, Sie sind der Besitzer einer Getränkefirma und möchten mit Grafic-Calc 64 den Umsatz Ihrer Ware über einen bestimmten Zeitraum grafisch darstellen. Zunächst betrachten wir die Ware, in diesem Fall diverse Getränkesorten. Nehmen wir an, daß alle Limonadensorten in einer Datei zusammengefaßt werden sollen, ebenso alle Biere, alle Mineralwasser und so weiter.</p>
+
+        <p>In die Limonadendatei sollen Coca-Cola, Fanta, Lift, Sprite und Mirinda aufgenommen werden.</p>
+
+        <p>Sie möchten nun jeden Monat einen Umsatzwert jeder der fünf betrachtenden Limonaden zuordnen, das heißt jedes Jahr werden jeder Limonade 12 Werte zugeordnet.</p>
+
+        <p>Grafic-Calc 64 führt nun folgende Bezeichnungen ein: Jede Limonadensorte wird als DATENBLOCK bezeichnet, der Umsatzwert am Monatsende als DATENSATZ. In unserem Fall besteht also ein Jahr aus 12 Datensätzen (Monate) und jeder Datensatz aus 5 Datenblöcken (Limonaden). Als DATENELEMENT wird schließlich ein individueller Datenblock eines Datensatzes bezeichnet. Zum Beispiel der Umsatzwert der Fanta-Limonade im Juni. Die Zahl der Datenelemente ergibt sich folglich als Produkt der Datenblöcke und Datensätze.</p>
+
+        <p>Wenn also eine Limonadendatei 12 Datenblöcke und 24 Datensätze enthält, bedeutet dies in unserem Fall nichts anderes, als daß die Datei 12 Sorten Limonade enthält und 24 Monatswerte (2 Jahre) bislang eingegeben wurden. Insgesamt verfügt die Datei daher über 12 x 12=144 Datenelemente.</p>
+
+        <p>Das herausragende Merkmal bei dieser Art der Datenverwaltung besteht darin, daß Sie jederzeit frei auf ein bestimmtes Datenelement zugreifen können. Eine Datei kann ständig um einen oder mehrere Datensätze erweitert werden (bis sie voll ist), so daß Sie zum Beispiel 10 Jahre lang Monatsumsatzwerte eingeben können.</p>
+
+        <p>Pro Datensatz (hier: Monat) lassen sich sogenannte UNTERTITEL festlegen, mit dem Sie Ihre Grafik automatisch beschriften können, hier würden sich zum Beispiel Abkürzungen für die Monatsnamen anbieten.</p>
+
+        <p>Die folgende Tabelle zeigt den Zusammenhang von ladbaren Datenblöcken und -sätzen.</p>
+
+        <table class="center">
+            <tr>
+                <th>Datenblöcke</th>
+                <th>Datensätze</th>
+                <th>Datenelemente</th>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>120</td>
+                <td>120</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>90</td>
+                <td>180</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>72</td>
+                <td>216</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>58</td>
+                <td>232</td>
+            </tr>
+            <tr>
+                <td>5</td>
+                <td>50</td>
+                <td>250</td>
+            </tr>
+            <tr>
+                <td>6</td>
+                <td>42</td>
+                <td>252</td>
+            </tr>
+            <tr>
+                <td>7</td>
+                <td>36</td>
+                <td>252</td>
+            </tr>
+            <tr>
+                <td>8</td>
+                <td>32</td>
+                <td>256</td>
+            </tr>
+            <tr>
+                <td>9</td>
+                <td>28</td>
+                <td>252</td>
+            </tr>
+            <tr>
+                <td>10</td>
+                <td>26</td>
+                <td>260</td>
+            </tr>
+            <tr>
+                <td>11</td>
+                <td>24</td>
+                <td>264</td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>22</td>
+                <td>264</td>
+            </tr>
+            <tr>
+                <td>13</td>
+                <td>21</td>
+                <td>273</td>
+            </tr>
+            <tr>
+                <td>14</td>
+                <td>20</td>
+                <td>280</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>18</td>
+                <td>270</td>
+            </tr>
+            <tr>
+                <td>16</td>
+                <td>17</td>
+                <td>272</td>
+            </tr>
+            <tr>
+                <td>17</td>
+                <td>16</td>
+                <td>272</td>
+            </tr>
+            <tr>
+                <td>18</td>
+                <td>15</td>
+                <td>270</td>
+            </tr>
+            <tr>
+                <td>19</td>
+                <td>14</td>
+                <td>266</td>
+            </tr>
+            <tr>
+                <td>20</td>
+                <td>14</td>
+                <td>280</td>
+            </tr>
+        </table>
+
+        <h2>Das Hauptmenü</h2>
+
+        <h3>Datei einrichten</h3>
+
+
+        <p>Bevor man Daten speichern kann, muß man eine Datei einrichten, wobei Grafic-Calc 64 alle wichtigen Parameter wie Anzahl der Datenblöcke und -sätze mitgeteilt werden müssen. Zunächst werden Sie nach der Anzahl der Datenblöcke gefragt, wobei eine Zahl zwischen eins und zwanzig festzulegen ist. Anschließend berechnet Grafic-Calc 64 aus dem verfügbaren Speicherplatz die maximal verwaltbare Zahl der Datensätze und zeigt diese auf dem Bildschirm an. Reicht Ihnen diese Zahl nicht aus, legen Sie auf jeden Fall eine andere Diskette mit mehr Speicherkapazität ein, da eine Datei auf keinen Fall nachträglich erweitert werden kann. Dafür müssen Sie den Programmteil jedoch zunächst verlassen, da die Diskettenkapazität neu eingelesen werden muß. Anschließend können Sie den Namen für Ihre Datei festlegen. Falls bereits ein File dieses Namen existiert, fragt Grafic-Calc 64, ob es ersetzt werden soll. Mit &lt;CRSR&gt;-rechts und -links können Sie einen anderen Namen wählen oder das alte File überschreiben. Der nächste Schritt besteht darin, den einzelnen Datenblöcken einen Namen zu geben. Von diesem Zeitpunkt an können Sie nicht zurückspringen, da sonst ein chaotisches Bitgestümmel auf der Diskette zurückbliebe.</p>
+
+        <p>Wenn alle Operationen geglückt sind, wird in das Hauptmenü zurückgesprungen, sonst wird die entsprechende Fehlermeldung angezeigt.</p>
+
+        <h3>Daten eingeben</h3>
+
+        <p>In diesem Programmteil lassen sich Daten in beliebige Dateien eingeben, wobei eventuell im Speicher stehende Daten nicht verändert werden. Nach Eingabe des File-Namens können Sie pro Datenblock einen maximal zehnstelligen Wert eingeben. Pro Datensatz ist anschließend ein sogenannter Untertitel festzulegen, mit dem die Grafik automatisch beschriftet werden kann (siehe Grafikmodus). Hierfür bieten sich zum Beispiel Monatsnamen etc. an. Pro Untertitel sind maximal vier Zeichen zulässig. Am Anfang müssen Sie mindestens zwei Datensätze eingeben, anschließend werden Sie gefragt, ob Sie einen weiteren Satz eingeben wollen. Aus der Struktur der Datei ergibt sich, daß Sie immer komplette Datensätze eingeben müssen. Wird die Eingabe ohne ersichtlichen Grund abgebrochen, so ist die Datei gefüllt und kann keine weiteren Datensätze mehr aufnehmen. Wenn Sie das nächste Mal versuchen, aus dem Hauptmenü in diesen Programmteil zu springen, wird mit der Fehlermeldung »Datei ist voll« abgebrochen.</p>
+
+        <h3>Daten ändern</h3>
+
+        <p>Wenn Sie bei der grafischen Darstellung offensichtliche Eingabefehler entdeckt haben, können Sie sie in diesem Programmteil korrigieren. Nach der Eingabe des Dateinamens läßt sich zunächst der Datensatz festlegen, in dem der Fehler auftrat. Dazu wird in der unteren Bildschirmhälfte der erste Datenblock angezeigt. Mit den Tasten &lt;CRSR&gt;-hoch/-unten können Sie nun alle Datenblöcke anzeigen. Die Anwahl geschieht mit &lt;RETURN&gt;. Genauso ist anschließend der fehlerhafte Datensatz auszuwählen. Danach wird der alte, fehlerhafte Wert auf dem Bildschirm angezeigt und Ihnen wird die Gelegenheit gegeben, einen neuen Wert einzugeben. Danach wird der Fehler korrigiert. Haben Sie versehentlich ein falsches Datenelement festgelegt, können Sie den Programmteil mit &lt;F3&gt; verlassen.</p>
+
+        <h3>Daten laden</h3>
+
+        <p>In diesem Programmteil können Sie die Daten laden, die Sie später grafisch darstellen wollen. Nach der Eingabe des File-Namens wird im unteren Teil des Bildschirms in einem inversen Feld der erste Datenblock der Datei sowie die maximale wählbare Zahl (Anzahl der Datenblöcke der Datei) angezeigt. Es lassen sich nun folgende Funktionen anwählen:</p>
+
+        <table class="plain">
+            <tr>
+                <td>&lt;F3&gt;</td>
+                <td>:</td>
+                <td>Der Programmteil wird verlassen.</td>
+            </tr>
+            <tr>
+                <td>&lt;CRSR&gt;-unten</td>
+                <td>:</td>
+                <td>Der nächstfolgende Datenblock wird angezeigt. Nach dem letzten Datenblock wird wiederum der erste angezeigt, und so weiter. Bereits angewählte Datenblöcke werden nicht mehr angezeigt.</td>
+            </tr>
+            <tr>
+                <td>&lt;CRSR&gt;-hoch</td>
+                <td>:</td>
+                <td>Der vorhergehende Datenblock wird angezeigt. Nach dem ersten Datenblock wird wiederum der letzte angezeigt, und so weiter. Bereits angewählte Datenblöcke werden nicht mehr angezeigt.</td>
+            </tr>
+            <tr>
+                <td>&lt;RETURN&gt;</td>
+                <td>:</td>
+                <td>Der angezeigte Datenblock wird angewählt. Die Anzahl der noch wählbaren Datenblöcke verringert sich um eins. Ein erneuter Druck der Taste bleibt nun ohne Wirkung, bis ein anderer Datenblock angezeigt wird. Ist die maximal wählbare Zahl überschritten, wird die Wahl beendet.</td>
+            </tr>
+            <tr>
+                <td>&lt;SHIFT/RETURN&gt;</td>
+                <td>:</td>
+                <td>Die Wahl wird beendet, vorausgesetzt, es wurde bislang mindestens ein Datenblock angewählt.</td>
+            </tr>
+        </table>
+
+        <p>Nach der Anzahl der gewählten Datenblöcke richtet sich die Zahl der wählbaren Datensätze. Die Auswahl geschieht analog zur Wahl der Datenblöcke. Hierbei müssen Sie jedoch mindestens zwei Datensätze anwählen. Weil der jeweils angezeigte Datensatz direkt von der Diskette gelesen werden muß, kommt es durch die langsame Floppystation zu Verzögerungen, die unvermeidlich sind, da bei großen Dateien auf keinen Fall alle Datensätze eingelesen werden können.</p>
+
+        <p>Nun werden alle festgelegten Datenelemente eingelesen und zum Hauptmenü zurückgesprungen. Bitte beachten Sie, daß eine Verzweigung in diesen Programmteil zur Löschung des gesamten Datenspeichers führt.</p>
+
+        <h3>Sprung in den Grafikmodus</h3>
+
+        <p>Nachdem Sie Daten geladen haben, möchten Sie diese natürlich auch grafisch darstellen. Dazu wird der Grafikteil von Grafic-Calc 64 geladen und gestartet. Falls sich keine Daten im Speicher befinden, wird eine entsprechende Fehlermeldung ausgegeben.</p>
+
+        <h3>Dienstprogramme</h3>
+
+        <p>Durch die Wahl dieses Programmpunktes gelangen Sie in ein Untermenü, in dem Sie verschiedene Diskettenoperationen durchführen können.</p>
+
+        <h3>Directory anzeigen</h3>
+
+        <p>Eine nützliche Funktion, wenn Sie einmal den Namen einer Datei vergessen haben. Bitte beachten Sie, daß alle von Grafic-Calc 64 erzeugten Dateien den Vorsatz »F-« (Hauptdatei) beziehungsweise »S-« (Hilfsdatei) tragen.</p>
+
+        <h3>Diskette formatieren</h3>
+
+        <p>Dieser Programmteil versetzt Sie in die Lage, eine Datendiskette zu formatieren, falls Sie dies vor dem Programmstart vergessen haben. Dazu müssen Sie den Diskettennamen und den Identifikationscode eingeben.</p>
+
+        <h3>Datei umbenennen</h3>
+
+        <p>Hier können Sie den Namen von Dateien ändern, die durch Grafic-Calc 64 erzeugt wurden. Nach der Eingabe des alten und des neuen Namens werden Haupt- und Hilfsdatei umbenannt.</p>
+
+        <h3>Grafik umbenennen</h3>
+
+        <p>Wie »Datei umbenennen«, nur wird der Name der Grafik geändert.</p>
+
+        <h3>Datei löschen</h3>
+
+        <p>Eine mit Grafic-Calc 64 erzeugte Datei wird gelöscht. Dabei wird der File-Typ der Haupt- und Hilfsdatei jeweils auf »DEL« gesetzt. Solange die Diskette nicht beschrieben wird, können Sie versehentlich gelöschte Dateien mit geeigneten Hilfsprogrammen retten. Bitte beachten Sie jedoch, daß neben der Hauptdatei unbedingt auch die Hilfsdatei restauriert werden muß, da Grafic-Calc 64 ohne sie nicht auf die Daten zugreifen kann.</p>
+
+        <h3>Grafik löschen</h3>
+
+        <p>Wie »Datei löschen«, nur wird eine Grafik gelöscht.</p>
+
+        <h3>Zurück zum Hauptmenü</h3>
+
+        <p>Der Programmteil »Dienstprogramme« wird verlassen und zum Hauptmenü zurückgesprungen.</p>
+
+        <h3>Programm beenden</h3>
+
+        <p>Nach einer Sicherheitsabfrage wird das Programm beendet, indem ein Reset ausgelöst wird.</p>
+
+        <h2>Grafik-Hauptmenü</h2>
+
+        <h3>Beschriftung wählen</h3>
+
+        <p>Mit &lt;F1&gt; können Sie wählen, ob die zu den entsprechenden Datensätzen gehörenden Untertitel automatisch ausgegeben werden sollen. Nach jedem Tastendruck wird die Beschriftung wechselweise ein- beziehungsweise ausgeschaltet.</p>
+
+        <p>Besonders bei Tortengrafiken kann es bei automatischer Beschriftung zu Komplikationen kommen, wenn ein Datenelement (und damit das Tortenstück) deutlich kleiner ist als die übrigen, da sich eventuell die einzelnen Beschriftungen überlagern können. In einem solchen Fall ist es günstiger, die Beschriftung per Hand nachträglich anzufertigen.</p>
+
+        <h3>Grafikmodus wählen</h3>
+
+        <p>Mit &lt;F3&gt; können Sie zwischen dem eingebauten Modus sowie einem individuellen wählen. Im Grafic-Calc-Modus werden die Grafiken automatisch »mit Leben erfüllt«, indem zum Beispiel bei der Tortengrafik 3-D Version I jedes zweite Tortenstück ausgefüllt wird. Da diese eingebauten Vorgaben jedoch nicht jedem Geschmack entsprechen, bietet Grafic-Calc 64 einen Individualmodus an, in dem jeweils nur die Grafikgerüste gezeichnet werden, die Sie anschließend nach eigenen Vorstellungen weiterverarbeiten können. Die Unterschiede zwischen beiden Modi entnehmen Sie bitte im einzelnen den Beschreibungen der Grafiken.</p>
+
+        <h3>Grafik auswählen</h3>
+
+        <h3>Balkengrafik Version I</h3>
+
+        <p>Die Balkengrafik (Bild 1) eignet sich zur Darstellung von 1 bis 3 Datenblöcken. Die Anzahl der maximal zulässigen Datensätze ergibt sich wie folgt:</p>
+
+        <table class="plain">
+            <tr>
+                <td>1 Datenblock</td>
+                <td>–</td>
+                <td>2 bis 24 Datensätze</td>
+            </tr>
+            <tr>
+                <td>2 Datenblöcke</td>
+                <td>–</td>
+                <td>2 bis 16 Datensätze</td>
+            </tr>
+            <tr>
+                <td>3 Datenblöcke</td>
+                <td>–</td>
+                <td>2 bis 8 Datensätze</td>
+            </tr>
+        </table>
+
+        <figure>
+            <img src="9-1.png" alt="Säulendiagramm mit drei Säulen je Monat von Januar bis Juni für drei Getränke, Überschrift »Balkengrafik I«">
+            <figcaption>Bild 1. Balkengrafik, die einfachste Methode, ein bis drei Datenblöcke darzustellen</figcaption>
+        </figure>
+
+
+        <p>Diese Version der Balkengrafik eignet sich besonders zum Vergleich von Datenblöcken über mehrere Datensätze, da alle Datenelemente nebeneinander gezeichnet werden. Reicht einem die zulässige Anzahl der Datensätze nicht aus, sollte man zur Kurvengrafik ausweichen.</p>
+
+        <table class="plain">
+            <tr>
+                <th>Grafikmodus:</th>
+                <th>Grafic-Calc</th>
+                <th>Individuell</th>
+            </tr>
+            <tr>
+                <td>1. Datenblock:</td>
+                <td>ausgefülltes Rechteck</td>
+                <td>Rechteck</td>
+            </tr>
+            <tr>
+                <td>2. Datenblock:</td>
+                <td>Rechteck mit Querlinien</td>
+                <td>Rechteck</td>
+            </tr>
+            <tr>
+                <td>3. Datenblock:</td>
+                <td>Rechteck</td>
+                <td>Rechteck</td>
+            </tr>
+        </table>
+
+
+        <h3>Balkengrafik Version II</h3>
+
+        <p>Diese Version (Bild 2) vermag 1 bis 3 Datenblöcke und 2 bis 24 Datensätze darzustellen. Im Gegensatz zur ersten eignet sich diese Version zum Vergleich mehrerer Datenblöcke innerhalb eines Datensatzes oder der Summe aller Datenblöcke über mehrere Datensätze, da innerhalb eines Datensatzes die Datenblöcke übereinander gezeichnet werden.</p>
+
+        <figure>
+            <img src="9-2.png" alt="Gestapeltes Säulendiagramm »Balkengrafik II« mit 21 Monatssäulen aus je drei Anteilen, Achse »Gesamt-Umsatz«">
+            <figcaption>Bild 2. Diese Variation der Balkengrafik bereitet bis zu drei Datenblöcke und bis zu 24 Datensätze auf</figcaption>
+        </figure>
+
+        <p>Das Aussehen der einzelnen Datenblöcke entspricht sowohl im Grafic-Calc- als auch im Individualmodus denen der Balkengrafik Version I.</p>
+
+        <h3>Säulengrafik</h3>
+
+        <p>Die Säulengrafik (Bild 3) kann 1 bis 3 Datenblöcke und 2 bis 16 Datensätze darstellen. Durch die dritte Dimension bekommt man einen sehr guten Gesamtüberblick über alle angezeigten Datenelemente. Daher ist diese Grafik universell einsetzbar. Durch die perspektivische Verzerrung kann das Ablesen einzelner Datenelemente jedoch Schwierigkeiten bereiten.</p>
+
+        <figure>
+            <img src="9-3.png" alt="Dreidimensionale Säulengrafik mit drei hintereinander stehenden Säulenreihen für Januar bis Dezember 86">
+            <figcaption>Bild 3. Durch die dreidimensionale Säulengrafik bekommt man einen sehr guten Gesamtüberblick</figcaption>
+        </figure>
+
+        <table class="plain">
+            <tr>
+                <th>Grafikmodus:</th>
+                <th>Grafic-Calc</th>
+                <th>Individuell</th>
+            </tr>
+            <tr>
+                <td>Säulenvorderseite:</td>
+                <td>ausgefülltes Rechteck</td>
+                <td>Rechteck</td>
+            </tr>
+            <tr>
+                <td>Säulenseite:</td>
+                <td>Rechteck</td>
+                <td>Rechteck</td>
+            </tr>
+            <tr>
+                <td>Säulenoberseite:</td>
+                <td>Rechteck</td>
+                <td>Rechteck</td>
+            </tr>
+        </table>
+
+        <h3>Tortengrafik 3-D Version I</h3>
+
+        <p>Die Tortengrafik (Bild 4) läßt sich in zwei Modi verwenden: Zum einen können Sie bei einem Datenblock 2 bis 8 Datensätze darstellen. Damit ist es möglich, den Anteil von einem Datenblock eines bestimmten Datensatzes mit der Summe der angezeigten Datensätze zu vergleichen. Es ist jedoch ebenso möglich, 2 bis 8 Datenblöcke bei einem Datensatz anzuzeigen, so daß Sie den Anteil der einzelnen Datenblöcke an einem Datensatz ablesen können. Beide Verfahren werden in der Praxis oft genutzt, das zweite unter anderem bei der Wahlauswertung, wobei der angezeigte Datensatz die Gesamtzahl der Sitze im Bundestag darstellt und die Datenblöcke durch die Parteien repräsentiert werden.</p>
+
+        <figure>
+            <img src="9-4.png" alt="Dreidimensionale Tortengrafik »Tortengrafik I« mit sechs schwarz und weiß abwechselnden Segmenten für Getränkesorten mit Prozentangaben">
+            <figcaption>Bild 4. Mit der dreidimensionalen Tortengrafik lassen sich entweder ein Datenblock und bis zu acht Datensätze oder ein Datensatz und bis zu acht Datenblöcke darstellen</figcaption>
+        </figure>
+
+        <p>Je nachdem, wieviele Datenblöcke Sie wählen (einen oder mehrere), wird automatisch der richtige Modus von Grafic-Calc 64 ausgewählt. Im zweiten Modus werden folgerichtig nicht die Untertitel der Datensätze, sondern die Bezeichnungen der Datenblöcke ausgegeben.</p>
+
+        <p>Ist ein Datenelement sehr klein im Vergleich zur Summe der Datenelemente, ist es angebracht, den Individualmodus anzuwählen, da das Tortenstück eventuell zu schmal wird, um korrekt gefüllt zu werden.</p>
+
+        <table class="plain">
+            <tr>
+                <th>Grafikmodus:</th>
+                <th>Grafik-Calc</th>
+                <th>Individuell</th>
+            </tr>
+            <tr>
+                <td rowspan="2">Tortenoberfläche:</td>
+                <td>1.,3.,5.,7. Stück leer</td>
+                <td>leer</td>
+            </tr>
+            <tr>
+                <td>2.,4.,6.,8. Stück gefüllt</td>
+                <td>leer</td>
+            </tr>
+            <tr>
+                <td rowspan="2">Tortenrand:</td>
+                <td>1.,3.,5.,7. Stück leer</td>
+                <td>leer</td>
+            </tr>
+            <tr>
+                <td>2.,4.,6.,8. Stück gefüllt</td>
+                <td>leer</td>
+            </tr>
+        </table>
+
+        <h3>Tortengrafik 3-D Version II</h3>
+
+        <p>Bei dieser Darstellungsform (Bild 5) entspricht die Funktion und die Anzahl der darstellbaren Datenelemente denen der Version I. Unterschiedlich ist jedoch die Art der Darstellung.</p>
+
+        <figure>
+            <img src="9-5.png" alt="Dreidimensionale Tortengrafik mit fünf beschrifteten Segmenten für die Monate Januar bis Mai und Prozentangaben">
+            <figcaption>Bild 5. Diese Tortengrafik ist von der Funktion her mit derjenigen aus Bild 4 identisch. Unterschiedlich ist die Art, wie die Daten ausgegeben werden</figcaption>
+        </figure>
+
+        <table class="plain">
+            <tr>
+                <th>Grafikmodus:</th>
+                <th>Grafic-Calc</th>
+                <th>Individuell</th>
+            </tr>
+        </table>
+
+        <h3>Tortengrafik 2-D</h3>
+
+        <p>Die zweidimensionale Darstellung (Bild 6) entspricht in Funktion und Anzahl der darstellbaren Datenelemente der dreidimensionalen. Es handelt sich jedoch hierbei um den Typ der sogenannten Explosionsgrafik, das heißt, die Torte wird nicht mehr als Ganzes gezeichnet, sondern jedes Tortenstück für sich getrennt, als ob sich im Inneren der Torte, was durch den Namen symbolisiert wird, eine Explosion ereignet hätte. Auch bei dieser Grafikart sollte man bei sehr kleinen Datenelementen den Individualmodus anwählen.</p>
+
+        <figure>
+            <img src="9-6.png" alt="Zweidimensionale Tortengrafik mit sechs auseinandergezogenen, verschieden schraffierten Segmenten für Januar bis Juni mit Prozentangaben">
+            <figcaption>Bild 6. Mit bis zu 36 Füllmustern läßt sich die zweidimensionale Tortengrafik optisch sehr gut aufbereiten</figcaption>
+        </figure>
+
+        <table class="plain">
+            <tr>
+                <th>Grafikmodus:</th>
+                <th>Grafic-Calc</th>
+                <th>Individuell</th>
+            </tr>
+            <tr>
+                <td>Tortenoberfläche:</td>
+                <td>1. bis 8. Stück gefüllt</td>
+                <td>leer</td>
+            </tr>
+        </table>
+
+        <h3>Kurvengrafik</h3>
+
+        <p>Mit der Kurvengrafik (Bild 7) lassen sich 1 bis 3 Datenblöcke und 2 bis 24 Datensätze darstellen. Diese Form der Grafik entspricht in der Grundform der Balkengrafik I und kommt immer dann zum Einsatz, wenn viele Datenelemente dargestellt werden müssen. Daneben kann man aber auch noch die zwei folgenden Variationen erzeugen.</p>
+
+        <figure>
+            <img src="9-7.png" alt="Liniendiagramm »Kurvengrafik« mit zwei stark schwankenden, mit 1 und 2 markierten Kurven auf punktiertem Raster">
+            <figcaption>Bild 7. Die Kurvengrafik ist immer dann angebracht, wenn viele Datenelemente miteinander verglichen werden sollen</figcaption>
+        </figure>
+
+        <table class="plain">
+            <tr>
+                <th>Grafikmodus:</th>
+                <th>Grafic-Calc</th>
+                <th>Individuell</th>
+            </tr>
+            <tr>
+                <td>Punktraster:</td>
+                <td>Ja</td>
+                <td>Nein</td>
+            </tr>
+            <tr>
+                <td>Linie zur Bezugsachse:</td>
+                <td>Nein</td>
+                <td>Ja</td>
+            </tr>
+        </table>
+
+        <h3>Flächengrafik</h3>
+
+        <p>Diese vielverbreitete Grafikform (Bild 8) erhält man aus einer im Individualmodus erstellten Kurvengrafik, so daß die darstellbaren Datenelemente denen der Kurvengrafik entspricht. Die Flächen unter den Kurven werden anschließend mit verschiedenen Mustern ausgefüllt, so daß man einen guten Überblick über den Gesamtverlauf der einzelnen Datenblöcke über die dargestellten Datensätze erhält.</p>
+
+        <figure>
+            <img src="9-8.png" alt="Flächendiagramm »Flächengrafik« mit zwei übereinanderliegenden gerasterten Flächen für Januar bis Dezember 1986">
+            <figcaption>Bild 8. Werden die Flächen der Kurvengrafik mit Mustern gefüllt, bekommt man einen guten Überblick über den Gesamtverlauf der einzelnen Kurven</figcaption>
+        </figure>
+
+        <h3>Vergleichsgrafik</h3>
+
+        <p>Um zwei Datenblöcke direkt miteinander vergleichen zu können, verwendet man in der Praxis oft eine spezielle Form der Kurvengrafik (Bild 9), da diese in der ursprünglichen Form genauso wenig dazu geeignet ist wie die Balken- und Säulengrafik. Nachdem man (meist zwei) Datenblöcke im Grafic-Calc-Modus dargestellt hat, füllt man die Differenzfläche zwischen den Kurven dann auf, wenn zum Beispiel die Werte von Kurve »A« größer sind als diejenigen von Kurve »B«, so daß man genau ablesen kann, wann ein bestimmter Datenblock größere Werte aufweist als der oder die anderen Datenblöcke.</p>
+
+        <figure>
+            <img src="9-9.png" alt="Diagramm »Differenzgrafik« mit zwei Kurven für Einnahmen und Ausgaben, die Flächen zwischen ihnen teilweise schwarz gefüllt">
+            <figcaption>Bild 9. Bei der Differenzgrafik handelt es sich um eine normale Kurvengrafik. Allerdings kennzeichnen die gefüllten Flächen Bereiche, durch die festgestellt werden kann, an welchen Stellen ein bestimmter Datenblock größer ist als ein anderer.</figcaption>
+        </figure>
+
+        <h3>Datenblöcke wählen</h3>
+
+        <p>Wenn sich mehr als ein Datenblock im Speicher befindet, muß eine Auswahl getroffen werden, welcher Datensatz dargestellt werden soll. Dazu wird auf dem Bildschirm die von der ausgewählten Grafikart abhängige maximale Anzahl der darstellbaren Datenblöcke angezeigt. In der unteren Bildschirmhälfte erscheint in einem inversen Feld der erste Datenblock. Sie können nun folgende Funktionen anwählen:</p>
+
+        <table class="plain">
+            <tr>
+                <td>&lt;F3&gt;</td>
+                <td>:</td>
+                <td>Sprung zum Hauptmenü.</td>
+            </tr>
+            <tr>
+                <td>&lt;CRSR&gt;-unten</td>
+                <td>:</td>
+                <td>Der nächstfolgende Datenblock wird angezeigt. Nach dem letzten Datenblock wird wiederum der erste angezeigt, und so weiter. Bereits angewählte Datenblöcke werden nicht mehr angezeigt.</td>
+            </tr>
+            <tr>
+                <td>&lt;CRSR&gt;-hoch</td>
+                <td>:</td>
+                <td>Der vorhergehende Datenblock wird angezeigt. Nach dem ersten Datenblock wird wiederum der letzte angezeigt, und so weiter. Bereits angewählte Datenblöcke werden nicht mehr angezeigt.</td>
+            </tr>
+            <tr>
+                <td>&lt;RETURN&gt;</td>
+                <td>:</td>
+                <td>Der angezeigte Datenblock wird angewählt. Die Anzahl der noch wählbaren Datenblöcke verringert sich um eins. Ein erneuter Druck der Taste bleibt nun ohne Wirkung, bis ein anderer Datenblock angezeigt wird. Ist die maximal wählbare Zahl überschritten, wird die Wahl beendet.</td>
+            </tr>
+            <tr>
+                <td>&lt;SHIFT/RETURN&gt;</td>
+                <td>:</td>
+                <td>Die Wahl wird beendet, vorausgesetzt, es wurde bislang mindestens ein Datenblock angewählt.</td>
+            </tr>
+        </table>
+
+        <h3>Datensätze wählen</h3>
+
+        <p>Je nach Grafikart und Zahl der gewählten Datenblöcke kann man maximal eine bestimmte Anzahl von Datensätzen darstellen, die auf dem Bildschirm angezeigt wird, ausgenommen es befinden sich nur zwei Datensätze im Speicher. Da die Bezeichnung eines Datensatzes (Untertitel) nicht immer eindeutig ist (zum Beispiel wiederholen sich Monatsnamen jedes Jahr), wird zusätzlich zum Namen auch die Nummer des jeweiligen Datensatzes angezeigt. Um den Programmteil mit &lt;SHIFT/RETURN) verlassen zu können, muß man vorher mindestens zwei Datensätze angewählt haben. &lt;F3&gt; bewirkt einen Rücksprung zum Programmteil »Datenblöcke wählen«, wenn nur ein Datenblock im Speicher ist zum Hauptmenü.</p>
+
+        <h3>Bezugszahl wählen</h3>
+
+        <p>Wenn Sie im Hauptmenü die Balkengrafik Version I angewählt haben, können Sie nun eine Zahl eingeben, die als neue Bezugszahl fungiert. Im Normalfall werden alle Balken von der Nullinie nach oben gezeichnet. Wenn man jedoch zum Beispiel alle Werte mit einem Wert ungleich null vergleichen will, kann man ihn in diesem Programmteil festlegen. Die Balken werden dann von dieser Zahl aus je nach Größenverhältnis nach oben beziehungsweise nach unten gezeichnet. Die Bezugszahl kann zwischen Null und dem Maximalwert der gewählten Datenelemente liegen, der auf dem Bildschirm angezeigt wird.</p>
+
+        <h2>Der Edit-Modus</h2>
+
+        <p>Nachdem die Grafik für Sie unsichtbar gezeichnet wurde, wird in den Edit-Modus geschaltet. Sie haben nun alle erdenklichen Möglichkeiten, die Grafik weiterzuverarbeiten. Auf dem Bildschirm erscheint in der linken oberen Ecke ein Cursor, den Sie wie vom Textschirm gewohnt mit den Cursortasten in 8-Punkt-Schritten (1 Zeichen) über den gesamten Grafikschirm bewegen können. Wenn der Rand erreicht wird, erscheint der Cursor wieder auf der gegenüberliegenden Seite. Sie sind nun in der Lage, wie auf einem Textschirm zu schreiben, wobei die Tasten &lt;RETURN&gt;, &lt;INST&gt; und &lt;DEL&gt; jedoch ohne Wirkung bleiben. Sie haben zwei Grafikseiten zur Verfügung, wobei sich alle Zeichenbefehle auf die gerade sichtbare Grafikseite beziehen. Grafic-Calc 64 bietet Ihnen jedoch noch viele Sonderfunktionen, die nun beschrieben werden:</p>
+
+        <table class="plain">
+            <tr>
+                <td>&lt;CLR&gt;</td>
+                <td>:</td>
+                <td>Der Grafikschirm wird gelöscht, und der Cursor springt in die linke, obere Bildschirmecke.</td>
+            </tr>
+            <tr>
+                <td>&lt;HOME&gt;</td>
+                <td>:</td>
+                <td>Der Cursor springt in die linke obere Bildschirmecke.</td>
+            </tr>
+            <tr>
+                <td>&lt;F1&gt;</td>
+                <td>:</td>
+                <td>Sprung in den Menümodus.</td>
+            </tr>
+            <tr>
+                <td>&lt;F3&gt;</td>
+                <td>:</td>
+                <td>Wechsel der Grafikseiten. Am Anfang wird die nun sichtbar gewordene Seite nur sinnlose Zeichen enthalten, so daß man sie am besten mit &lt;CLR&gt; löscht.</td>
+            </tr>
+            <tr>
+                <td>&lt;F5&gt;</td>
+                <td>:</td>
+                <td>Sprung zurück zum Hauptmenü. Die zuletzt sichtbare Grafikseite wird für die Erstellung einer neuen Grafik benutzt.</td>
+            </tr>
+            <tr>
+                <td>&lt;F7&gt;</td>
+                <td>:</td>
+                <td>Sprung zurück zum Datenmodus.</td>
+            </tr>
+            <tr>
+                <td>&lt;F2&gt;</td>
+                <td>:</td>
+                <td>Die Hintergrundfarbe wird gewechselt.</td>
+            </tr>
+            <tr>
+                <td>&lt;F4&gt;</td>
+                <td>:</td>
+                <td>Die Zeichenfarbe wird gewechselt.</td>
+            </tr>
+            <tr>
+                <td>&lt;F6&gt;</td>
+                <td>:</td>
+                <td>Die Rahmenfarbe wird gewechselt.</td>
+            </tr>
+            <tr>
+                <td>&lt;F8&gt;</td>
+                <td>:</td>
+                <td>Das Programm wird beendet.</td>
+            </tr>
+            <tr>
+                <td>&lt;CBM+Z&gt;</td>
+                <td>:</td>
+                <td>Es wird ein Rahmen um die Grafik gezogen. Bei erneutem Druck wird dieser wieder gelöscht.</td>
+            </tr>
+            <tr>
+                <td>&lt;CBM+I&gt;</td>
+                <td>:</td>
+                <td>Es wird auf Inversschrift umgeschaltet. Während im Setzmodus nur Punkte gesetzt werden, wird in diesem Modus jeder Punkt invertiert. Sie können so zum Beispiel Text in ausgefüllte Flächen schreiben.</td>
+            </tr>
+            <tr>
+                <td>&lt;CBM+S&gt;</td>
+                <td>:</td>
+                <td>Es wird wieder zum Setzmodus geschaltet. Der Text bleibt in diesem Modus auf ausgefüllten Flächen unsichtbar.</td>
+            </tr>
+            <tr>
+                <td>&lt;CBM+E&gt;</td>
+                <td>:</td>
+                <td>Die Cursorbewegung wird auf Einzelpunktmodus umgeschaltet. Wenn Sie nun die Cursortasten betätigen, wird der Cursor nur noch um jeweils einen Punkt weiterbewegt.</td>
+            </tr>
+            <tr>
+                <td>&lt;CBM+N&gt;</td>
+                <td>:</td>
+                <td>Es wird auf Normalbewegung (8 Punkte in alle Richtungen) des Cursors umgeschaltet.</td>
+            </tr>
+            <tr>
+                <td>&lt;CBM+L&gt;</td>
+                <td>:</td>
+                <td>Der Löschmodus wird aktiviert. Hierbei wird die Fläche unter dem Cursor zunächst gelöscht, bevor das Zeichen gesetzt wird. Ein erneuter Druck dieser Taste bewirkt die Aufhebung des Löschmodus, das heißt ein Zeichen wird gesetzt, ohne vorher die Fläche unter dem Cursor zu löschen.</td>
+            </tr>
+            <tr>
+                <td>&lt;CBM+K&gt;</td>
+                <td>:</td>
+                <td>Der Kleinschriftmodus wird eingeschaltet.</td>
+            </tr>
+            <tr>
+                <td>&lt;CBM+G&gt;</td>
+                <td>:</td>
+                <td>Der Großschrift-/Grafikzeichenmodus wird eingeschaltet.</td>
+            </tr>
+            <tr>
+                <td>&lt;RVS ON&gt;</td>
+                <td>:</td>
+                <td>Die Reversschrift wird eingeschaltet. Reversschrift ist auch im Inversschriftmodus möglich.</td>
+            </tr>
+            <tr>
+                <td>&lt;RVS Off&gt;</td>
+                <td>:</td>
+                <td>Die Reversschrift wird ausgeschaltet.</td>
+            </tr>
+        </table>
+
+        <h2>Der Menümodus</h2>
+
+        <p>Nach dem Druck der Taste &lt;F1&gt; gelangen Sie in den Menümodus. In der untersten Zeile des Bildschirms erscheint eine Zeile mit vier Menüpunkten, die Sie mit den Tasten &lt;CRSR&gt;-rechts/links anwählen können. Mit &lt;F3&gt; gelangen Sie zurück in den Edit-Modus. Die Menüzeile verschwindet und Sie sehen Ihre Grafik wieder komplett vor sich.</p>
+
+        <h3>Menüpunkt 1: BLOCKoperationen</h3>
+
+        <p>Der Menüpunkt »Block« dient dazu, die Grafik ganz oder ausschnittsweise auf bestimmte Arten zu verarbeiten. Sie gelangen in ein weiteres Untermenü, in dem die möglichen Operationen aufgeführt sind.</p>
+
+        <h3>Block verSCHIEBen</h3>
+
+        <p>Diese Operation dient dazu, Grafikausschnitte zu verschieben und dabei eventuell stufenlos in X- und Y- Richtung zu vergrößern beziehungsweise zu verkleinern. Die Ausschnitte können wie folgt beliebig gewählt werden, müssen jedoch immer die Form eines Rechtecks haben. In der Bildmitte erscheint ein Fadenkreuz, das Sie mit den Cursortasten auf dem Bildschirm verschieben können. Wie im Edit-Modus kann die Schrittweite mit den Tasten &lt;CBM+E&gt; und &lt;CBM+N&gt; gewählt werden. Duch die &lt;RETURN&gt;-Taste wird der Mittelpunkt des Fadenkreuzes zum ersten Eckpunkt des auszuwählenden Rechtecks. Daraufhin verschwindet das Fadenkreuz. Durch die Cursortasten können Sie nun die zweite Ecke festlegen, wobei immer der aktuelle Grafikausschnitt angezeigt wird. Ist der gewünschte Ausschnitt definiert, wird er durch erneuten Druck der &lt;RETURN&gt;-Taste übernommen. Genau auf die gleiche Weise können Sie dann das Zielgebiet markieren. Weicht dessen Größe von der des Ursprungsgebietes ab, so wird der Grafikausschnitt durch stufenlose Vergrößerung beziehungsweise Verkleinerung dem Zielgebiet genau angepaßt. Dies ist eine bislang einmalige Funktion, die außer Grafic-Calc 64 bisher kein anderes Grafikprogramm bietet.</p>
+
+        <p>Bei der Markierung der Ausschnitte ist zu beachten, daß ein Gebiet nur dann akzeptiert wird, wenn sich die X- und Y-Koordinaten der einen Ecke von denen der anderen unterscheiden. Eine zu einer Linie entartetes Rechteck kann also nicht verarbeitet werden.</p>
+
+        <h3>Block KOPIERen</h3>
+
+        <p>Wie »Block verSCHIEBen«, Quellgebiet wird jedoch gelöscht.</p>
+
+        <h3>Block INVERtieren</h3>
+
+        <p>Durch diese Funktionen haben Sie die Möglichkeit, Grafikausschnitte zu invertieren. Das Gebiet wird wie beschrieben ausgewählt.</p>
+
+        <h3>Block LÖSCHen</h3>
+
+        <p>Wie »Block INVERtieren«, Gebiet wird jedoch gelöscht statt invertiert.</p>
+
+        <h3>Block TRANSferieren</h3>
+
+        <p>Durch diese Funktion können Sie Teile der sichtbaren Grafikseite in die unsichtbare hineinkopieren. Die Operation entspricht in ihrer Durchführung dem Punkt »Block KOPIERen« und »Block INVERtieren«, die Auflösung in X-Richtung beträgt jedoch minimal 8 Punkte, so daß bei der Wahl des Einzelpunktmodus &lt;CBM+E&gt; nur eine Wirkung in Y-Richtung erzielt wird.</p>
+
+        <p>Alle Unterpunkte kann man mit der Taste &lt;F3&gt; vorzeitig verlassen. Es wird in das Untermenü »Blockoperationen« zurückgesprungen.</p>
+
+        <h3>Menüpunkt 2: TEXToperationen</h3>
+
+        <p>In diesem Menüpunkt können Sie das Aussehen der Schriftzeichen im Edit-Modus beliebig verändern. Nach einer Veränderung nimmt der Cursor im Edit-Modus immer genau die Form und Größe der neudefinierten Zeichen an, so daß Sie immer genau sehen können, wo Ihr Schriftzeichen plaziert wird.</p>
+
+        <h3>TextGRÖSSE verändern</h3>
+
+        <p>Nach der Wahl dieses Punktes erscheint in der Mitte der Grafik ein Fenster, in dem das Zeichen »F« in der zuletzt gewählten Art dargestellt wird (Bild 10). Durch die Cursortasten kann man die Größe in X-Richtung von 6 bis 24 und in Y-Richtung von 4 bis 24 Punkte verändern. Wenn das Zeichen die gewünschte Größe angenommen hat, läßt sich diese durch die &lt;RETURN&gt;-Taste übernehmen.</p>
+
+        <figure>
+            <img src="9-10.png" alt="Dreidimensionale Säulengrafik mit mehreren Säulenreihen, davor ein Kasten mit einem gedrehten »F«, darunter das Menü »GROESSE ROTATION VERZERRUNG«">
+            <figcaption>Bild 10. Mit Hilfe der Cursortasten läßt sich die Größe der Zeichen in X- und Y-Richtung variieren</figcaption>
+        </figure>
+
+        <h3>TextROTATION festlegen</h3>
+
+        <p>Bei Grafic-Calc 64 ist es möglich, nicht nur horizontal zu schreiben, sondern die Schrift auch um 90, 180 oder 270 Grad zu kippen. Durch &lt;CRSR&gt;-links/-rechts kann man die gewünschte Zeichenlage im Fenster auswählen. Mit der &lt;RETURN&gt;-Taste wird die Richtung übernommen. Im Edit-Modus paßt sich die Belegung der Cursortasten automatisch der Schriftrichtung an, das heißt, es wird praktisch der ganze Bildschirm gekippt, wodurch besonders das Schreiben längerer Passagen vereinfacht wird.</p>
+
+        <h3>TextVERZERRUNG wählen</h3>
+
+        <p>Zu guter Letzt läßt sich auch noch festlegen, ob Sie normale oder links- beziehungsweise rechtskursive Schrift wünschen. Die Auswahl geschieht wie bei »ROTATION«.</p>
+
+        <p>Alle Unterpunkte können mit &lt;F3&gt; vorzeitig verlassen werden. Es wird dann in das Untermenü »Textoperationen« zurückgesprungen.</p>
+
+        <h3>Menüpunkt 3: EIN-/AUSGABEoperationen</h3>
+
+        <h3>Grafik laden</h3>
+
+        <p>In diesem Punkt lassen sich auf Diskette gespeicherte Grafiken in die sichtbare Grafikseite laden. Geben Sie dazu bitte in der untersten Zeile den Grafiknamen ein und bestätigen Sie mit &lt;RETURN&gt;.</p>
+
+        <h3>Grafik speichern</h3>
+
+        <p>Damit können Sie die sichtbare Grafikseite auf Diskette speichern. Grafic-Calc 64 zeichnet die Grafik-Bytes unverändert auf, so daß die Grafiken praktisch mit jedem anderen Programm, zum Beispiel Hi-Eddi, geladen werden können. Besteht auf Diskette bereits ein File des eingegebenen Namens, so wird dies angezeigt. Durch die Tasten &lt;CRSR&gt;-links/-rechts können Sie wählen, ob das alte File überschrieben werden soll oder ob Sie einen neuen File-Namen wählen möchten.</p>
+
+        <h3>Druckerroutine laden</h3>
+
+        <p>Um die erstellten Grafiken auf einem Drucker ausgeben zu können, ist das Laden einer Hardcopy-Routine nach $C000 erforderlich. Damit lassen sich auch »exotische« Drucker anpassen. Da ein ganzes Kilobyte frei zur Verfügung steht (Bereich bis $C3FF), kann man auch komfortable Routinen, zum Beispiel für vergrößerten Druck, verwenden. Bitte beachten Sie, daß die Druckroutine den Vorsatz »D-« vor dem eigentlichen Namen haben muß, um geladen werden zu können. Das Programm wird automatisch an die richtige Stelle geladen. Bitte achten Sie jedoch darauf, daß es auch für den Adreßbereich ab $C000 angepaßt wurde, da sonst eventuelle Sprünge falsch ausgeführt werden und Grafic-Calc 64 abstürzt. In diesem Fall wäre die Grafik und alle Daten im Speicher verloren.</p>
+
+        <h3>Hardcopy drucken</h3>
+
+        <p>Es wird in die vorher geladene Druckroutine verzweigt. Ist keine eingeladen worden, wird der Befehl ignoriert. Bitte beachten Sie, daß die Prüfung auf einen nichteingeschalteten Drucker von der Hardcopy-Routine erfolgen muß. Grafic-Calc 64 kann diese Aufgabe nicht erfüllen, da Geräte- und Sekundäradressen nur der Druckroutine bekannt sind (Dadurch ist es ja erst möglich, jeden Drucker zu verwenden!).</p>
+
+        <h3>Directory anzeigen</h3>
+
+        <p>Eine nützliche Funktion, wenn man den Namen von Grafiken oder Druckroutinen vergessen hat. Man erkennt Grafiken an dem Vorsatz »G-«, während die Hardcopy-Routinen den Vorsatz »D-« aufweisen.</p>
+
+        <p>Durch die Taste &lt;F3&gt; können Sie bei der Namenswahl in das Untermenü »Ein-Ausgabe« zurückspringen.</p>
+
+        <h3>Menüpunkt 4: Zeichenoperationen</h3>
+
+        <p>Um Ihre Grafik weiter zu verfeinern, können Sie im Zeichenmodus Punkte, Linien, Rechtecke und andere Figuren zeichnen und ausfüllen. Besonders im Grafikmodus »Individuell« kann man wahre Meistergrafiken erzeugen.</p>
+
+        <h3>SETZmodus</h3>
+
+        <p>Das Zeichnen auf dem Bildschirm ist den Blockoperationen ähnlich. In der Bildschirmmitte erscheint ein Fadenkreuz, mit dem Sie den Startpunkt markieren können, wie es bei »Block verSCHIEBen« beschrieben wurde. Durch Betätigung der Cursortasten können Sie anschließend den Zielpunkt markieren. Mit &lt;RETURN&gt; wird zwischen Start- und Zielpunkt eine Linie gezogen. Ist der Zielpunkt gleich dem Startpunkt, so entartet die Linie zum Punkt. Der Zielpunkt der Linie ist gleichzeitig Startpunkt für eine neue Linie. Somit können Sie weitere Linien zeichnen, so daß sich praktisch alle Figuren wie Rechtecke, Rauten, Dreiecke etc. erstellen lassen. Mit &lt;F3&gt; wird der Setzmodus verlassen und in das Untermenü »Zeichenoperationen« zurückgekehrt.</p>
+
+        <h3>LÖSCHmodus</h3>
+
+        <p>Funktion wie Setzmodus, nur werden hierbei Linien, Punkte und Figuren gelöscht.</p>
+
+        <h3>INVERtiermodus</h3>
+
+        <p>Funktion wie Setz- und Löschmodus, nur werden alle Punkte invertiert.</p>
+
+        <h3>Flächen ausFÜLLen</h3>
+
+        <p>Dieser Menüpunkt versetzt Sie in die Lage, beliebige Flächen mit einem der 36 verfügbaren Muster auszufüllen. Dazu erscheint in der Bildschirmmitte ein Fadenkreuz, das Sie mit dem Cursortasten in die auszufüllende Fläche bewegen können. Durch einen Druck auf die &lt;RETURN&gt;-Taste wird die Fläche gefüllt. Bitte achten Sie auf eine durchgehende Begrenzung der Fläche, da sonst eventuell der ganze Bildschirm gefüllt wird. Anschließend erscheint wieder das Fadenkreuz, und Sie können die nächste Fläche bearbeiten. Mit &lt;F3&gt; wird in das aufrufende Menü zurückgesprungen.</p>
+
+        <h3>MUSTER wählen</h3>
+
+        <p>Grafic-Calc 64 stellt Ihnen nicht weniger als 36 Muster zur Verfügung (Bild 11), mit denen Sie Flächen ausfüllen können. Dazu erscheint in einem Fenster in der Bildschirmmitte das letzte angewählte Muster. Durch die &lt;CRSR&gt;-hoch/-unten können Sie wie in einem Musterkatalog »blättern«. Erscheint das gewünschte Muster, läßt es sich mit &lt;RETURN&gt; übernehmen. Die &lt;F3&gt;-Taste führt zum Abbruch der Musterwahl.</p>
+
+        <figure>
+            <img src="9-11.png" alt="Drei Reihen mit je neun quadratischen Feldern, gefüllt mit verschiedenen Punkt-, Streifen- und Gittermustern">
+            <figcaption>Bild 11. 27 der 36 möglichen Füllmuster sorgen für eine übersichtliche Darstellung Ihrer Geschäftsgrafiken</figcaption>
+        </figure>
+
+        <h3>Erzeugen von mehreren Grafiken auf einer Seite</h3>
+
+        <p>Mit Grafic-Calc 64 ist es natürlich möglich, mehrere Grafiken auf einer Seite zu erzeugen. Dazu ist folgendes Vorgehen notwendig: Nachdem eine Grafik erstellt wurde, können Sie diese mit der Blockoperation »SCHIEB« an die Stelle des Grafikschirms verschieben (und verkleinern), an der diese plaziert werden soll. Anschließend überführen Sie diesen Ausschnitt mit dem »TRANS«-Befehl auf die unsichtbare Grafikseite. Danach erstellen Sie die weiteren Grafiken, die Sie ebenfalls auf dieser Seite darstellen wollen. Diese verschieben und transferieren Sie auf die gleiche Weise, wie es eben beschrieben wurde. Wenn Sie dann die Grafikseiten wechseln, sehen Sie die zuletzt unsichtbare Grafikseite mit allen Grafiken vor sich (Bild 12).</p>
+
+        <figure>
+            <img src="9-12.png" alt="Bildschirmcollage aus vier sich überlappenden Grafiken: Tortendiagramm, Säulendiagramm, Flächendiagramm und dreidimensionale Säulengrafik">
+            <figcaption>Bild 12. Mit »Grafic-Calc 64« lassen sich komplette Grafiken oder Grafikausschnitte verkleinern oder vergrößern und an eine beliebige Stelle des ersten oder zweiten Bildschirms kopieren</figcaption>
+        </figure>
+
+        <p>Wie schon erwähnt, kann von Grafic-Calc aus jede Druckerroutine nachgeladen werden, die folgende Bedingungen erfüllt:</p>
+
+        <ol>
+            <li>Die Routine muß im Bereich von $C000 bis maximal $C3FF liegen.</li>
+            <li>Aufruf nur mit SYS 49152 (ohne Parameter)</li>
+            <li>Die Druckerroutine muß die HiRes-Grafiken im Bereich von $A000 bis $BFFF oder $E000 bis $FFFF bearbeiten können.</li>
+            <li>Der Druckertreiber muß durch den Vorsatz »D-« als Druckertreiber für Grafic-Calc kenntlich gemacht werden. Listing 14 ist ein entsprechender Treiber für Epson und kompatible Drucker, die über ein Interface mit dem C 64 verbunden sind, das bei Sekundäradresse »0« alle Daten ohne Umcodierung zum Drucker weiterleitet (Linearkanal oder Direktmodus). Besitzen Sie ein Interface, das den Linearkanal unter einer anderen Sekundäradresse anspricht, ist das Programm mit LOAD "D-EPSON",8,1 zu laden. Mit POKE 49165, Sekundäradresse läßt sich die Routine Ihren Erfordernissen anpassen. Speichern können Sie den Druckertreiber mit folgendem Einzeiler:</li>
+        </ol>
+
+
+        <pre><code>1 SYS (57812)"D-name",8:POKE 193,0:POKE 194,192:POKE 174,193:POKE 175,192:SYS 62957</code></pre>
+
+        <p>Natürlich lassen sich auch andere universelle Druckerroutinen wie zum Beispiel »Superprint« (Ausgabe 5/86) oder »Hardmaker« (Ausgabe 4/86 und 9/86) einsetzen. Der Nachteil ist nur der, daß das Programm Grafic-Calc zum Drucken verlassen werden muß.</p>
+
+        <address class="author">(Frank Riemenschneider/ah)</address>
+
+        <figure>
+            <pre data-filename="start.prg" data-name="Start" data-mse=mse1></pre>
+            <figcaption>Listing 1. »Start« Ladeprogramm</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="start.prg" data-name="Start"></div>
+
+        <figure>
+            <pre data-filename="p_grafic-calc_d.prg" data-name="P/Grafic-Calc/D" data-mse=mse1></pre>
+            <figcaption>Listing 2. »P/Grafic-Calc/D« (gepacktes Programm) – In diesem Programmteil werden Daten ein- und ausgegeben.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="p_grafic-calc_d.prg" data-name="P/Grafic-Calc/D"></div>
+
+        <figure>
+            <pre data-filename="p_grafic-calc_g.prg" data-name="P/Grafic-Calc/G" data-mse=mse1></pre>
+            <figcaption>Listing 3. »P/Grafic-Calc/G« (gepacktes Programm) – Zum Erstellen und Editieren Ihrer Geschäftsgrafiken.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="p_grafic-calc_g.prg" data-name="P/Grafic-Calc/G"></div>
+
+        <figure>
+            <pre data-filename="teil1.prg" data-name="Teil 1" data-mse=mse1></pre>
+            <figcaption>Listing 4. »Teil 1« der erforderlichen Maschinenroutinen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="teil1.prg" data-name="Teil 1"></div>
+
+        <figure>
+            <pre data-filename="teil2.prg" data-name="Teil 2" data-mse=mse1></pre>
+            <figcaption>Listing 5. »Teil 2« der erforderlichen Maschinenroutinen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="teil2.prg" data-name="Teil 2"></div>
+
+        <figure>
+            <pre data-filename="p_teil3.prg" data-name="P/Teil 3" data-mse=mse1></pre>
+            <figcaption>Listing 6. »Teil 3« (gepacktes Programm) der erforderlichen Maschinenroutinen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="p_teil3.prg" data-name="P/Teil 3"></div>
+
+        <figure>
+            <pre data-filename="p_teil4.prg" data-name="P/Teil 4" data-mse=mse1></pre>
+            <figcaption>Listing 7. »Teil 4« (gepacktes Programm) der erforderlichen Maschinenroutinen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="p_teil4.prg" data-name="P/Teil 4"></div>
+
+        <figure>
+            <pre data-filename="p_teil5.prg" data-name="P/Teil 5" data-mse=mse1></pre>
+            <figcaption>Listing 8. »Teil 5« (gepacktes Programm) der erforderlichen Maschinenroutinen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="p_teil5.prg" data-name="P/Teil 5"></div>
+
+        <figure>
+            <pre data-filename="s-grafic-calc_d" data-name="S-Grafic-Calc/D" data-checksummer="3"></pre>
+            <figcaption>Listing 9. »S-Grafic Calc/D«</figcaption>
+        </figure>
+
+        <figure>
+            <pre data-filename="s-grafic-calc_g" data-name="S-Grafic-Calc/G" data-checksummer="3"></pre>
+            <figcaption>Listing 10. »S-Grafic Calc/D«</figcaption>
+        </figure>
+
+        <figure>
+            <pre data-filename="s-teil3" data-name="S-Teil3" data-checksummer="3"></pre>
+            <figcaption>Listing 11. »S-Teil3«</figcaption>
+        </figure>
+
+        <figure>
+            <pre data-filename="s-teil4" data-name="S-Teil4" data-checksummer="3"></pre>
+            <figcaption>Listing 12. »S-Teil4«</figcaption>
+        </figure>
+
+        <figure>
+            <pre data-filename="s-teil5" data-name="S-Teil5" data-checksummer="3"></pre>
+            <figcaption>Listing 13. »S-Teil5«</figcaption>
+        </figure>
+
+        <figure>
+            <pre data-filename="d-epson.prg" data-name="D-Epson" data-mse=mse1></pre>
+            <figcaption>Listing 14. »D-Epson« Druckertreiber für Epson und Kompatible</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="d-epson.prg" data-name="D-Epson"></div>
+
+        <div class="binary_download" data-filename="grafic-calc_d.prg" data-name="Grafic-Calc/D"></div>
+        <div class="binary_download" data-filename="grafic-calc_g.prg" data-name="Grafic-Calc/G"></div>
+        <div class="binary_download" data-filename="teil3.prg" data-name="Teil 3"></div>
+        <div class="binary_download" data-filename="teil4.prg" data-name="Teil 4"></div>
+        <div class="binary_download" data-filename="teil5.prg" data-name="Teil 5"></div>
+    </article>
+</body>
+
+</html>
