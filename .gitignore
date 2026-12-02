@@ -41,6 +41,19 @@ issues/*/*
 # whole delta mechanism useless from the next build onwards, because the
 # baseline it compares against is gone.  Found on SH8604.
 !issues/*/reviewed/
+# The PDF pilot (r006: THE PDF IS BUILT FROM COMMITTED STREAMS): pdf/ holds the
+# per-page JBIG2/JPEG streams, the image-stripped one-page OCR PDFs and
+# build.json -- the inputs generate.py assembles and caches the issue PDF from.
+# Same reason as reviewed/ above: without this line `issues/*/*` ignores the
+# DIRECTORY and git never descends into it, so the streams cannot be committed
+# at all and the pilot has nothing to build from.
+#
+# The ASSEMBLED PDF is deliberately NOT ignored here. It stays visible as
+# untracked so the pilot's own discipline -- commit by pathspec, never add . --
+# is what keeps it out, rather than a rule that would also change how the 53
+# published issues behave. Ignoring issues/*/*.pdf is a separate decision and
+# belongs with the decision to convert the back catalogue, not with this line.
+!issues/*/pdf/
 
 # REPRINTS.md is editorial content (which Sonderheft article is a reprint of
 # what), not a work log like LOG.md -- it belongs to the issue.

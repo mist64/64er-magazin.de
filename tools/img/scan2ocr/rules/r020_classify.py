@@ -582,6 +582,74 @@ def block_follows(prev, b):
     return "run" if gap < BLOCK_GAP_RUN_MAX * pitch else "gap"
 
 
+# ---------------------------------------------------------------------------
+# A BLOCK THE MODEL LEFT OUT IS NOT ALWAYS A BLOCK THE MODEL FORGOT
+# ---------------------------------------------------------------------------
+# 010 may hold the same ink twice: a main-pass block and the rescue re-read of
+# part of it, where `drop_superseded` could supersede neither (they overlap too
+# little to evict each other).  The model then orders ONE of the pair and leaves
+# the other out, which is right.  The fallback below, which exists so a
+# forgotten block is not silently dropped, used to append it anyway -- and the
+# page got that text twice.
+#
+# MEASURED on SH11, all 184 pages: the model left out 5 blocks, and all 5 were
+# a redundant copy -- p065's headline re-read as three rescue blocks inside the
+# ordered heading, p174's Literaturhinweise re-read inside an ordered block, and
+# p128's block 10, the PARENT of the ordered rescue blocks 2024/2025, whose RDR
+# and TDR paragraphs appeared twice in 128.article.txt.  The fallback had no
+# true positive on this issue at all.
+#
+# So a left-out block must say which it is, and geometry alone cannot: a block
+# nested inside another block's box may be a different thing (p010's <RETURN>
+# key-cap sits inside the legend beside it).  The test is ink, not area: the
+# blocks RELATED to the candidate -- intersecting it by REDUNDANT_REL_FRAC of
+# the SMALLER box, which catches a fragment of something ordered and the parent
+# of fragments ordered alike -- either already hold its words or they do not.
+#
+# MEASURED through the identical instrument on the 685 blocks that ARE in the
+# models' orders, each judged as if it had been left out: the 5 redundant copies
+# score 0.971-1.000, and the highest any block that belongs reaches is 0.667
+# (p048 id 30, three words of a listing inside the paragraph above it).  The
+# threshold sits in that gap.  It evicts 0 of 685.
+REDUNDANT_REL_FRAC = 0.75   # of the smaller box, to count as the same ink
+REDUNDANT_HELD = 0.90       # of the candidate's words, to count as already read
+
+
+def _box_area(bb):
+    return max(1, (bb[2] - bb[0]) * (bb[3] - bb[1]))
+
+
+def _box_inter(a, b):
+    w = min(a[2], b[2]) - max(a[0], b[0])
+    h = min(a[3], b[3]) - max(a[1], b[1])
+    return w * h if w > 0 and h > 0 else 0
+
+
+def corpus_words(text):
+    """A block's text as bare words, hyphenation marks removed, for comparing
+    two readings of the same ink -- the two passes never agree character for
+    character (p174: "Uteraturhinweise" against "Literaturhinweise")."""
+    return re.findall(r"\w+", text.replace(HYPHEN_MARK, "").replace("\u00ad", "").lower())
+
+
+def already_read(b, ordered):
+    """Is this block's ink already in the corpus through other blocks?
+
+    -> (ids of the related blocks, the fraction of b's words they hold)."""
+    rel = [o for o in ordered
+           if _box_inter(b["bbox"], o["bbox"])
+           >= REDUNDANT_REL_FRAC * min(_box_area(b["bbox"]), _box_area(o["bbox"]))]
+    if not rel:
+        return [], 0.0
+    held = set()
+    for o in rel:
+        held.update(corpus_words(o["text"]))
+    mine = corpus_words(b["text"])
+    if not mine:
+        return [o["id"] for o in rel], 0.0
+    return [o["id"] for o in rel], sum(1 for w in mine if w in held) / len(mine)
+
+
 def join_runons(paras):
     """paras is a list of (role, text, starts_block, indent, follows).  Only prose
     is ever joined: a heading must never be absorbed into the paragraph before
@@ -820,7 +888,17 @@ def page_paragraphs(rec, stem=""):
             continue
         seen.add(b["id"])
         ordered.insert(min(below)[1], b)
-    missing = [b for b in reading_order(keep) if b["id"] not in seen]
+    missing = []
+    for b in reading_order(keep):
+        if b["id"] in seen:
+            continue
+        rel, held = already_read(b, ordered)
+        if rel and held >= REDUNDANT_HELD:
+            print(f"p{stem}: block {b['id']} is not in the LLM order and does not "
+                  f"need to be: blocks {rel} already hold {held:.0%} of its words "
+                  f"-- NOT appended", flush=True)
+            continue
+        missing.append(b)
     if missing and ordered:
         print(f"p{stem}: {len(missing)} block(s) missing from LLM order, appended", flush=True)
     ordered += missing

@@ -84,7 +84,7 @@ here: SH09's `c64.open.ass` and `c64.read_wr.ass` disassemblies stop at RTS,
 1-3 bytes is reported and not counted -- and turbotapecopy stays red anyway,
 on the 944-byte head it is missing, which is the difference that matters.
 """
-import os, re, sys
+import glob, os, re, sys
 
 HEX = r"\$?([0-9a-fA-F]{4})"
 
@@ -107,21 +107,47 @@ def disk_span(path):
     return load, load + len(blob) - 3          # last byte of the program
 
 
+DOWNLOAD = re.compile(r'<div class="binary_download"[^>]*data-filename="([^"]+)"')
+
+
 def binaries(root):
-    """Every listing in prg.txt that ships as a raw binary, in disk order."""
-    text = open(os.path.join(root, "prg.txt"), encoding="utf-8").read()
-    # The marker is the download <div>: a BASIC listing is served as text and
-    # has none.  `data-mse` does NOT discriminate -- a BASIC listing carries an
-    # MSE proposal too.
+    """Every binary this issue ships, in disk order then article order.
+
+    THE WORKLIST IS NOT THE POPULATION.  This read `prg.txt` alone, which is
+    the holding pen 130 EMPTIES BY DESIGN as it moves each placed figure into
+    its article.  Run after 130 -- which is when a re-take runs it -- the
+    enumeration came back empty and the gate printed `0 raw binaries on the
+    disk` followed by `OK`.  A pass over nothing, in the house style of the
+    vacuous case r120_sections.py already guards.  Found on SH11 by the builder
+    while checking a different fix of mine.
+
+    So the population is every download the ISSUE declares, wherever it now
+    lives: prg.txt for what is still unplaced, and the article HTML for what
+    130 has placed.  The marker is the download <div>: a BASIC listing is
+    served as text and has none.  `data-mse` does NOT discriminate -- a BASIC
+    listing carries an MSE proposal too.
+    """
     out = []
-    for m in re.finditer(r'<div class="binary_download"[^>]*data-filename="([^"]+)"', text):
-        if m.group(1) not in out:
-            out.append(m.group(1))
+    sources = [os.path.join(root, "prg.txt")]
+    sources += sorted(glob.glob(os.path.join(root, "*.html")))
+    for path in sources:
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            for m in DOWNLOAD.finditer(fh.read()):
+                if m.group(1) not in out:
+                    out.append(m.group(1))
     return out
 
 
+def shipped_prgs(root):
+    """Every raw binary sitting in prg/ -- del/ is the discarded form."""
+    d = os.path.join(root, "prg")
+    return sorted(os.path.basename(f) for f in glob.glob(os.path.join(d, "*.prg")))
+
+
 def read_answers(path):
-    """`<filename> <TAB> $start-$end | not printed | ?`"""
+    """`<filename> <TAB> $start-$end | not printed | not machine code; why | ?`"""
     answers = {}
     if not os.path.exists(path):
         return answers
@@ -162,6 +188,26 @@ def main(root, answers_path):
     files = binaries(root)
     answers = read_answers(answers_path)
     rows, bad, missing = [], [], []
+
+    # AN EMPTY POPULATION IS NOT A PASS.  If prg/ holds binaries and no page
+    # declares one, the enumeration is broken, not the issue clean.
+    on_disk = shipped_prgs(root)
+    if not files and on_disk:
+        print(f"{root}: {len(on_disk)} raw binaries in prg/ and NOT ONE declared "
+              f"by prg.txt or by any article.\n\nFAIL\n"
+              f"  * nothing to check: this gate enumerates the downloads the "
+              f"issue declares, and found none while prg/ holds "
+              f"{len(on_disk)} .prg files ({', '.join(on_disk[:4])}...).\n"
+              f"  * point it at the issue directory (its *.html beside its "
+              f"prg.txt), not at a scratch copy holding prg/ alone.")
+        return 1
+
+    # A binary nobody declares ships as a file no page links: triage, not a
+    # failure -- an intro screen left unplaced is legitimate (leser-info!).
+    undeclared = [n for n in on_disk if n not in files]
+    if undeclared:
+        print(f"  in prg/ but declared by no page ({len(undeclared)}): "
+              + ", ".join(undeclared))
     seq = [n for n in files if is_seq(n)]
     files = [n for n in files if not is_seq(n)]
     if seq:
@@ -181,6 +227,28 @@ def main(root, answers_path):
             continue
         if got.lower().startswith("not printed"):
             continue
+        # A FILE CAN BE PRINTED AND STILL HAVE NO SPAN TO CHECK.  This gate
+        # knew two states -- a printed load span, or not printed at all -- and
+        # a third exists: the disk file is printed, but not as machine code, so
+        # a load address says nothing about what the page shows.  MEASURED on
+        # SH11: `hires-demo` is a BASIC program in HiRes-Master's own keyword
+        # tokens, printed as a BASIC listing on p054, and `speed-copy quell` is
+        # an assembler SOURCE in line-linked ASCII at $1FD8, printed as text on
+        # p056 (SH10's `blanker c64m.src` was the same shape and the slot was
+        # promised then).  Both were written as `no span`, which this file
+        # defines as "printed, extent NOT established" and keeps red on
+        # purpose -- so check 5 stayed red on two answers that were complete.
+        # The reason is required: `not machine code` on its own is a shrug, and
+        # the whole point of this gate is that somebody read the page.
+        if got.lower().startswith("not machine code"):
+            why = got[len("not machine code"):].strip(" ;:-\t")
+            if not why:
+                bad.append(f"{name}: `not machine code` needs the reason and "
+                           f"the page -- what IS printed, and where")
+            else:
+                print(f"  ok  {name}: disk ${span[0]:04X}-${span[1]:04X}, "
+                      f"no span applies -- {why}")
+            continue
         if got.lower().startswith("no span"):
             bad.append(f"{name}: printed, and its extent is not established "
                        f"-- {got[7:].strip() or 'no reason given'}")
@@ -192,7 +260,8 @@ def main(root, answers_path):
             bad.append(f"{name}: cannot read the printed span {got!r} -- "
                        "write it as $C350-$C818 (end INCLUSIVE), or "
                        "$C350-$C819 excl as the header prints it, or "
-                       "`not printed`")
+                       "`not printed`, or `not machine code; <what is "
+                       "printed, and where>`")
             continue
         ps, pe = int(m.group(1), 16), int(m.group(2), 16)
         if m.group(3):
@@ -206,8 +275,21 @@ def main(root, answers_path):
                 # AN EXPECTED MISMATCH IS REPORTED AND NOT COUNTED (check 4's
                 # convention).  The reason carries the evidence; a bare
                 # "expected" is not one.
+                #
+                # A RULING IS NOT AN EXPECTATION.  Where the print and the disk
+                # hold two FORMS of one program, no reading of the page will
+                # ever reconcile them and the mismatch is permanent: SH11's
+                # `partner` is printed packed ($0801-$4EFE, "43210 SYS2065
+                # FCC") and held unpacked on the disk ($0801-$5934, "1 SYS2076
+                # PARTNER"), and control ruled the disk file ships.  Without a
+                # word for that, the gate goes red on a closed question at
+                # every re-take, and a check that is red when nothing is wrong
+                # stops being read.  A reason beginning `ruled` says so.
+                label, body = "expected", reason
+                if reason.lower().startswith("ruled"):
+                    label, body = "RULED", reason[5:].lstrip(" :;-,")
                 print(f"  ok  {name}: disk ${ds:04X}-${de:04X}, print "
-                      f"${ps:04X}-${pe:04X} -- expected: {reason}")
+                      f"${ps:04X}-${pe:04X} -- {label}: {body}")
                 continue
             if short_head == 0 and -3 <= short_tail < 0:
                 # THE DISK FILE'S TAIL IS NOT PART OF THE PROGRAM (see r120's

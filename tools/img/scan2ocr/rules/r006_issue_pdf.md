@@ -171,6 +171,27 @@ Two further traps found with it, both now closed in the scripts:
   artefact missing from it is an artefact nobody refreshes. Add it, and when a
   new output appears, add it the same day.
 
+## A MASTER'S BYTES CHANGE WITHOUT ITS PIXELS — STALENESS IS AN `AE` TEST
+
+Every master carries an embedded **stamp** recording how it was made. Re-run
+005 for any reason and that text changes on pages the run did not otherwise
+touch, so the file's **bytes and its sha differ while its picture is identical**.
+MEASURED on 8702's gutter re-run: of 184 masters, 173 were byte-identical and
+**9 differed only in stamp text, at `AE 0`** — no pixel moved.
+
+So a staleness or regression check keyed on bytes, size or sha **over-flags**,
+and nine false positives are enough to make a reviewer wave the whole list
+through — which is the real cost. Compare the pictures:
+
+```sh
+compare -metric AE a.png b.png null: 2>&1   # 0 = identical picture
+```
+
+**The direction of the error matters.** Bytes over-flag, which is noisy but
+safe. The opposite shortcut — trusting a byte comparison to prove a page DID
+change — is unsafe, because two runs with the same stamp produce identical bytes
+from different inputs. `AE` answers the question actually being asked.
+
 ## PIXEL SIZE DOES NOT PROVE A COVER WAS RETOUCHED
 
 `title.png` must be exactly **25 % of `<A4>/001.png`** — but a plain 150 dpi
@@ -507,6 +528,28 @@ owner may rule the mark **dirt**, **a previous hand** — both of which they
 repaint in the master — or **the plate**, in which case it STAYS, because a
 printing fault is what the magazine printed. On SH8608, p37 and p121 were dirt
 and p104 was ruled a plate problem and kept.
+
+**AND A FOURTH OUTCOME IS THE COMMON ONE: NOT A MARK AT ALL.** Owner,
+2026-12-01, on SH11's four best candidates — *"none are user marks. leave."*
+The census had looked at every one of 184 pages and triaged 929 tiles, and
+the four it most wanted his eye on were a pencil-grey tick, a stroke through a
+caption's P, a ragged band that turned out to sit on the sheet's torn edge,
+and two lines on the order card that the log had called handwritten and are
+printed in the form's own cyan. **Nothing was retouched, and that is the
+census passing, not failing.**
+
+So say it in the report: *N pages looked at, M candidates, 0 user marks*.
+**A census's product is the guarantee, not the findings** — "no hand reached
+the PDF" is only worth something if somebody actually looked, and the one
+thing the report must never do is go quiet because it found nothing (r000's
+*silence does not distinguish nothing-found from not-looked-for*).
+
+**And the look is still the only instrument that could find one.** On this
+issue the 929-tile triage returned **HAND 0** while the page-by-page look at
+1600 px returned 43 findings, four of them worth his eye. A threshold with a
+print filter cannot see a hand mark in print-coloured ink; that is the whole
+reason this step says LOOK. The hit rate being zero does not make the look
+skippable, it makes it cheap insurance that was paid.
 
 **Hand over a crop, not a description.** Given page, mark and position for all
 three, the owner checked all three pages and found none of them; they are
@@ -1775,3 +1818,201 @@ five minutes.
 `-CreateDate="$NOW"` with no zone, so `pdfinfo` reads it two hours out; step 5
 here restamps it with the offset. The script's comment calls its stamp final —
 it is not.
+
+## THE PDF IS BUILT FROM COMMITTED STREAMS, NOT COMMITTED ITSELF — the pilot
+
+**Owner, 2026-11-21 and again 2026-12-02: the assembled PDF does not go into
+the repo.** What goes in is the per-page streams exactly as this step emits
+them, plus the OCR text layer; `generate.py` assembles the PDF and caches it.
+SH11 is the pilot. The reason is in memory `pdfs-built-not-committed`: 138 PDF
+blobs for 54 paths at ~90-100 MB each are essentially all of a 16 GB `.git`,
+and the rule *published PDFs are not re-made* exists only to hold that price
+down — at the cost that every correction made in the HTML never reaches the
+PDF's OCR layer.
+
+### What a rebuild actually needs, measured off this step's own scripts
+
+`assemble_pdf.py` takes a manifest whose every row is
+`<ocr_page.pdf> <kind> <image> <width> <height>`, and **swaps only the image**:
+the text layer is never touched. So the complete input set for a byte-faithful
+rebuild is, per page:
+
+| | where this step leaves it | what it is |
+|---|---|---|
+| the text layer | `<tmp>/.ocrcache/NNN.pdf` | the one-page tesseract PDF |
+| a bilevel stream | `<tmp>/.ocrcache/jbig2-t35/NNN.jb2` + `NNN.dim` | lossless JBIG2, 600 dpi, and its `w h` |
+| a contone stream | `<tmp>/.ocrcache/guetzli-qQ/NNN.jpg` | 150 dpi guetzli at the chosen Q |
+
+plus the page ORDER, and `TITLE`, `AUTHOR`, `CREATOR`, `ICC`, the chosen `Q`,
+and the metadata timestamps.
+
+### The layout, and it is `generate.py`'s contract — not a build's invention
+
+```
+issues/<ID>/pdf/
+  build.json        the descriptor (below)
+  ocr/NNN.pdf       the one-page OCR PDF, IMAGE STRIPPED
+  img/NNN.jb2       bilevel pages
+  img/NNN.jpg       contone pages
+```
+
+`build.json` carries the pages in order with each one's `kind`, stream name and
+`w`/`h`; then `title`, `author`, `creator`, `icc`, `quality`, `mode`,
+`bilevel_threshold`, and the tool versions (tesseract, jbig2enc, guetzli,
+pikepdf, exiftool). The dims go in the descriptor rather than in 158 `.dim`
+files.
+
+**AND THE OUTPUT INTENT'S PROFILE IS COMMITTED, not resolved from a brew path.**
+Both scripts used to take `ICC` from
+`/opt/homebrew/Cellar/ghostscript/*/share/ghostscript/iccprofiles/srgb.icc`, a
+version glob — while the repo already commits `tools/img/USWebCoatedSWOP.icc`
+and `AdobeRGB1998.icc`, which are the profiles the SEPARATION uses. The
+OutputIntent profile is **embedded in the PDF**, so a brew upgrade that moves or
+changes it changes the output with nothing saying so, and a rebuild years from
+now has no way to get the same bytes. It now lives beside the other two as
+`tools/img/sRGB_ghostscript.icc` (sha256 `eddaf344…f7d5`, ghostscript 10.05.1,
+2576 bytes), with the Cellar glob kept only as a fallback. `build.json` records
+the profile's sha256, not a path.
+
+The measured sizes, SH11: the usable stripped OCR set is **2.30 MB** across 184
+pages against **50.78 MB** of streams — and the UNSTRIPPED tesseract PDFs are
+**2.53 GB**, so the embedded 402 dpi raster is 99.9 % of them. Stripping is not
+an optimisation, it is the difference between a committable set and an
+impossible one. It was verified lossless by comparing `pdftotext -bbox` word
+boxes on all 184 pages.
+
+### THE STRIP IS A PLACEHOLDER, NOT A REMOVAL — and it is saved RAW
+
+Three forms were measured on SH11 and only one works:
+
+| form | size | outcome |
+|---|---|---|
+| delete the draw op and `/XObject` | 2.12 MB | **the assembler refuses it**: *"001.pdf has 0 images"* |
+| placeholder `/Im1`, re-saved compressed | — | 13,310 bytes differ in 924 runs — equal VALUES, re-encoded streams and reordered dictionary keys |
+| **placeholder `/Im1` (1×1 grey), saved RAW** | **2.30 MB** | **byte-identical** once the assembler is deterministic |
+
+Raw means `compress_streams=False`, `stream_decode_level=none`, object streams
+preserved — **and `deterministic_id=True` on the strip's own save as well**.
+Each stripped page otherwise carries its own random trailer `/ID`, 64 bytes a
+file. It never reaches the assembled PDF, so nothing downstream would notice —
+but it changes the COMMITTED bytes, and therefore the cache key, on every strip.
+Two strip runs are byte-identical on 184/184 pages with the flag. Determinism
+has to hold at every step that writes a file the key covers, not only at the
+one that writes the PDF. Re-saving compressed rewrites `/Length 220 /Filter /FlateDecode` as
+`/Filter /FlateDecode /Length 220` — same values, different bytes — under
+pikepdf 9.7 and 10.13 alike, so it is not a version artefact.
+
+**The 180 KB the full removal would have saved is not worth what it costs.**
+`assemble_pdf.py` swaps ONE named image and touches nothing else, and that is
+exactly why *the text layer is never touched* is true of it. A page with no
+image is not swappable, so the full-removal form needs the assembler to
+SYNTHESISE page content — widening its job from "replace one object" to
+"compose a page", on the one file whose integrity the whole OCR layer depends
+on.
+
+### AND THE ASSEMBLER MUST BE DETERMINISTIC, or none of this is true
+
+`out.save()` without `deterministic_id=True` lets qpdf write a **random `/ID`**
+into the XRef stream. MEASURED on SH11, 2026-12-02: re-running `assemble_pdf.py`
+unchanged on its own as-built manifest produced the same 52,794,406 bytes with
+**60 of them different**, all in the trailer `/ID`. So before this flag, **no
+rebuild from any inputs could reproduce any published PDF** — the cache-key
+promise above was false as written, and it was a gate on an untested claim that
+found it, not a review of the code.
+
+With the flag, unstripped and raw-stripped inputs both produce the same sha256
+and a third run reproduces it. Two consequences:
+
+- **The reference is the DETERMINISTIC build, not the file built before the
+  fix.** An issue adopting the pilot is rebuilt once with the fix, and that
+  rebuild is what the committed inputs reproduce. The difference is 60 bytes of
+  `/ID`: nothing a reader or a reviewer sees, so it does not re-open a review.
+- The step-5 `exiftool` stamp is still `date -r` on the output's own mtime, so
+  **the build records the timestamp it stamped** in `build.json` and the rebuild
+  re-stamps that value. Determinism of the assembly and determinism of the
+  metadata are two separate fixes; this is the second.
+- **AND THE STAMP IS TWO PASSES, WHICH MUST BE REPLAYED IN ORDER.** `exiftool`
+  bumps the second element of `/ID` once per pass, so the stamped file is
+  reproduced only by the script's own pass (no zone) followed by step 5's — one
+  pass alone lands one byte short of the file on disk. `build.json` therefore
+  records **both passes' exact argument lists**, not just the timestamp. Found
+  on SH11 while reproducing the reference from `pdf/` alone; a descriptor
+  carrying only the timestamp would have reproduced the assembly and failed on
+  the metadata, which is the harder failure to read.
+
+**STRIP THE IMAGE FROM THE OCR PDF BEFORE COMMITTING IT.** `tesseract … pdf`
+embeds the 402 dpi raster it read, and assembly throws that raster away — so
+committing it would commit the page image twice, once in a form nothing uses.
+Stripping is lossless for the text layer and needs no re-OCR, which matters
+because re-OCR'ing is exactly what *RE-CUTTING A PAGE MEANS RE-OCR'ING IT*
+warns costs a page's geometry. **Measure the stripped set before adopting this
+layout**: if it is not far smaller than the streams it sits beside, say so
+rather than committing it, and bring the number back.
+
+### The cache key, and why the timestamp is part of it
+
+`generate.py` keys its existing cache at `generate.py:1712` on
+`sha1(<input>) + <output basename>`. The new key is a sha1 over `build.json`
+and every file it names, in the descriptor's order. A page changing changes one
+stream, which changes the key, which rebuilds — which is the behaviour this
+step already demands of its own caches (*CACHED ON FRESHNESS, NOT ON
+EXISTENCE*, measured on SH09 p111, where a plain rebuild re-shipped a pen note
+the repair had removed).
+
+**But this script's metadata stamp is `date -r "$OUT"` — the output file's own
+mtime — so a rebuild cannot reproduce it.** The descriptor therefore records
+the timestamp that was stamped, and the rebuild stamps THAT, not `now`.
+Otherwise every rebuild differs in its metadata from the issue that was
+reviewed, and the owner's *"yes ok"* to rebuilt PDFs changing bytes was about
+encoder drift, not about the file silently re-dating itself on every site
+build.
+
+### What this does NOT license
+
+A retrofit of the 53 published issues, or a rewrite of git history. Each is its
+own decision needing its own argument (memory
+`published-pdfs-are-not-remade`, still true today). The pilot is the current
+issue and nothing else.
+
+## THE COVER CACHE IS KEYED ON TIME, AND TIME DOES NOT SAY WHAT AN IMAGE HOLDS
+
+`make_issue_pdf.sh:138` invalidates page 1 with `"$TITLE_PNG" -nt
+"$CACHE/${n}_150.png"` — a MODIFICATION-TIME comparison. It was put there for a
+real failure (a cover retouched after the last build never reaching the PDF,
+because the cache was keyed on existence alone), and it fixes that one. It does
+not fix the mirror case: **a cache that is NEWER can still hold the WRONG
+image**, and then the test says nothing at all.
+
+Two things make that reachable rather than theoretical:
+
+- **`:50` defaults `TITLE_PNG` to `$IN/title.png`, the SCANS directory**, while
+  the issue's real cover lives in the repo at `issues/<ID>/title.png`. The
+  branch below it guards the cover being ABSENT (and exits, correctly — *A
+  MISSING COVER IS AN ERROR, NOT A DEFAULT*, measured on SH8601). Nothing
+  guards the variable pointing at a DIFFERENT file than the cover the issue
+  just accepted.
+- Any later run of step 2 rewrites `NNN_150.png` for every page. Page 1 is only
+  spared by the `-nt` test, so the cover's survival depends on an ordering
+  between two files that different steps touch for different reasons.
+
+**SH11, 2026-12-02, as the builder reported it:** `title.png` was placed at
+11:16 and a step-2 run at 11:33 left `001_150.png` holding the derived page
+rather than the owner's cover. The cache was newer and wrong, the `-nt` test
+could not fire, and the ONLY thing that caught it was the mixed build's pixel
+comparison at `make_issue_pdf_mixed.sh:181`, which refused at 22.93 grey
+levels. A hand refresh fixed it. Without that second net the PDF would have
+shipped the old cover with the owner's retouch silently absent — and every
+verification would have passed, because the page would be the right size, the
+right codec and the right dpi.
+
+**So compare CONTENT, not time.** Store the sha256 of `TITLE_PNG` beside
+`001_150.png` and rebuild page 1 when it differs; or simply always regenerate
+page 1 from `TITLE_PNG`, which is one 1240×1754 page and costs nothing beside a
+184-page build. Keep the pixel refusal either way: it is the only check here
+that looks at what is actually in the file, and it is the one that worked.
+
+**And the general form, because this is the second time:** `RE-CUTTING A PAGE
+MEANS RE-OCR'ING IT` and `CACHED ON FRESHNESS, NOT ON EXISTENCE` both came from
+caches that were confidently stale. Freshness was the fix for existence; it is
+not the end of the series. A cache whose key cannot distinguish two different
+contents of the same path will eventually be asked to.

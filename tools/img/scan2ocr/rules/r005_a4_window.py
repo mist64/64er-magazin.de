@@ -97,6 +97,7 @@ its whole output file with only those pages.  The measurement cache here MERGES
 and the fit always runs over the whole issue.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -226,7 +227,10 @@ SRC_TRACED = "traced-edge"
 # than the flat fill it replaced.  So the reflection is bounded and the rest is
 # paper.  The constant below is the older process's, converted from its frame:
 # 1200 px @2400 dpi = 12.7 mm = 300 px here.
-FILL = os.environ.get("FILL", "paint")
+# FILL_ENV distinguishes "the operator said paint" from "the operator said
+# nothing", which `os.environ.get("FILL", "paint")` cannot.  See fill_for().
+FILL_ENV = os.environ.get("FILL")
+FILL = FILL_ENV or "paint"
 if FILL not in ("paint", "mirror"):
     raise SystemExit(f"r005b: FILL={FILL!r} -- expected 'paint' or 'mirror'")
 MIRROR_MAX_MM = 12.7
@@ -458,6 +462,47 @@ def sheet_box_of(page, gray):
     return [int(x0), int(y0), int(x0 + pw), int(y0 + ph)], finder, float(sc), cls
 
 
+def stamp_geometry(page):
+    """The master stamp's geometry fields as they stand right now, or None."""
+    st = MASTERS / f"{page:03d}.stamp.txt"
+    if not st.exists():
+        return None
+    txt = st.read_text(encoding="utf-8")
+    mc = re.search(r"^page-class\s+(.+)$", txt, re.M)
+    mb = re.search(r"sheet-box\s+(\d+) (\d+) (\d+) (\d+)", txt)
+    return {"page_class": mc.group(1).strip() if mc else "",
+            "sheet_box": [int(v) for v in mb.groups()] if mb else None}
+
+
+def source_fingerprint(page):
+    """A digest of WHAT a measurement of this page would be taken FROM.
+
+    A CACHED MEASUREMENT THAT CANNOT NAME ITS SOURCE IS NOT A CACHE, IT IS A
+    GUESS.  This record set is keyed on the page number alone, and `todo` used
+    to ask only whether a record and its .npz exist -- so a page re-mastered
+    after it was measured kept its old window and the re-cut silently applied
+    it.  MEASURED on SH11, 2026-11-25: 001, 002, 074 and 077 were re-mastered
+    at 04:12-04:32 and re-cut at 04:39 with their 03:44 windows; 074 and 077
+    were still trimmed as `'uncropped sheet'` against stamps that by then read
+    `A4 sheet`, and `fabricated` read 0.00 % everywhere, so the step's own
+    summary could not see it.  The builder caught it by reading the a4600
+    stamp's trim line against the master's page-class.
+
+    The stamp is the right thing to digest, and not a hash of the pixels: it is
+    this chain's record of everything that produced the master -- grade-sha,
+    field-sha, the traced box, the page class, the notes -- and `sheets600` is
+    written by the same run of 005, so a change that moves either artefact
+    moves the stamp too.  The sheet's byte size rides along to catch a
+    truncated or half-written file, which a stamp cannot see.
+    """
+    h = hashlib.sha1()
+    st = MASTERS / f"{page:03d}.stamp.txt"
+    h.update(st.read_bytes() if st.exists() else b"(no stamp)")
+    sheet = SHEETS / f"{page:03d}.png"
+    h.update(b"|%d" % (sheet.stat().st_size if sheet.exists() else -1))
+    return h.hexdigest()[:12]
+
+
 def measure(page):
     """Detect the wordmark and measure the page, from ONE read of the sheet."""
     src = SHEETS / f"{page:03d}.png"
@@ -475,7 +520,8 @@ def measure(page):
            "score": round(float(score), 4), "angle": ang, "bbox": bbox,
            "anchor": anchor_of(side, bbox), "finder": finder,
            "page_frac": round(float(pm.mean()), 4), "sheet_box": box,
-           "sheet_box_match": round(box_sc, 5), "page_class": page_class}
+           "sheet_box_match": round(box_sc, 5), "page_class": page_class,
+           "source_fp": source_fingerprint(page)}
     np.savez_compressed(CACHE / f"{page:03d}.npz", ii=ii, shp=np.array(shp))
     return rec
 
@@ -684,6 +730,37 @@ def mirror_cut(src, x0, y0, ow, oh, bw, bh, insert=False):
     return out, rep
 
 
+def fill_for(page, out_dir):
+    """Which fill this page gets -- the operator's word, else the page's own.
+
+    MIRROR IS A PER-PAGE RULING AND `FILL` IS A WHOLE-RUN SWITCH, so the
+    ruling used to survive only in whoever remembered to re-supply it.  A bare
+    re-cut repainted a mirrored page's bands white, wrote a stamp that no
+    longer mentioned mirror, and nothing anywhere said a decision had been
+    dropped -- the page simply went back to a fill that r005_masters_sheet.md
+    says is wrong for a full-bleed black advertisement.  MEASURED on SH11,
+    2026-11-25: the builder re-cut 184 pages and had to run them in two passes,
+    182 with the default and `74 77` with FILL=mirror, because a single bare
+    run would have silently undone recovery C on both.  It got that right by
+    remembering; the next person has nothing to remember it from.
+
+    So when the operator says nothing, a page that was last delivered MIRRORED
+    stays mirrored, and the step says so on the line.  The delivered stamp is
+    the record -- the same reasoning as source_fingerprint(), and durable where
+    an environment variable and a <tmp> cache are not.  `FILL=paint` set
+    explicitly still means paint: this reads the operator's silence, never
+    their instruction.
+    """
+    if FILL_ENV:
+        return FILL_ENV
+    prev = (out_dir or OUT_A4) / f"{page:03d}.stamp.txt"
+    if prev.exists() and "fill     MIRROR" in prev.read_text(encoding="utf-8"):
+        print(f"  p{page:03d} keeping MIRROR from its last delivery "
+              f"(FILL unset; pass FILL=paint to change it)", flush=True)
+        return "mirror"
+    return "paint"
+
+
 def cut(page, win, rec, out_dir=None):
     """Write the A4 page.  EXACTLY A4, and the window is NEVER clamped.
 
@@ -742,7 +819,7 @@ def cut(page, win, rec, out_dir=None):
     off = ow * oh
     if sx1 > sx0 and sy1 > sy0:
         off = ow * oh - (sx1 - sx0) * (sy1 - sy0)
-    if FILL == "mirror":
+    if fill_for(page, out_dir) == "mirror":
         out, fill_rep = mirror_cut(src, x0, y0, ow, oh, bwm, bhm,
                                    bool(win.get("insert")))
     else:
@@ -770,6 +847,12 @@ def cut(page, win, rec, out_dir=None):
              + (f"\n  trim     {win['trim']}" if win.get("trim") else "")
              + f"\n  window   {win['x0']} {win['y0']} {A4_W} {A4_H}  in the sheet"
                f"\n           {x0} {y0} {A4_W} {A4_H}  in the master"
+             # THE DELIVERED CUT NAMES THE MASTER IT WAS CUT FROM.  Without
+             # this, "is this window stale?" can only be asked of the cache,
+             # and a cache is exactly the thing that was wrong.  See
+             # source_fingerprint() and Verification check 5a.
+             + f"\n  source   {rec.get('source_fp') or '(not recorded)'}  "
+               f"-- the master this window was measured from"
                f"\n  alpha    {win['alpha_pct']:.2f}% of the window is not this "
                f"page (bed, prop, off-frame)"
                f"\n  fabricated {100.0 * fab:.2f}% of the delivered page lies "
@@ -928,8 +1011,29 @@ def main():
             m = re.search(r"^page-class\s+(.+)$", st.read_text(encoding="utf-8"),
                           re.M) if st.exists() else None
             r["page_class"] = m.group(1).strip() if m else ""
+    # AND A RECORD IS STALE WHEN THE MASTER IT WAS MEASURED FROM HAS MOVED.
+    # See source_fingerprint().  A record written before the fingerprint
+    # existed carries no `source_fp`, and it is ADOPTED rather than re-measured
+    # only when the two geometry fields it already holds still agree with the
+    # master's stamp -- page class and traced box are exactly what goes stale
+    # when a page is re-mastered, so a record that matches on both was taken
+    # from an equivalent stamp.  Anything else is re-measured.
+    for p, r in recs.items():
+        if r.get("source_fp"):
+            continue
+        cur = stamp_geometry(p)
+        if cur and r.get("page_class") == cur["page_class"] \
+                and list(r.get("sheet_box") or []) == (cur["sheet_box"] or []):
+            r["source_fp"] = source_fingerprint(p)
+    stale = [p for p in all_pages
+             if p in recs and (CACHE / f"{p:03d}.npz").exists()
+             and recs[p].get("source_fp") != source_fingerprint(p)]
+    if stale:
+        print(f"r005b: {len(stale)} cached measurement(s) are STALE -- the "
+              f"master has been re-made since: {stale}", flush=True)
     todo = [p for p in all_pages if p not in recs
-            or not (CACHE / f"{p:03d}.npz").exists()]
+            or not (CACHE / f"{p:03d}.npz").exists()
+            or p in stale]
     if todo:
         print(f"r005b: measuring {len(todo)} page(s) ...", flush=True)
         with Pool(JOBS()) as pool:

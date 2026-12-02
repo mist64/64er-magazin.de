@@ -36,11 +36,117 @@ numbers IS the program. So it does not stay as page text — it goes into
 | printed as | recreate | markup |
 |---|---|---|
 | Checksummer BASIC | `petcat -w<ver> -l <addr>` the transcription, keep the petcat text as `prg/<name>.txt` (house opener `;<name>.prg ==0801==`, plus `;version=` where the dialect is not V2) | `<pre data-filename="<name>" data-name="<Name>" data-checksummer="<1\|2\|3>"></pre>` — EMPTY; the generator tokenises the file and recomputes the sums for display |
-| MSE hex | decode the hex to the binary with `tools/mse.py`, write `prg/<name>.prg` | `<pre data-filename="<name>.prg" data-name="<Name>" data-mse=mse1></pre>` |
+| MSE hex | decode the hex to the binary with `tools/mse.py`, write `prg/<name>.prg` | `<pre data-filename="<name>.prg" data-name="<Name>" data-mse=mse1></pre>`, plus `data-mse-name="<PRINTED>"` where our file's name is not the one the plate's header prints |
 | A **monitor dump** (TEDMON, VC-20 monitor, C64 monitor) | assemble the bytes at their printed addresses, write `prg/<name>.prg` | `<pre>` carrying the dump **as printed** — not `data-mse`, which would render MSE's row format and addresses the magazine never set |
 | A dump in the **program's own format with a row sum** | same, and verify every row sum | as printed |
-| **A printed program the disk HAS, differing only in numbering, layout, line splits or truncation** | type the PRINT into the `<pre>`; ship the DISK file as a hidden download; add a German comment giving both numberings as FACTS and claiming no rule between them | as for Checksummer BASIC. MEASURED on SH10: `xlv 3.6` numbers 1–86 on disk against 10–860 in print, `datawandler v3.5` 1–115 against 10–1150, and four printed lines (135, 315, 355, 1115) correspond by nothing — so "renumbered by ten" is false and a comment that implied it would be checkable and wrong. No Futureteufelchen: the program is identical |
+| **A printed program the disk HAS, differing ONLY in numbering, layout, line splits or truncation** (anything more — different statements, control flow or output — is r300 case (e) and goes to the owner) | type the PRINT into the `<pre>`; ship the DISK file as a hidden download; add a German comment giving both numberings as FACTS and claiming no rule between them | as for Checksummer BASIC. MEASURED on SH10: `xlv 3.6` numbers 1–86 on disk against 10–860 in print, `datawandler v3.5` 1–115 against 10–1150, and four printed lines (135, 315, 355, 1115) correspond by nothing — so "renumbered by ten" is false and a comment that implied it would be checkable and wrong. No Futureteufelchen: the program is identical |
 | **A printed BASIC program the disk lacks** — the general row | `petcat` the transcription as above; there is nothing to compare against, so a second independent read replaces the round trip | as for Checksummer BASIC, minus `data-checksummer` where the print has no sums |
+
+### PACKED AND UNPACKED ARE TWO PROGRAMS: PUBLISH BOTH, MSE ON THE PRINTED ONE
+
+Owner, 2026-11-30: *"for packed vs. unpacked: have both on the page (OCR and
+checksum verify the print!), html carries MSE of the one in print, and other
+version is available as download, w/o MSE"*.
+
+The magazine sometimes prints a program PACKED — lines run together, remarks
+stripped, the listing shortened for the page — while the disk carries the
+unpacked working copy, or the reverse. Neither is a corruption of the other
+and neither is "the real one", so this is not case (d) and there is nothing to
+win silently.
+
+| | the version IN PRINT | the other version |
+|---|---|---|
+| where it goes | the `<pre>` in the article | `issues/<ID>/prg/`, offered as a download |
+| MSE markup | **yes** — `data-mse`, with the printed per-line checksums | **no** |
+| why | the printed checksums are a PROOF: the OCR reads the hex and the per-line sum proves the read, so this is the version whose every byte can be shown correct | nothing was printed for it, so MSE rows and sums rendered against it would be numbers the magazine never set |
+
+**The reason the printed one carries the MSE is the verification, not the
+precedence.** OCR and checksum together make the printed listing the one we
+can prove; the disk's version arrives already correct and needs no proof, and
+dressing it in MSE rows would manufacture exactly the evidence it does not
+have. Same argument as the monitor-dump row above, where `data-mse` is
+refused because it would render addresses the magazine never printed.
+
+**Both are on the page, and the page ranks neither.** No Futureteufelchen —
+nothing was repaired. Where the article's own prose points at one of them, say
+which in a German comment as a FACT, without a rule between them, exactly as
+the renumbering row does.
+
+MEASURED on SH11/133, where the ruling was made: the printed listing is the
+packed one, and the 1/87 aside quotes rows of it (`3769`, between `37E1` and
+`37E9`). The disk file is unpacked, so those rows are in sequence and the
+aside has nothing to act on — which is the case for publishing both rather
+than choosing.
+
+### A CHECKSUM SELECTS AMONG READINGS. IT DOES NOT CREATE ONE.
+
+The per-line sum is what makes a transcription provable, and that tempts the
+opposite use: solving for the byte that would make a failing row pass. **A
+value no reader has seen is not a reading, whatever arithmetic produced it.**
+
+MEASURED on SH11/133's packed listing, 2,272 rows, 2,270 of them proven by two
+independent readings that agree AND pass the sum. Two rows did not, and they
+are different cases:
+
+- **Row `21f1`, byte 8 `?f`.** Both readers saw `5f`; the glyph is **visibly
+  broken at the top**; `5f` fails the sum; of the 16 possible values exactly
+  **one**, `bf`, gives the printed `9a`, and a `b` missing its upper stroke is
+  what the damage looks like. **Acceptable** — damaged glyph, unique solution,
+  and the damage sits where the difference between the two readings lives.
+- **Row `34b1`.** Both readers agree on all eight bytes and the sum fails
+  (`61` against the printed `e3`). **Three** different single-glyph changes
+  would satisfy it. **The sum does not decide here**, and the only thing that
+  can is the glyph: byte 6's `a3` carries a mark exactly where a `d`'s
+  ascender would stand.
+
+So the gate, in three parts, all required:
+
+1. **the glyph is visibly damaged** — not merely inconvenient;
+2. **the sum's solution is unique**, or a targeted blind re-read of that one
+   glyph independently supports the candidate;
+3. **the record marks the byte as sum-derived**, never as read.
+
+**AND NAME THE OTHER HYPOTHESIS, BECAUSE IT IS OFTEN THE RIGHT ONE: the
+PRINTED SUM may itself be the misprint.** It is a number on the same plate,
+set by the same process, and *print errors stay as printed*. Where the glyphs
+read clean and only the sum disagrees, the row ships **as read**, the sum
+ships as printed, and the disagreement goes in the log — not a byte invented
+to reconcile them.
+
+**And a repair that passes the sum proves nothing.** On this listing **64
+rows passed their sum under two DIFFERENT repaired readings**. Only readings
+count; the sum ranks them.
+
+### A TRANSCRIBED FILE'S NAME IS OURS; A DISK FILE'S NAME IS THE DISK'S
+
+The corpus has `prg` names with spaces and odd punctuation — `c_ligatab b1_a`,
+`etiketten.comp  `, `p_computer g_g` — because those are **the D64 directory's
+own entries, preserved verbatim** (r120). A file WE create by transcribing a
+printed listing has no disk entry to preserve, so it takes a clean name:
+lower case, hyphens, no double spaces, and **distinct from the disk file it
+sits beside**. MEASURED on SH11/133: the disk's unpacked program is
+`prg/partner.prg`, so the printed packed one is `prg/partner-gepackt.prg` —
+not a space, and not a `p_`/`c_` prefix, which in this corpus means a disk
+name and would imply an entry that does not exist.
+
+**AND THEN THE MSE HEADER MUST STILL READ AS THE PLATE DID.** `generate.py`
+built the header `PROGRAMM : <name>` from `data-filename`, so a file of our
+own naming printed a program name the magazine never used —
+`PROGRAMM : PARTNER-GEPACKT` where the plate prints `PROGRAMM : PARTNER`. The
+file name is ours; **the header is the plate's**. `data-mse-name` now carries
+it, defaulting to `data-filename`, so only the files we invented a name for
+need the attribute.
+
+**THE SUMS, HOWEVER, STAY COMPUTED.** The rendered listing is a
+reconstruction FROM THE BINARY, not a facsimile of the typography — every MSE
+and Checksummer listing in this corpus has its sums recomputed for display,
+by design. So where a row ships AS READ against a disagreeing printed sum
+(`34b1` above), the page shows the sum our bytes make, and the disagreement
+lives in the proof file, the log and the marks census. **Printing the plate's
+sum beside bytes that do not make it would publish a row that fails the very
+check the format exists for**, and a reader typing it in would be stopped by
+it. The plate's authority is over what was printed, not over a derivation we
+perform.
 
 Two shapes SH8608 had that the rows above do not name, both of which became
 `prg` files under the general row: a **DATA loader with ONE total sum** (p79,

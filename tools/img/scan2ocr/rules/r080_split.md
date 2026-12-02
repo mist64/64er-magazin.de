@@ -48,7 +48,15 @@ For every `<h1>` block (each `<h1>` text ends with `[page-numbers]`):
 - **`64er.pages` meta** = the bracketed page numbers
 - **`64er.issue` meta** = the issue id passed in (or auto-derived from the
   directory name; e.g. `issues/8607/` → `7/86`). **A monthly is `M/YY`; a
-  SONDERHEFT is `Sonderheft N/YY` — never the directory name.** The auto-derive
+  Sonderheft is WHAT ITS COVER NUMBERS IT — never the directory name.** The
+  magazine changed scheme after 8/86, and the corpus follows it: `Sonderheft
+  N/YY` for SH8501–SH8608 (per year, which is why those directories are
+  `SH YYMM`), and a plain `Sonderheft N` from SH09 on (sequential, which is why
+  those are `SHNN`). MEASURED over the 19 published Sonderhefte, 2026-11-25:
+  `Sonderheft 1/85` … `Sonderheft 8/86`, then `Sonderheft 9`, `Sonderheft 10`,
+  `Sonderheft 11`. This file said `Sonderheft N/YY` flatly, which was true when
+  it was written and has been wrong for three issues; SH11's sub-agent followed
+  the corpus over the rule, and was right to. The auto-derive
   only understands `YYMM`, so a Sonderheft MUST be passed explicitly. This was
   shown only in the Usage example below, never stated, and SH8601 consequently
   shipped `SH8601` as its key for all 29 articles — the lone outlier against

@@ -269,6 +269,95 @@ SH8601's answer is above: **1, 2, 147, 148** (the folded A3 cover wrapper) and
 **149–152** (the bound-in Zahlkarte) are high quality; the other 144 pages are
 the interior stock.
 
+### BUT "HIGH" IS ONE PROFILE, AND AN ISSUE MAY HAVE TWO HIGH STOCKS
+
+`PAPER_CLASSES = ("high", "low")` and each class carries exactly **one**
+profile. That is a real limit, not an omission to be worked around: an issue
+whose good pages are two different stocks cannot be described by the map as it
+stands.
+
+SH11 is such an issue. Its eight `high_pages` are the cover leaf (1, 2, 183,
+184) and four bound-in cards (179–182), and measured on 10 × 10 mm unprinted
+windows they are not the same paper:
+
+| | p2 of unprinted stock | city-block from the built-in `W 201 195 188` |
+|---|---|---|
+| cover leaf (002, 183) | 239 219 209, warm | 83 |
+| cards (179–182) | 216 212 212, neutral | 56 |
+| the two high stocks from each other | — | **33** |
+
+(The interior `W 188 174 168` is 137 from the cover and 110 from the cards, so
+the two of them being lumped together as "high" was always the smaller error.)
+
+**So when the high side measures as two stocks, the choice put to the owner is
+three-way, and the third option is a change to this map:** one built-in `W` for
+all of them (`high` stays `null`); one measured `W` for all of them, and which
+one is part of the question; or the class splits, which needs a code change.
+**Do not quietly average the two** and do not present the first two as if they
+were the whole choice — 33 apart is a number, and whether it is visible is the
+owner's to see, which means a panel that puts one stock graded by the other
+beside itself graded by its own.
+
+### A PAGE WITH NO UNPRINTED WINDOW BORROWS ITS LEAF PARTNER'S W, AND SAYS SO
+
+A full-bleed page has no paper to measure: every white area on it is printed
+white, which carries ink. SH11's p001 and p184 are both such pages. Their `W`
+can only come from the other side of the same physical leaf — p002 and p183 —
+and that is sound, because it is one sheet of stock.
+
+What is NOT sound is letting the borrowed number look measured. **Any panel,
+table or log line carrying a borrowed `W` names the page it was borrowed from,
+at the place the number appears.** A measured value and an inherited one must
+not be indistinguishable to whoever is deciding from them; the inheritance is
+an assumption about the leaf, and the owner may know the leaf is coated on one
+side only.
+
+### AND A MEASURED W CAN LOSE TO THE BUILT-IN ONE. SHOW BOTH, LET THE OWNER LOOK
+
+The measurement tells you **what the stock is**. It does not tell you what to
+grade with. The anchor is a decision, and it is the owner's, made with the copy
+in hand.
+
+SH11, 2026-12-02: both measured candidates lost. The panels put the built-in
+`W 201 195 188` beside each stock's own 2nd-percentile white, at whole-page
+scale and with the cards' blue tint at 100 %, and the owner ruled *"left looks
+right"* — the built-in, on both the profile panel and the split panel.
+`paper.high` stayed `null` and nothing was re-rendered.
+
+The panel's own analysis had said the opposite in as many words: the built-in
+`W` **is** the washout, the card tint sitting 72 from white where the measured
+candidate put it at 96. That analysis was correct and it was not the answer.
+A grade that measures closer to the stock can still look wrong, and the owner
+had seen exactly the crop the number came from. **So never present a measured
+candidate as the conclusion with the built-in as the thing it corrects.**
+Present them as two readings of the same page, label which is which, and leave
+the ranking empty.
+
+Record the numbers anyway, in `issues/<ID>/reviewed/colour.txt`, including the
+candidate that lost. The next issue's builder needs to find the measurement and
+the ruling in the same place, and needs to see that measuring the paper is not
+the same act as choosing the anchor.
+
+### ORDER THE PANELS SO THE ELIMINATING QUESTION COMES FIRST
+
+SH11's option set was three-way — built-in for all the high pages, one measured
+`W` for all of them, or the high class split in two — and the panels were built
+in that order by subject rather than by what each could settle. The profile
+panel eliminated **both** measured candidates, which made the split panel moot
+the moment it was answered: option C only ever mattered if a measured `W` were
+being adopted.
+
+The split panel was not wasted — it is the record of a question that will come
+back on the next issue with two high stocks, and its asymmetry is a real finding
+(graded with the other stock's `W`, the cover leaf moved 6.9 city-block and 13 %
+of its pixels, the card **19.7 and 81 %** — the card is far more sensitive to
+the cover's white than the reverse). But it cost a render of three pages plus
+details to answer a question that was already closed.
+
+**So ask first the question whose answer can close a branch**, and say in the
+brief which branch each panel closes. Here that was simply: does anything
+measured beat what we already ship?
+
 ## The two variants, and why the suffix is not an insertion
 
 Step 005 exists in two **mutually exclusive** variants, chosen by the issue
@@ -673,6 +762,69 @@ that nobody later reads a clean margin as evidence about the copy.
   bed flood (`R+G > 300 AND B < 160 AND bright`) — that also matches ordinary
   warm paper, (215,174,154) passes it, which cost nothing where it was used but
   takes 6 % of the sheet out of the paper mask if reused here.
+- **…but the prop test belongs to the PAPER mask and nowhere else.** It was
+  also OR-ed into the two BED masks — `find_sheet()`'s flood and the bed drop —
+  and there the same false positives are not free. That mask decides what the
+  SHEET IS: the flood runs in from the frame through everything bed-like, and
+  whatever it fails to reach is the page. A test that also matches printed
+  orange therefore hands the flood a road into the paper. **MEASURED on SH11
+  p001**, the back cover: 109,566 px of its own orange ground (R 224 G 145
+  B 57, G−B 85, against the test's G−B ≥ 50 and lum ≥ 120) in the last 25 mm
+  alone were read as prop; the flood climbed the orange from the real bed at
+  the trim, and the detected foot fell from a level 298.8 mm to 295.2 at
+  x 140 mm, 279.0 at 160, 262.9 at 180 and 246.9 at 200. `trace()` dropped the
+  worst as outliers and fitted a line through what was left, which is the
+  −1.10 deg foot that sliced up to 3.3 mm of print off the fore-edge corner —
+  the corner `title_source_150.png` is cut from. **A tighter prop test cannot
+  fix it**: on SH09, the issue this rule was written on, `prop_mask` matches
+  179 interior components totalling 958k px of printed ink against three
+  frame-touching components totalling 2.9k px, R−G 38–86 for the ink against
+  38–68 for the prop-like, the hues on top of each other. So the prop came out
+  of both bed masks, and nothing is lost by it: the prop lies BEYOND the bed,
+  it is its own component and never wins the largest-component test,
+  `box_open()` is already there to stop a thin bridge annexing it (p151), and
+  everything outside the traced page is filled with paper white regardless.
+  A/B over all eight ink/bed pages, each levelled once and traced both ways:
+  six identical to the last digit, p002 moved 0.08 mm, and p001's foot went
+  from −1.10 to −0.06 deg with its right edge's worst error halved from 0.60
+  to 0.34 mm. 074 and 077 were identical too, so neither was rescued.
+- **And the backing is the prop's twin.** SH11's owner changed what lay under
+  the sheet partway through the scan: pages 003–072 are on the black bed (foot
+  5–35 DN), and from p126 the foot is a flat light **neutral grey**, 186 DN
+  fading to 133. At p128 it reads (167,174,173) — city-block **26** from
+  W(188,174,168), as deep inside the ball as the page's own margin. The foot
+  trace ran to the bottom of the frame and **44 pages matched no page class**;
+  the thumb-measured size spread went to 7.6 mm against an allowance of 10, on
+  pages whose 600 dpi box was fine. No threshold reaches it from either side:
+  `PAPER_DIST` cannot come down to 26 and still admit a lightly screened tint,
+  and `BED_LUM` cannot come up to 186 without eating the print. The separating
+  measurement is **R − B**, how *warm* a pixel is — the prop's test with a
+  different channel pair. MEASURED over seven grey-foot thumbs, percentiles
+  0.1 / 50 / 99.9: backing **−8 / −5 / −2**, paper **+12 / +25 / +44**. Nothing
+  lives between, so the threshold sits in a 14-level gap.
+- **And the test is a BAND on R − B, which is set at the bottom by a page that
+  is not backing at all.** The first cut was `|R − G| ≤ 8 AND R − B ≤ 5`, taken
+  from thumb medians, and it took **78.96 %** of p128's backing: part of the
+  same backing is GREEN-tinted, and at 600 dpi its `|R − G|` runs 7 at p50 and
+  **14 at p99.9**, so the rest fell back into the paper ball and seven more
+  pages matched no page class. Widening `|R − G|` is worse, because that is the
+  axis the bound-in **blue reply card** lives on — p180's stock reads `R − G`
+  −27 at p50, and at a bound of 10 the paper/bed finder loses it (16 usable edge
+  samples of 24 bands; 4 at 12). **A cool stock is not a backing.** `R − B`
+  alone separates all three, p0.1 / p50 / p99.9: backing **−12 / −5 / +3**, card
+  **−86 / −37 / +4**, paper **+12 / +25 / +44**. Hence
+  `BACKING_COOL_MIN`/`BACKING_WARM_MAX`, closed at both ends: at −16 the card
+  loses enough of its own near-neutral tail to land in a dead zone (paper
+  fraction 0.1227, above `FULLBLEED_PAPER_FRAC` so it keeps the paper finder,
+  with 6 usable edge samples to fit), and at −12 it reads 0.1394, the figure it
+  traced through before any of this. MEASURED at 600 dpi over the eight
+  grey-foot pages: **99.94–100 %** of the backing and **0.16–1.28 %** of paper,
+  and the latter cannot move a box, because an edge sample needs a row that is
+  `BODY_PAPER_FRAC` paper and the box is the min/max over rows.
+  Verified on the scans: p126 traced 213.3 × 304.9 *uncropped sheet* before and
+  209.3 × 297.4 *A4 sheet* after, while p010/p050/p090/p110 are unchanged to
+  0.1 mm. **Keep the black bed under the sheet** — this is a scanning habit the
+  tracer should not have to survive, and now does.
 - **A bed flood must not eat a photo.** p006's board picture bleeds into the
   torn edge and connects to the bed through its own black chips; an
   unconstrained connectivity pass erased a third of it. A component is dropped
@@ -1135,6 +1287,44 @@ The tolerance is per class because the evidence behind each is: ~145 pages for
 A4, four for the card, one for the cover leaf. Two interior pages fall outside
 every window — 007 and 117 — and both are trace failures rather than sizes this
 issue has; see *Known outliers*.
+
+### A SIZE IS NOT A SHAPE — the gate above cannot see a wedge
+
+The size gate reads the traced box's **extent**, and an extent has no opinion
+about whether the four lines that produced it form a rectangle. **MEASURED on
+SH11 p180**, the bound-in Zahlkarte: the paper/bed tracer put the left line at
++3.08 deg and the right at −6.64, i.e. **9.72 deg out of parallel**, and the
+wedge's own extent — 150.1 × 207.3 mm — sat comfortably inside the Zahlkarte
+window above. The gate passed it, nothing else looked, and the published master
+is a wedge: the right column of the order table (`= Gesamtpreis`) and the
+vertical *Postscheck-Zahlkarte* line are cut away.
+
+Why the tracer went wrong there is the backing's story again. The card is
+printed blue on white and the owner graded it `paper 250 (own paper)`, so its
+printed blue sits partly inside the paper ball — the card's bare paper is only
+the white strip at its left — and the paper mask found an edge in the middle of
+the printing. Its frame paper fraction, 0.139, is above `FULLBLEED_PAPER_FRAC`,
+so it kept the paper finder. Forced to ink/bed it gives 149.7 × 207.6 mm with
+every edge within 0.27 deg, which is the card.
+
+So a trace is now checked for **parallelism** as well as size, and a wedge is
+treated exactly like a box that matches no class — see `EDGE_DIVERGE_MAX` and
+`trace_page()`. The bound is on OPPOSITE edges and never on one edge's tilt,
+because a sheet's own tilt is real: it was guillotined at its own angle to the
+TYPE the page is levelled on, 0.14–1.12 deg on SH8601, so a limit on a single
+edge would fight the paper. A rectangle's opposite edges are parallel whatever
+the guillotine did, and levelling is a rigid rotation that cannot change that.
+Over SH11's 184 traced pages the widest divergence after p180 is 0.88 deg —
+p001's folded cover-leaf foot — and no paper/bed page exceeds 0.66, so the two
+populations do not touch and the bound is not fitted to a hair.
+
+**And the step had already said so, in writing, and nothing acted on it.** p180
+carried `PAPER MAP: the map calls this page HIGH quality, but the paper mask
+sees 0.139 of the frame as this issue's own paper`. That note is the
+cross-check between the owner's paper map and the photometry, and it was right.
+It stays a note — the map is the answer and this step does not overrule it —
+but a note that only a human can act on is exactly why the gate itself had to
+learn the shape.
 
 ## The grade — call the converter, render twice
 
@@ -1926,7 +2116,30 @@ PY
 #      p100 (control)            18.62                            peak  4.09
 #
 #    On the page box the two orientations agree within 0.1 deg per page, so the
-#    reading is real and not noise.  The STEP's number is the blind one: on the
+#    reading is not noise.
+#
+#    BUT AGREEMENT BETWEEN THE TWO ORIENTATIONS IS NOT INDEPENDENT EVIDENCE,
+#    and this paragraph used to say it was.  Rows and columns are the SAME
+#    projection-variance algorithm run twice over the same pixels; they share
+#    their failure mode, so a strong non-type structure -- a dashed
+#    perforation, a dense block of vertical type, the card's own cut edge
+#    inside the box -- can carry both.  MEASURED on SH11 p180, 2026-11-25:
+#    check 3 read +0.32 and rot90 +0.34, agreeing beautifully, while the TYPE
+#    on that card is at +0.110 deg.  That number is the median of the twelve
+#    horizontal rules of its order table, each spanning 104-112 mm, range
+#    +0.099 to +0.139, with p181 run through the identical fitter as a control
+#    at +0.005 (five rules) and 179/182 at -0.002 and +0.030.  The card carries
+#    vertical type down its whole length and a dashed perforation, which is
+#    what the projection found.
+#
+#    SO A NON-ZERO READING HERE IS SETTLED ON PRINTED STRAIGHTS, never on the
+#    two orientations agreeing -- the rule for that is already in this file
+#    under TWO PRINTED STRAIGHTS THAT AGREE ARE A SCAN ROTATION.  Fit the long
+#    printed rules, quote how many and their spread, and run a known-level page
+#    through the same fitter in the same breath.  SH11 p180 at +0.11 deg is
+#    0.29 mm of drift across a 150 mm card: measured, recorded, and ACCEPTED
+#    without a re-level, because re-levelling costs a 2400 dpi re-run and an
+#    override to buy back a third of a millimetre.  The STEP's number is the blind one: on the
 #    p164 canvas the ink threshold is 81.7 covering 49.5 % of the crop, 99.9 % of
 #    it below lum 40 -- the step levelled on the bed's outline, not on the type.
 #
@@ -2027,8 +2240,28 @@ PY
 #     trim, inside the 6 mm band.  This rule used to account for "the printed
 #     footer rule, 5-6 mm inside the trim" on SH8601 only, so a whole issue of
 #     correct pages read as a finding.  Crop one page's foot to confirm the
-#     shape, then move on.  What is NOT explainable this way is dark WITH prop,
-#     which is bed or the prop shadow, and that is the finding this check is for.
+#     shape, then move on.
+#
+#     AND "DARK WITH PROP" IS NOT THE DISCRIMINATOR EITHER -- this rule used to
+#     end by saying that dark WITH prop is bed or the prop shadow.  On a
+#     full-bleed COLOUR page both are print and zero was never available.
+#     MEASURED on SH11 p001, the back cover, 2026-11-25: the foot band reads
+#     0.193 % dark and 2.326 % prop, and every pixel of both is ink -- the dark
+#     is the photo's blue, the prop is the yellow lettering of the "Alle
+#     Programme ... Diskette" banner that runs to the trim.  Since b12bb1f3
+#     that yellow is no longer treated as bed by the tracer, but it still
+#     answers prop_mask here, because this check asks the colour question.
+#
+#     WHAT SEPARATES THEM IS DEPTH, NOT COLOUR.  Bed comes in from the TRIM, so
+#     if a line let bed through it is in the outermost fraction of a
+#     millimetre; print that reaches the trim sits inboard of it.  So profile
+#     the band by depth instead of counting it.  On p001, by depth from the
+#     foot: 0-0.51 mm ZERO dark px, 0.51-1.02 zero, 1.02-1.99 zero, 1.99-3.98
+#     zero, and 3.98-5.97 mm 457 px at mean 39/49/55 -- blue-leaning, only 72
+#     of them neutral.  Nothing at all in the outer 4 mm, which is where bed
+#     would be and the only place it could be.  That reading closed p001 after
+#     its foot line moved outward by about a millimetre; a count alone could
+#     not have, and neither could the colour test.
 
 # 4b. AND NO PRINT WENT WITH IT.  Check 4 asks whether any bed SURVIVED.  This
 #     one asks the opposite question, which nothing asked until SH09: how much
@@ -2061,6 +2294,19 @@ PY
 #     the second unrunnable check of control's in one day.  What the trace
 #     object really carries is below.
 #
+#     AND IT MUST ASK trace_page(), NOT level_and_trace().  The two differ on
+#     exactly the pages this check matters on: when a paper/bed trace is
+#     refused and the INK/BED RETRY lands a box, `level_and_trace(page)`
+#     returns the REFUSED trace, so the check measures a page nobody published.
+#     MEASURED on SH11 p180, 2026-11-25: 4b reported `box 124.4 x 206.7 mm,
+#     dropped inside 0.00 mm2`, where 124.4 is the median width of the crossed
+#     wedge lines and the published card is 149.7 mm from the ink/bed trace.
+#     The check had been wrong this way since trace_page() was written and
+#     nothing saw it, because until that day no page had ever been rescued --
+#     a check cannot be wrong about a case that has never occurred, and that is
+#     not the same as being right.  Found by the builder reading the figure and
+#     not recognising the box.
+#
 #     AND THE PAGE IS A QUADRILATERAL, NOT A RECTANGLE.  `t.xl`/`t.xr` are
 #     per-ROW arrays and `t.yt`/`t.yb` are per-COLUMN arrays, so "inside the
 #     page" is the INTERSECTION of both conditions. Control's first attempt did
@@ -2075,7 +2321,7 @@ pages = [int(a) for a in sys.argv[1:]] or [int(f[:3]) for f in sorted(os.listdir
                                            if f.endswith(".stamp.txt")]
 bad = []
 for page in pages:
-    t = R.level_and_trace(page)                      # read-only; writes nothing
+    t = R.trace_page(page)                           # read-only; writes nothing
     keep = np.asarray(t.keep, dtype=bool)
     H, W = keep.shape
     rows_i, cols_i = np.arange(H)[:, None], np.arange(W)[None, :]
@@ -2117,6 +2363,21 @@ assert not bad, (
 # ANYTHING on the strength of this check, compare the two renders through the
 # stamp's `sheet-box` offset with a control window -- the method and the trap
 # are in r006, AND NO PICTURE SHIPS WITH A HOLE PUNCHED IN IT.
+#
+# AND WHEN IT FIRES ON PRINT IN THE BUND, MEASURE THE TRIM INSTEAD OF TRUSTING
+# IT.  The drop takes a dark area of print that bleeds off an edge WHOLE, and
+# on a wrapped cover that area lies in the Bund, which 005b trims away -- so
+# the figure can be real and the harm still nil.  "Can be".  MEASURED on SH11
+# p001, 2026-11-25: 4b reports 35.98 mm2 against the 15.0 margin, and 33.91 of
+# it is ONE component at x 2.5 mm, y 157.6 -- the back cover's wrap beyond the
+# spine text, already ruled print.  What makes it harmless is that the re-cut
+# trims 333 px = 14.1 mm off that edge, and THAT is a number to read off the
+# a4 stamp and compare against the component's own x, never a standing fact:
+# it was 312 px an hour earlier, because the window is re-measured whenever
+# the master moves.  SH11's whole population, recorded as this rule asks: 074
+# and 077 at 0.00, 180 at 0.30, 002 at 0.88, p001's remainder at 2.07.  The
+# margin stays at 15.0, and this is the check WORKING -- it fired, a human
+# looked, and the finding was explained instead of waved through.
 PY
 
 # 5. THE STAMP: every master names the grade that made it, and it is the CURRENT

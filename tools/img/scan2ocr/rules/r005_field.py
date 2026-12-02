@@ -195,6 +195,34 @@ MIN_PIX = 400
 # ink bias every one of them carries is regressed out rather than selected away
 # -- see (3) in the docstring.
 PAPER_PCT = 85
+# --- A BLOCK THAT IS ALL INK HAS NO PAPER IN IT, AND REPORTS THE OPPOSITE ---
+# MEASURED on SH11 p050/p090/p110.  The rubric banner at the head of nearly
+# every page of that Sonderheft is solid black across the full width, and the
+# block row that lands on it reports ink 0.000 and a "paper" of 0.21-0.26 of
+# the page's own level.  Both numbers are wrong in the same way and for the
+# same reason: `ink` below is the share of the block under ITS OWN near-top
+# level, so a block whose near-top level is itself ink has nothing under it --
+# the coverage reads zero, and the brightest PAPER_PCT of the block is black.
+#
+# The ink covariate cannot rescue it, because the covariate is told there is no
+# ink.  The fit then has nowhere to put the darkness but the row term, and
+# since the profiles are monotone outward from the page centre by construction,
+# one crushed row at 8.5 mm came out as a top gain of 1.692 flat from 0.5 to
+# 8 mm with a cliff between 12 and 20 -- a correction that would have lifted B
+# by up to 69 % across the head of every page in the issue.  It is NOT paper
+# browning and no profile shape can be read off it.
+#
+# So the block is dropped outright when its paper reading cannot be paper.  The
+# reference is the page's own BLOCK_PAPER_REF_PCT percentile of block paper, so
+# it needs no anchor from outside this function, and the threshold sits in a
+# gap that is wide and nearly empty.  MEASURED per mono page, of 3975 blocks:
+# 34-38 fall below 0.70 -- the banner row, 53 columns of it minus the ones the
+# masthead breaks -- and only 3 more lie between 0.70 and 0.85, while the
+# genuinely browned edge blocks read 0.88-0.94.  A colour page drops more (p068
+# drops 569) and should: a full-page illustration has large areas with no paper
+# in them at all, and they were being read as very dark paper.
+BLOCK_PAPER_REF_PCT = 75
+BLOCK_PAPER_MIN_FRAC = 0.75
 # A pixel is INK, for the purpose of the coverage figure, if its luminance is
 # this far below the block's own near-top level (its 97th percentile).  70 DN
 # is well below any tint and well above the paper's own grain.
@@ -350,6 +378,16 @@ def block_stats(t):
             ink[j, i] = k0 / float(n)
             k = min(n - 1, int(PAPER_PCT / 100.0 * n))
             paper[j, i] = rc[k] / float(n - k)
+
+    # Drop the blocks whose "paper" cannot be paper -- see BLOCK_PAPER_MIN_FRAC.
+    # They leave as NaN in both arrays, which is the same state a block below
+    # MIN_PIX is already in, so nothing downstream meets a new case.
+    lumb = paper @ R.FIELD_LUM
+    ref = np.nanpercentile(lumb, BLOCK_PAPER_REF_PCT) if np.isfinite(lumb).any() else np.nan
+    if np.isfinite(ref):
+        dead = lumb < BLOCK_PAPER_MIN_FRAC * ref
+        paper[dead] = np.nan
+        ink[dead] = np.nan
     return paper, ink, cnt
 
 
@@ -378,7 +416,7 @@ def measure_page(page):
     not a warning.
     """
     try:
-        t = R.level_and_trace(page).locate()
+        t = R.trace_page(page)
     except PageFailed as exc:
         return page, None, str(exc)
     except Exception as exc:                       # a scan this step cannot read

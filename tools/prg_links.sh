@@ -40,8 +40,35 @@ mkdir -p "$OUTPUT_DIR"
 # Create del subdirectory for deleted files
 mkdir -p "$OUTPUT_DIR/del"
 
-# Process each D64 file
+# WHICH SIDE EACH NAME CAME FROM, AND WHAT A COLLISION WAS RENAMED TO.  The
+# HTML below is generated from the DISK LISTINGS, not from the files on disk,
+# so a rename here has to be visible there or prg.txt points at a name that
+# does not exist.  Both maps are temporary and never reach the issue.
+OWNER_MAP=$(mktemp)      # side <TAB> stem
+RENAME_MAP=$(mktemp)     # side <TAB> old stem <TAB> new stem
+trap 'rm -f "$OWNER_MAP" "$RENAME_MAP"' EXIT
+
+# SIDE labels a disk, and is used only to disambiguate a name that is a
+# DIFFERENT file on two sides.  It comes from the IMAGE'S OWN NAME when that
+# ends in a letter -- SH11A.D64 -> a, SH11B.D64 -> b -- and from the argument
+# position otherwise.  Taking it from the position alone was wrong and was
+# caught by running the two disks in the other order: the names stayed
+# editor_a and editor_b while their CONTENTS swapped, which is the same defect
+# as the silent overwrite, one step quieter.
+side_of() {
+    local stem letter
+    stem=$(basename "$1"); stem="${stem%.*}"
+    letter=$(printf '%s' "${stem: -1}" | tr 'A-Z' 'a-z')
+    case "$letter" in
+        [a-z]) printf '%s' "$letter" ;;
+        *)     printf '%s' "${SIDES[$2]:-$2}" ;;
+    esac
+}
+SIDES=(a b c d e f g h)
+SIDE_IDX=0
 for D64_FILE in "${D64_FILES[@]}"; do
+    SIDE=$(side_of "$D64_FILE" "$SIDE_IDX")
+    SIDE_IDX=$((SIDE_IDX + 1))
     echo "Processing $D64_FILE..." >&2
 
     # Create temp directory
@@ -128,20 +155,42 @@ for D64_FILE in "${D64_FILES[@]}"; do
             keep_txt=false
         fi
 
-        # Check if less than 3 content lines AND contains 'sys' followed by
-        # a number, optionally preceded by whitespace and/or '('. petcat
-        # renders the SYS token as "sys" and BASIC stubs come in both
-        # "sys 2061", "sys2061" and "sys(2061)" flavors -> all are boot
-        # stubs in front of a machine-language body, i.e. the printed
-        # listing is the MSE hex dump, not the petcat output.
+        # A SHORT PROGRAM THAT CALLS SYS IS A BOOT STUB ONLY IF IT JUMPS INTO
+        # ITSELF.  This read "fewer than 3 lines and a sys" as "machine code
+        # with a stub in front, so the printed listing is the MSE dump".  It is
+        # not: a one-liner that SYSes into the ROM is a BASIC program the
+        # magazine printed to be TYPED IN.  MEASURED on SH11: s-grafic-calc_d,
+        # s-grafic-calc_g, s-teil3 and s-teil5 are one-line loaders calling
+        # SYS(57812) and SYS62957 -- SETNAM and LOAD in the KERNAL -- and p009
+        # prints them for the reader to type.  All four went out as raw PRG and
+        # had to be moved back to .txt by hand.
+        #
+        # The discriminator is the target, and the file states it: a boot stub
+        # jumps to a body INSIDE the loaded extent [load, load+len-2]; a call
+        # to the ROM, or to an ML file loaded separately, points outside it.
+        # Both halves are measured below, so the test is the same one either
+        # way round.
         if [ "$keep_txt" = true ] && [ ${#content_lines[@]} -lt 3 ]; then
+            _start=$(( $(xxd -p -l 2 "$prgfile" | sed 's/\(..\)\(..\)/0x\2\1/') ))
+            _size=$(stat -f%z "$prgfile" 2>/dev/null || stat -c%s "$prgfile")
+            _end=$(( _start + _size - 2 ))
+            _outside=""
             for line in "${content_lines[@]}"; do
-                if [[ $line =~ sys[[:space:]\(]*[0-9]+ ]]; then
-                    # Found sys with number, not a real BASIC program
-                    keep_txt=false
-                    break
-                fi
+                for _t in $(printf '%s\n' "$line" \
+                            | grep -oE 'sys[[:space:](]*[0-9]+' \
+                            | grep -oE '[0-9]+'); do
+                    if [ "$_t" -ge "$_start" ] && [ "$_t" -le "$_end" ]; then
+                        keep_txt=false        # jumps into its own body: a stub
+                        _outside=""
+                        break 2
+                    fi
+                    _outside="$_outside $_t"
+                done
             done
+            if [ "$keep_txt" = true ] && [ -n "$_outside" ]; then
+                printf "      (sys%s is outside \$%04X-\$%04X, so this is a BASIC program calling someone else's code, not a boot stub)\n" \
+                       "$_outside" "$_start" "$_end" >&2
+            fi
         fi
 
         # Keep txt or prg, move the other to del
@@ -172,9 +221,48 @@ for D64_FILE in "${D64_FILES[@]}"; do
         fi
     done
 
-    # Move remaining files (the kept ones) to parent directory.
+    # A NAME THAT EXISTS ON BOTH SIDES IS NOT OVERWRITTEN IN SILENCE.
+    # `mv ./* ..` let the second disk's file replace the first's whenever the
+    # two sides used the same name, and said nothing.  MEASURED on SH11: side
+    # A's "editor" (p065's MESSAGES editor, 2714 B) and side B's "editor"
+    # (p156's Lauftext editor, 1998 B) are different programs and only B's
+    # survived -- found by hand, not by this script.  The SH8607 harvest asked
+    # for a collision line and it was never written.
+    #
+    # NEITHER SIDE KEEPS THE BARE NAME.  Letting the first disk keep it makes
+    # the meaning of "editor" depend on the order the disks were passed in, and
+    # a re-run with the arguments swapped would silently point the same name at
+    # the other program.  Both become <stem>_<side>, so the collision is
+    # visible wherever the file is named and cannot change meaning later.
+    # Identical on both sides is normal, and quiet.
     # Use ./* so filenames starting with - aren't treated as mv options.
-    mv ./* .. 2>/dev/null
+    for _f in ./*; do
+        [ -e "$_f" ] || continue
+        _b=$(basename "$_f")
+        _stem="${_b%.*}"; _ext="${_b##*.}"
+        if [ "$_stem" = "$_b" ]; then _ext=""; fi
+        if [ -e "../$_b" ]; then
+            if cmp -s "$_f" "../$_b"; then
+                printf "    %-18s identical on both sides, keeping one\n" "$_b" >&2
+                rm -f "$_f"
+                continue
+            fi
+            _prev=$(awk -F'\t' -v s="$_stem" '$2==s{print $1; exit}' "$OWNER_MAP")
+            if [ -n "$_prev" ]; then
+                _pnew="${_stem}_${_prev}"
+                mv "../$_b" "../${_pnew}${_ext:+.$_ext}"
+                printf '%s\t%s\t%s\n' "$_prev" "$_stem" "$_pnew" >> "$RENAME_MAP"
+            fi
+            _new="${_stem}_${SIDE}"
+            mv "$_f" "../${_new}${_ext:+.$_ext}"
+            printf '%s\t%s\t%s\n' "$SIDE" "$_stem" "$_new" >> "$RENAME_MAP"
+            printf "  COLLISION: \"%s\" is a DIFFERENT file on side %s and side %s; kept as \"%s\" and \"%s\"\n" \
+                   "$_stem" "$_prev" "$SIDE" "${_stem}_${_prev}" "$_new" >&2
+            continue
+        fi
+        printf '%s\t%s\n' "$SIDE" "$_stem" >> "$OWNER_MAP"
+        mv "$_f" ".." 2>/dev/null
+    done
     cd ../..
 
     # Clean up tmp directory
@@ -185,7 +273,10 @@ echo "Generating HTML..." >&2
 
 # Generate HTML for all D64 files and write to prg.html
 {
+    HTML_SIDE_IDX=0
     for D64_FILE in "${D64_FILES[@]}"; do
+        SIDE=$(side_of "$D64_FILE" "$HTML_SIDE_IDX")
+        HTML_SIDE_IDX=$((HTML_SIDE_IDX + 1))
         # Add comment with D64 filename
         echo ""
         # PROVENANCE IS THE DIGEST, NOT THE PATH (r120).  Written here rather
@@ -206,6 +297,15 @@ echo "Generating HTML..." >&2
 
                 # Convert "/" to "_" for filesystem
                 filename_alt="${filename//\//_}"
+
+                # ...and apply the collision rename, or this entry names a
+                # file that is no longer there under that name.
+                _ren=$(awk -F'\t' -v s="$SIDE" -v n="$filename_alt" \
+                            '$1==s && $2==n{print $3; exit}' "$RENAME_MAP")
+                if [ -n "$_ren" ]; then
+                    echo "<!-- ${filename}: this name is a DIFFERENT file on each side; this is side ${SIDE}'s -->"
+                    filename_alt="$_ren"
+                fi
 
                 found=false
 

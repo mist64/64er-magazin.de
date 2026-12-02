@@ -781,7 +781,7 @@ least disturbed — and decide:
 
 | what the edges show | binding |
 |---|---|
-| ONE sheet per frame; black bed visible on **both** sides; **no facing half**; no fold; no clip holes; gutter edge a **torn fringe**, fore edge a **flush cut** | `sheet` |
+| ONE sheet per frame; **no facing half**; no fold; no clip holes; gutter edge a **torn fringe**, fore edge a **flush cut**. Bed beyond the gutter; **bed on the fore-edge side is usual but NOT required** -- see below | `sheet` |
 | TWO printed halves in one frame, a **fold** or gutter shadow down the middle, or **clip holes** along one edge | `spread` |
 
 MEASURED, and it is not a close call either way: SH8606's leaf 100/101 reads one
@@ -790,6 +790,21 @@ clip holes, no fold, gutter a torn fringe (verso right, recto left — the same
 side as SH8601), fore edge flush — `sheet`, and the owner confirmed `sheet` from
 the copy. SH8608 the same. Every Sonderheft so far is `sheet`; the monthlies
 8609-8611 are `spread` and show the fold.
+
+**BED ON BOTH SIDES IS AN ACCIDENT OF A CENTRED SHEET, NOT A REQUIREMENT.** This
+table asked for "black bed visible on **both** sides" until 2026-11-24, when
+SH11's leaf 092/093 showed one of each. MEASURED on the raws, mean luminance
+over the middle half of the page: p093 has bed down both margins; **p092 has
+none on its fore-edge side** -- its left 40 columns mean 180.7, which is paper,
+against 32.4 on the right, and the only columns reading under 60 are 4976-5039.
+The sheet was laid off-centre, so its fore edge runs past the frame. SH10 p101
+reads the same. None of that bears on how the issue was bound, and the clause
+survived only because every leaf read before it happened to be centred.
+
+**The discriminating signals are the facing half, the fold, the clip holes and
+the torn-fringe/flush-cut pair** -- all four unambiguous on SH11, which is
+`sheet`. So do not escalate a leaf to the owner, and do not reach for the other
+variant's edge maths, because one margin shows paper instead of bed.
 
 **Write it into the descriptor yourself and say in LOG.md which leaf you read
 and what its four edges showed.** r000 still forbids copying the previous
@@ -1563,6 +1578,16 @@ and the pipeline's status is `bash`'s. So the recipe's own pass condition
 passed on a broken run. The lane line is the evidence; its absence is the
 failure.
 
+**AND A SCRIPT PIPED ON STDIN CANNOT USE `multiprocessing` ON macOS.** Python
+there starts workers with **spawn**, which re-imports `__main__` in the child —
+and a script fed on stdin has no importable `__main__`, so the child cannot be
+built and the parent waits for a worker that will never report. It does not
+raise; it **hangs**, which reads like a slow step rather than a broken one.
+MEASURED on 8702. Any step that fans out over pages or lanes is **run from a
+file**, never heredoc'd into the interpreter. `fork` would have worked and is
+not the default any more, so a recipe that ran on an older machine is not
+evidence that it still does.
+
 ### A CHECK IS RUN BOTH WAYS BEFORE IT SHIPS
 
 Against a file you know is **good**, and against one you know is **bad**. Not
@@ -1705,6 +1730,41 @@ When the completion notification arrives:
    + suggested next action (commit / re-dispatch / decision needed).
 
 ## Commit & staging discipline (MANDATORY)
+
+### A STEP'S CODE CAN CHANGE UNDER A RUNNING STEP, AND WHO NOTICES IS THE BUILDER
+
+**When you commit a change to a step's code, say in the hand-over whether a
+running instance of that step is affected.** Control changed `r005_field.py`
+and `r005_masters_sheet.py` and committed (`49050f02`) at 00:15:14 on
+2026-11-25, four minutes into SH11's 005 sweep, having reasoned that Python
+loads a module once at start so a running sweep cannot see an edit. **That is
+false for this chain.** The sweep is one interpreter PER PAGE through `xargs`,
+so every page started after the commit reads the new file: the run splits in
+two at a line nobody wrote down, and only the builder who started it knows
+where the line falls.
+
+The SH11 builder caught it, worked out the exposure itself -- exactly one page,
+p001, in flight at the moment of the commit -- and logged it. That is the right
+response, and the reason it was cheap is that the diff only touched pages whose
+first trace had already failed.
+
+So, both ways:
+
+- **Control**, committing a tool: name the step, say whether a run of it is
+  live, and state what a split run would differ in. If the change can alter a
+  page that currently succeeds, say so and ask for the run to be restarted
+  rather than hoping.
+- **The builder**, receiving one: you know the start time and the shape of the
+  run. Work out which pages fall either side, say so, and re-run the ones that
+  need it. A run that cannot be split cleanly gets restarted, and that is a
+  cost control pays for committing mid-run, not an argument for leaving the
+  fix out.
+
+**And the general shape:** a long step is not atomic just because one command
+started it. `nohup`, `xargs`, a `Pool`, a shell loop and a single long-lived
+process all behave differently when the file on disk changes underneath them,
+and the only person who knows which one is running is the one who ran it.
+
 
 Two real incidents on the 8608 build trace to loose staging:
 a rename-only commit that silently dropped four files' content edits
@@ -1913,6 +1973,20 @@ whether it is rejected. If the test for X also accepts not-X, a page that
 "gains X" may have gained not-X, and the sweep will argue confidently for
 reverting a fix.
 
+**AND THE SAME TEST CHANGES PRICE WHEN IT CHANGES JOB.** SH11, 2026-11-25:
+`prop_mask` asks "is this the yellow prop under the sheet?", and it was used in
+two places. In the PAPER mask its false positives are free — printed orange is
+not paper either, so mistaking one for the other costs nothing. OR-ed into the
+BED mask it decides what the SHEET IS, and there the same false positives let
+the flood climb a page's own full-bleed orange from the trim: p001's detected
+foot collapsed by up to 61 mm and the master lost 3.3 mm of print at the
+fore-edge corner. The test never changed; the question it was answering did.
+
+So when a predicate is reused, **re-price its errors for the new question**:
+name what a false positive does HERE, not what it did where the test was
+written. A mask that merely excludes is cheap; a mask that defines the thing
+being measured is not.
+
 ### AND A BEFORE/AFTER WINDOW MUST NOT BE DERIVED FROM WHAT CHANGED
 
 The same sweep measured bed-coloured pixels **within 2 mm of the bed the drop
@@ -1926,6 +2000,68 @@ rises 44,329 → 47,177, the opposite direction.
 touch.** A window defined by the altered quantity reports the change as
 improving whatever it worsened, and the sign of the error is the convenient
 one.
+### AND A GATE THAT READS A SUMMARY IS BLIND TO WHAT THE SUMMARY THREW AWAY
+
+MEASURED, SH11, 2026-11-25. 005's size gate asks whether a traced page is one
+of the sizes this issue actually has, and it reads the traced box's **extent**.
+Four lines in any arrangement have an extent. p180's tracer put the bound-in
+card's left line at +3.08 deg and its right at −6.64 — 9.72 deg out of parallel
+— and that wedge measured 150.1 × 207.3 mm, a Zahlkarte to within a millimetre.
+The gate passed it, and the master shipped cut on the slant with the right
+column of the order table clipped away.
+
+**Nothing was broken.** The gate asked the right question about the right
+object and got a correct answer: the extent really was 150 × 207. What it
+cannot do is tell that shape from the rectangle sharing its extent, because the
+summary it reads — two numbers — has no room for the difference. This is not
+the fifth above, which measures a neighbouring object, nor the sixth, which
+asks a question the change has already settled. This one measures the right
+thing through a lens that cannot see the failure, and reports green in perfect
+honesty.
+
+So when a check reduces a structure to a number, **name what the reduction
+discards and ask whether a defect can live there.** A size does not carry a
+shape. A total does not carry a distribution. A page count does not carry which
+pages. A byte-identical artefact does not carry whether it was rebuilt.
+
+**And the giveaway, in hindsight, was that the step already held the missing
+dimension.** Every page's log line prints its four edge tilts; p180's said
+`edges L +3.08 R -6.64` in plain sight in the sweep log, and the step's own
+PAPER MAP cross-check had flagged the page as well. A quantity that is measured
+and published but never gated is a defect waiting for somebody to scroll past
+it — if it is worth printing, say what value of it is wrong.
+
+### AND A CHECK IS UNTESTED UNTIL ITS CASE ACTUALLY OCCURS
+
+SH11, 2026-11-25. In one night, five checks and one tool mask were found
+wrong, and **not one of them had been broken by a change.** Each was waiting
+for the first instance of the thing it was written for:
+
+| what | the case it had never met |
+|---|---|
+| r005 size gate | a traced box that is a wedge |
+| r005 `prop_mask` in the bed | a full-bleed page whose own ink reaches the trim |
+| r005 check 4b | a page rescued by the `INK/BED RETRY` |
+| r005 check 3 | a cyan-only card, where the projection finds the cut |
+| r005 check 4a | a colour cover, where dark AND prop are both print |
+| r005b window cache | a page re-mastered after it was measured |
+| r005b check 5 | a previous run to compare against — still never met |
+
+Every one had been green for issues, and the greens were honest: the input
+that would have exposed them had not been built yet. **A check that has never
+met its case has not been tested by having passed**, however many times it
+passed, and that is a different claim from "a check you have not seen fail",
+which is about the check's own wiring.
+
+So two things follow. When a STEP gains an outcome it did not have before —
+a new branch, a new class, a rescue path, a cache — **every check that reads
+that step has just acquired an untested case**, and the ones worth re-reading
+are named by that outcome, not by the diff. And when a check's case arrives
+for the first time, the first green is the one to distrust: read the figure
+against the artefact by hand, once, the way the SH11 builder read a trim line
+against a page class and an a4 pattern against a real stamp. Four of the seven
+above were found that way. None were found by a run.
+
 ### AND READ THE COUNT BEFORE THE ROWS — A CHECK CAN MEASURE ITSELF
 
 SH10, 2026-11-16. Hunting for pages whose PDF cache predated their repair,
@@ -1969,6 +2105,18 @@ the report that said there was nothing to reverse.
 what was searched, over what set, and what the count was. "No X in the 27
 files, by `grep -c` over each" is a finding. "No X" is a belief.
 
+**AND THE CLAIM MAY NOT OUTRUN THE POPULATION IT WAS TAKEN OVER.** SH11,
+2026-11-25: control swept `prop_mask` over all 184 RAW thumbs, found prop-like
+colour only in three cover-leaf edge bands, and told the builder "there is no
+prop in this issue". The sweep was sound and the sentence was not — it was a
+claim about the issue, and the population was the raws. Measured on the
+MASTERS, every levelled page in the issue carries "prop": the rotation fill is
+black, and black graded through the low profile renders as a saturated yellow
+that passes the test. The builder, measuring there, found exactly that and was
+right to. **Say the population in the claim**, so the next reader can see what
+it does not cover: "no raw frame carries it outside three edge bands" survives
+contact with the masters; "this issue has no prop" does not.
+
 ### AND A DICT KEYED BY PAGE COLLAPSES EVERY RECORD BUT THE LAST
 
 The fifth shape, and the one that spread furthest. SH10's override check held
@@ -2000,6 +2148,32 @@ every `<pre>` block instead of protecting it — having read that instruction
 minutes earlier. A candidate planted inside a listing showed it at once:
 `listing candidate kept = False`. The repair needs its own two-way test, and a
 plausible-looking diff is not one.
+
+## Cross-cutting rule: A MEASUREMENT ON A DERIVED ARTEFACT MEASURES THE DERIVATION TOO
+
+SH11, 2026-11-25 — twice within the hour, by both sessions, in opposite
+directions.
+
+**Control** tried to reproduce p001's runaway foot trace on `sheets600`,
+because it is 600 dpi and already on disk while the tracer's real input is a
+2400 dpi scan that costs six minutes to level. The proxy gave **+2.34 deg**
+where the step's own log line said **−1.10**. The arithmetic was fine;
+`sheets600` is the GRADED sheet and the tracer reads the levelled RAW array,
+and those are not the same pixels. The proxy was thrown away and the real
+`level_and_trace()` was run read-only, which reproduced −1.10 exactly and then
+gave the cause.
+
+**The builder** measured the yellow at 074's left edge on the MASTER and
+reported the prop. In the raw thumb that strip is dark neutral, R−B +5. The
+yellow is the levelling rotation's black fill rendered through the separation:
+R 255 G 242 B 45, p50 equal to p99 to the digit, in a wedge running 27 px to 3
+over 7000 rows — which is that page's 0.2 deg rotation, not an object.
+
+**So measure on the artefact the step you are reasoning about actually reads.**
+When that is expensive, pay for it, or name the proxy and what it cannot show.
+Both tells here were cheap and available: a number that disagrees with the
+step's own log, and a statistic with no spread at all. A scanned thing has
+noise; a generated thing is constant.
 
 ## Cross-cutting rule: ONE STRAY CONTROL BYTE DROPS A FILE OUT OF EVERY COUNT
 
@@ -2352,10 +2526,20 @@ colour section and the wrapper. **Nothing has ever been reduced to save space,
 and a 600 dpi page has no 2400 dpi original anywhere.** Still read each page's
 `pHYs`: the policy says what to expect, the chunk says what is there.
 
-**`/Volumes/S` IS NOT TOUCHED WITHOUT THE OWNER SAYING SO, EVERY TIME.** Not
-the raws, not a `thumb/`, not a `tmp/` on that volume, not to free space. It
-holds the only copy of the scans, it has no snapshots and it is excluded from
-Time Machine. A working set goes under `~/DNB/<ID>/tmp`.
+**`/Volumes/S` IS READ-ONLY: READING NEEDS NO PERMISSION, WRITING IS NEVER
+PERMITTED.** Owner, 2026-11-19, narrowing the older absolute: *"you may READ
+not WRITE"*. Nothing on that volume is created, changed, moved or deleted --
+not the raws, not a `thumb/`, not a `tmp/` on that volume, not to free space,
+not even a file the step itself just made. It holds the only copy of the
+scans, it has no snapshots and it is excluded from Time Machine. A working set
+goes under `~/DNB/<ID>/tmp`.
+
+**AND A READ GRANT IS NOT A LICENCE TO INVENTORY THE VOLUME.** Read what the
+question needs and stop. On 2026-11-19 the owner asked whether more issues
+were available; the answer lives in `/Volumes/S/png/`, and control listed
+`scan/`, `other/`, `tmp/`, `Stefan/` and `pdf/` as well -- and was pulled back
+with *"just png/"*. The volume holds material that is none of this project's
+business. Widen only when the owner names the directory.
 
 MEASURED, and the reason this paragraph exists: on 2026-11-16 control read the
 file sizes of SH09's and SH10's raws against 8701's, saw 24 and 27 GB against
@@ -4186,3 +4370,36 @@ it, and it reached readers twice. Five hits over the whole published corpus,
 all real. See r320, *A PARAGRAPH THAT ENDS ON A LINE-BREAK HYPHEN*, for the
 three shapes and for the companion check that does not work.
 
+
+## A TIMESTAMP IN A RECORD COMES FROM `date`, NEVER FROM THE WRITER'S SENSE OF TIME
+
+Every `HH:MM` in `LOG.md`, in `WORKFLOW_ERRATA`, in a `reviewed/` header or in
+an errata "written" stamp is **read off the clock or taken from the commit it
+belongs to**. A session does not know what time it is: it has no clock of its
+own, only the last timestamp it happened to see, and an estimate from that
+drifts in one direction and never corrects itself.
+
+**SH11, 2026-12-02 — the third occurrence, after 2026-11-25.** The builder's
+`LOG.md` headings from about 15:00 onward, and several errata stamps, were typed
+by guess. They ran **up to two hours fast**: an entry headed `18:0x` was written
+at 16:11. It was found while writing a handover, not by any check, and every
+stamp was re-anchored to the commit it belongs to, with the two that have no
+commit marked `~` and bracketed by what surrounds them.
+
+So:
+
+- **Take the time from `date`**, or from `git log` for the commit the entry
+  records. One command, once per entry.
+- **A time you cannot source gets a `~` and a bracket**, not a confident number:
+  *"~16:30, between a1b2c3d and e4f5g6h"*. An honest interval beats a precise
+  fiction, and the interval is what a later reader can actually use.
+- **This is not cosmetic.** The log is how a cold session reconstructs the order
+  of the day, and r330's whole stale-record failure was an ordering question:
+  what was applied when, and which tree a check ran against. A log whose clock
+  runs two hours fast answers that question wrongly while looking authoritative.
+
+**AND IT IS A CLASS OF ERROR THAT ONLY THE WRITER CAN CATCH**, which is why it
+needs a rule rather than a check: no gate reads these stamps, nothing
+cross-references them, and they are plausible by construction. Both times it was
+found, it was found by the session that wrote them, while writing something
+else.

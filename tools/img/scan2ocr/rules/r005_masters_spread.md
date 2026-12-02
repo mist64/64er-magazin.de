@@ -300,16 +300,30 @@ read **C 27 % M 14 % Y 6 % K 5 % at p99**, a cyan-biased speckle. **p2**
 | glyph p50, pages 1–10 | 26–33 | **26–33** |
 | solid-black share, pages 1–10 | 7–17 % | **7–17 %** |
 
-**Before any of it, preflight the free space** — 005 writes ~2.25 GB a page
-at 2400 dpi and nothing else in the chain reads it back
-(`r000_orchestration.md`, *PREFLIGHT the free space*). The three gate pages
-below are also where that footprint gets measured rather than assumed.
+**Before any of it, preflight the free space** — and take the figure from
+`r000_orchestration.md`, *PREFLIGHT the free space*, never from here. It is
+**~0.9 GB a page** at 2400 dpi, MEASURED across four issues (8701 172 GB/192 pp,
+8612 174 GB/200 pp). This sentence said 2.25 GB until 8702 and the number was
+never measured; r000 carries the erratum that replaced it. At 2.25 a 184-page
+issue books 414 GB instead of 166 and reports a false "fits nowhere" — which
+8701 nearly acted on. The three gate pages below measure the real footprint, so
+the budget is only ever a preflight.
 
 **Run `cut` after the sample `measure`, before the gate.** The gate's snippet
 opens `R.OUT_MASTER / f"{stem}.png"`, and a `measure` alone leaves `masters600`
 empty — the sample fit is throwaway (an indicative 9-10 page fit per parity),
 and the sweep's own wipe-and-cut supersedes it. Without this the gate reports a
 missing file and reads like a grading failure.
+
+**On a NEW issue the clip sample comes before this `cut`.** `cut` needs a hole
+fold somewhere in the set, and the built-in clip on a new issue's first pages
+usually finds none — 8702's three gate pages measured fold colour / none / none,
+and 8701 behaved the same. `punch_priors` now stops by name when the set has no
+hole fold (it used to die in `np.percentile` on an empty list, and
+`np.median([])` would have returned nan in silence instead). Naming the stop
+does not remove the ordering: derive the clip from a 20+ page sample first, then
+`cut`, then the gate. The rule used to list two stop conditions for `cut`; this
+is the third.
 
 **The gate — three test pages, before the four hours.** A sweep is ~4.3 h wall
 clock over 200 pages on 6 lanes; the profile is settled on three graded pages
@@ -642,6 +656,26 @@ scan_dir/NNN.png
 
 Every measurement is a number in the JSON; **nothing is decided here** —
 no cut, no fill, no window. That is `cut`'s job, once it can see every page.
+
+### A "RE-SCAN" IS USUALLY A RETOUCH — DIFF THE RAWS BEFORE RE-DOING ANYTHING
+
+When the owner says a page or a batch was re-scanned, **compare the raws against
+what you built from before re-running anything.** MEASURED on 8702: the owner
+reported a re-scan, and only the pages with the retouched hair differed at all —
+everything else was byte-for-byte the previous scan. Re-measuring 184 pages
+would have cost hours and changed nothing, and the sweep's own re-level can move
+a page that was already right.
+
+```sh
+# per page, against whatever you still hold (an archive, or <tmp>/recovery)
+compare -metric AE "$SCAN/NNN.png" "$HELD/NNN.png" null: 2>&1
+```
+
+Two things follow. **Re-cut only what changed** — and check whether a changed
+page feeds a CROP as well as its own master, which is how 162's retouched hair
+reached `162-x2` and needed both the PDF and the crop redone. And **the raws
+have no snapshots** (`/Volumes/S` is not backed up), so the comparison copy is
+the only record of the pre-retouch state: take it before, not after.
 
 ### Skew and grade — verbatim from the sheet variant
 
@@ -983,6 +1017,34 @@ To re-measure, on a sample of **at least 20 pages spread over the issue**:
    was never what bound: 8611's shifts ran 57.41-58.73 against `Y0` 59.0 ± 3,
    and widening the tolerance to 20 mm changed nothing at all.
    **If the SPACING is what moved, only a new `holes_mm` fixes it.**
+
+   **WHEN THERE ARE NO INLIERS TO PRINT, STEP 0 CANNOT START.** It assumes the
+   built-in clip already associates *some* holes per page. MEASURED on 8702:
+   under the built-in clip **24 of 25 sample pages reported `fold none`**, so
+   there were no inlier y's at all, and the step gives no rough template to
+   associate against when the offset itself is unknown. The cause is circular —
+   8702's hole 1 sits at **~48 mm** against the prior's `Y0` 59.0 ± 3, outside
+   the window, so `template_score` admits no shift, so nothing is an inlier, so
+   nothing can be measured.
+
+   Break the circle from the **unassociated** candidates, which are stored
+   whether or not a fold was found:
+
+   1. Cluster each page's `holes` by **x** from the inner edge — a 0.8 mm
+      window over the band 5–15.5 mm in. The clip's column is the densest
+      cluster; everything else is print and dust.
+   2. On a handful of the cleanest pages read the **y's of that cluster** and
+      use them as the rough template. 8702: pages 011, 012, 027 and 170 gave
+      ~47.6 + 0 / 13.2 / 86.3 / 99.7 / 167 / 180.
+   3. Then associate per page within **1.5 mm**, with a limit on x-spread so a
+      page's column cannot bend. 8702: 8 clean six-hole pages fixed the
+      template. ~10 min, 3 commands.
+
+   **AND WIDEN WHAT YOU EXPECT OF `Y0`.** The offset moves by ~11 mm between
+   copies of the same magazine — MEASURED: 8610 **59.0**, 8701 **60.8**, 8702
+   **48.1**. A ± 3 mm window around another issue's offset is not a tolerance,
+   it is a guess that happens to have held twice. The spacing is the stable
+   part; the offset is not.
 
 1. **Do not re-measure.** Every page's `holes` list in `geometry/NNN.json` is
    already the FULL candidate set — the fit stores what it found, not only what
@@ -1683,6 +1745,45 @@ PY
 # Every LOOK AT is looked at as the gutter strip of the master at 600 dpi.
 # A step between the halves in logo_minus_fold_x0_mm (median ~0 front,
 # ~+4 mm back on 8701/8611/8612) is the print, not a fault of this issue.
+
+# 5c. EVERY LOOK AT AND EVERY NOTE IS DISPOSED OF IN WRITING, BEFORE 006.
+# A flag nobody reads is not a flag.  8702 shipped a finished 98 MB PDF with
+# the facing page's yellow paper down the edge of two pages, and r005 HAD
+# flagged both: 11 of 184 pages carried a "BED in the window ... LOOK AT" note
+# and not one was ever read.  Printing a list is not a gate.
+$PY - <<'PY2'
+import json, collections, pathlib, r005_masters_spread as R
+r = json.loads((R.OUT_GEOM / "fit.json").read_text())
+flagged = {}
+for s, p in r["pages"].items():
+    n = [x for x in (p.get("notes") or []) if "LOOK AT" in x or "NOTE" in x]
+    if p["anchor"] != "logo" or p["fold"] == "none" or p["unknown"] > 0.04 or n:
+        flagged[s] = n or ["anchor/fold/unknown"]
+disp = pathlib.Path(R.ISSUE_DIR / "reviewed" / "r005-look-at.txt")
+seen = {}
+if disp.exists():
+    for ln in disp.read_text().splitlines():
+        ln = ln.strip()
+        if ln and not ln.startswith("#"):
+            parts = ln.split(None, 1)
+            seen[parts[0]] = parts[1].strip() if len(parts) > 1 else ""
+
+missing = sorted(s for s in flagged if not seen.get(s))
+print("FLAGGED", len(flagged), " DISPOSED", len(seen), " UNDISPOSED", len(missing))
+print("  ", missing or "none")
+stale = sorted(k for k in seen if k not in flagged)
+print("STALE rows (disposed, no longer flagged):", stale or "none")
+raise SystemExit(1 if missing else 0)
+PY2
+# Write one line per flagged page in issues/<ID>/reviewed/r005-look-at.txt:
+#     NNN   <what it turned out to be, in a few words>
+# The vocabulary is OPEN, deliberately.  8702's BED note offered exactly two
+# answers -- "bed, or ink to the trim" -- and the truth was a third, the facing
+# leaf, which is why a reader who did look would still have had nowhere to put
+# it.  If none of the words fit, that IS the finding: say so and tell control.
+# MEASURED on 8702 once the note was swept: of 11, two were the facing page
+# (078, 079), eight were ink printed to the trim, one was the page's own spread
+# art running to the fold (106), and NONE was scanner bed.
 
 # 6. no bed, no prop in a 6 mm band inside the traced edges (on sheets600)
 $PY - <<'PY'

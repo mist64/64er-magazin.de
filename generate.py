@@ -18,6 +18,7 @@ import argparse
 import gzip
 import csv
 import unicodedata
+import logging
 import lunr
 from tools import mse, checksummer, assembler_decode
 from dataclasses import dataclass, field
@@ -26,8 +27,18 @@ from bs4 import BeautifulSoup, NavigableString
 from urllib.parse import quote
 from datetime import datetime, timedelta, timezone
 from dateutil.relativedelta import relativedelta
-from PyPDF2 import PdfReader, PdfWriter
+from pypdf import PdfReader, PdfWriter
 from os import utime
+
+# pypdf's clone_from= duplicates shared objects while it walks the catalog, so
+# the writer's object table legitimately ends up longer than the source file's
+# declared /Size -- on 8601, 73110 against 71867. pypdf logs that mismatch once
+# per issue, i.e. once for each of the 35 PDFs that carry a structure tree,
+# although compress_identical_objects() folds the duplicates back three lines
+# later and the written file gets a freshly numbered xref of its own. Silence
+# that one message; everything else pypdf has to say still comes through.
+logging.getLogger('pypdf._writer').addFilter(
+    lambda record: not str(record.msg).startswith('Object count '))
 
 #
 # Parse arguments
@@ -745,7 +756,12 @@ class Issue:
               data = listings_bin[data_filename][0]
               start = data[0] | (data[1] << 8)
               end = start + (len(data) - 2)
-              lines = mse.MSEversions[data_mse](data_filename, start, end, mse.Memory(data[2:]))
+              # The MSE header prints the program's name as the magazine set
+              # it, which is not always our file's name: where we transcribe a
+              # printed listing the disk does not hold, the file gets a name of
+              # its own (r170) and the header must still read as the plate did.
+              mse_name = tag.get("data-mse-name") or data_filename
+              lines = mse.MSEversions[data_mse](mse_name, start, end, mse.Memory(data[2:]))
               listing = "\n".join(lines)
               tag.string = listing
 
@@ -2260,23 +2276,23 @@ def copy_and_modify_html(article, html_dest_path, pdf_path, prev_page_link, next
     write_full_html_file(db, html_dest_path, title, preview_img, body_html, 'one_article', True, head_html)
 
 def copy_and_annotate_issue_pdf(issue, source_path, dest_path):
-    first_page = lambda pr: int(re.split(r'[-,]', pr)[0])
-    # replace <br> and <li> tags in title with a NL, all others with space
-    clean_title = lambda t: re.sub(r' +', ' ', re.sub(r'<\/?[a-z]+>', ' ', re.sub(r'<br>|<li>', '\n', t))).strip(' :')
+    # replace <br> and <li> tags in title with a NL, all others with space,
+    # then turn &amp; and its kin back into the characters they stand for
+    clean_title = lambda t: html.unescape(re.sub(r' +', ' ', re.sub(r'<\/?[a-z]+>', ' ', re.sub(r'<br>|<li>', '\n', t))).strip(' :'))
 
     # the standard issues have a predictable page for the toc
     toc_page = 6
 
     is_special = issue.issue_dir_name.startswith('SH')
 
-    reader = PdfReader(os.path.join(source_path, issue.pdf_filename))
-    writer = PdfWriter()
-    # for some reason this doesn't work when using clone_reader_document_root()
-    writer.add_metadata(reader.metadata)
-    writer.append_pages_from_reader(reader)
-    writer.add_outline_item("Titel", 0)
+    # clone_from= keeps the document catalog: the tagged-PDF structure tree,
+    # the XMP metadata, the output intent and the language. Rebuilding the
+    # file from its pages alone drops every one of them -- on 8601 that is
+    # 71869 objects down to 4987, which reads as a 7.4 % saving.
+    writer = PdfWriter(clone_from=os.path.join(source_path, issue.pdf_filename))
+    writer.add_outline_item(title="Titel", page_number=0)
     if not is_special: # special issues lack a consistent toc page
-        writer.add_outline_item("Inhalt", toc_page-1)
+        writer.add_outline_item(title="Inhalt", page_number=toc_page-1)
     group_cache = {}
 
     # Go through toc categories and add 
@@ -2285,7 +2301,7 @@ def copy_and_annotate_issue_pdf(issue, source_path, dest_path):
             if article.toc_category != toc_category:
                 continue
 
-            page = first_page(article.pages)
+            page = article.first_page_number()
             title = clean_title(article.toc_title or article.title)
             parent = None
 
@@ -2304,12 +2320,14 @@ def copy_and_annotate_issue_pdf(issue, source_path, dest_path):
                             link = page
                         else:
                             link = toc_page
-                        node = writer.add_outline_item(clean_title(parts[p]), link-1, parent)
+                        node = writer.add_outline_item(title=clean_title(parts[p]), page_number=link-1, parent=parent)
                         group_cache[key] = node
                     parent = node
 
-            writer.add_outline_item(title, page-1, parent)
+            writer.add_outline_item(title=title, page_number=page-1, parent=parent)
 
+    # cloning writes every object out plainly; this folds the duplicates back
+    writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
     with open(os.path.join(dest_path, issue.pdf_filename), 'wb') as f:
         writer.write(f)
 

@@ -678,6 +678,26 @@ section separator — they're typically the boot screen / disk
 intro. Treat them per the placement rule (next step): if they don't
 match an article, they get reported, not placed.
 
+### A page two articles claim is settled by which one STARTS on it
+
+`r120_sections.py` listed every article whose `64er.pages` covers a section's
+page and left the choice to the reader. On SH11 that happened four times —
+p040, p057, p060 and p174, each the start of one article and inside the range
+of the one before it.
+
+It is not a judgement call: **a separator gives the page where the DESCRIPTION
+of its files starts** (leser-info!), and an article that merely runs through
+that page carries no description of them. The article that starts there wins,
+and the one it displaced is named on the line so the decision is visible:
+
+```
+  SH11A.D64  '--------------40'  dashes-NN  page 40  -> 40 Die 64-Zeichenkarte für den C 64.html
+      (p40 also runs through 37 Exzesse über den Kreis.html; the article that STARTS here wins)
+```
+
+Two articles STARTING on one page — lettered pages `NNNa`/`NNNb` — is a real
+ambiguity and still goes to a human, loudly.
+
 ## A DATA FILE TYPED `prg` ON THE DISK STILL GETS AN MSE PROPOSAL
 
 The SEQ guard in `prg_links.sh` catches data files the directory marks `seq`.
@@ -686,6 +706,89 @@ thing that knows, and it says the wrong thing. MEASURED on SH8604: disk C holds
 101 PRG-typed DATA files and every one came out of the extractor as a
 `data-mse=mse1` figure proposal. Expect the pile, un-propose it at step 130,
 and do not read 101 proposals as 101 listings.
+
+### THE WORKLIST IS NOT THE POPULATION — check 5 passed over nothing
+
+`prg.txt` is the holding pen, and **130 empties it by design** as it moves each
+placed figure into its article. Check 5 enumerated from `prg.txt` alone, so run
+after 130 — which is exactly when a re-take runs it — it read
+
+```
+issues/SH11: 0 raw binaries on the disk
+OK -- every raw binary holds exactly what the page prints, or is recorded as not printed.
+```
+
+A pass over an empty set, reported in the same words as a pass over 48 files.
+The same vacuous case `r120_sections.py` already guards, in a second file that
+did not know the lesson. Found on SH11 by the builder while verifying the
+`RULED` fix above — the fix was sound and the enumeration under it was not.
+
+The population is now **every download the ISSUE declares**: `prg.txt` for
+what is still unplaced, plus every article's HTML for what 130 has placed.
+Measured on SH11 in both states — 48 binaries before 130 and 48 after, the same
+48 — so the move itself loses nothing, which this check could not previously
+have told you.
+
+And an empty population is no longer a pass. If `prg/` holds `.prg` files and
+no page declares one, the gate refuses:
+
+```
+  * nothing to check: this gate enumerates the downloads the issue declares,
+    and found none while prg/ holds 48 .prg files (...)
+```
+
+A binary in `prg/` that no page declares is listed as triage, not failed: an
+intro screen left unplaced is legitimate (leser-info!).
+
+### A RULING IS NOT AN EXPECTATION, AND THE GATE HAS TO HOLD ONE
+
+A mismatch with a reason is reported and not counted — check 4's convention,
+and the word it prints is "expected". Some mismatches are not expectations but
+**closed questions**: where the print and the disk hold two FORMS of one
+program, no further reading of the page will reconcile them.
+
+SH11's `partner` is the case. The plate (p139) prints the PACKED program,
+$0801-$4EFE, opening `43210 SYS2065 FCC`; the disk holds the UNPACKED one,
+$0801-$5934, `1 SYS2076 PARTNER`, 2614 bytes longer. Not a truncation — two
+forms, and control ruled the disk file ships. With no word for that, check 5
+reads `the disk file runs 2614 bytes PAST the printed end` at every re-take.
+**A check that is red when nothing is wrong stops being read**, which is the
+expensive failure, not the red line.
+
+A reason beginning `ruled` prints as a ruling and the line is closed:
+
+```
+partner.prg<TAB>$0801-$4EFF excl; ruled by control 2026-11-25: the print is the PACKED program and the disk the UNPACKED one -- two forms, not a truncation; the disk file ships
+```
+```
+  ok  partner.prg: disk $0801-$5934, print $0801-$4EFE -- RULED: by control ...
+```
+
+The span is still written and still compared; what the ruling closes is the
+mismatch, not the reading. A ruling with no reason is a bare `expected` and is
+treated as one.
+
+### A file can be PRINTED and still have no span to check
+
+`r120_binary_extent.py` knew two answers — a printed load span, or `not
+printed` — and a third state exists: the file IS printed, but not as machine
+code, so a load address says nothing about what the page shows. Written as `no
+span`, which this gate defines as "printed, extent NOT established" and keeps
+red on purpose, check 5 stayed red on two answers that were complete.
+
+MEASURED on SH11: `hires-demo` is a BASIC program in HiRes-Master's own keyword
+tokens ($CE–$ED), printed as a BASIC listing on p054, which petcat cannot
+write; `speed-copy quell` is an assembler SOURCE in line-linked ASCII at
+$1FD8, printed as text on p056. SH10's `blanker c64m.src` was the same shape
+and the slot was promised then.
+
+```
+hires-demo.prg<TAB>not machine code; a BASIC program in HiRes-Master's own tokens, printed as Listing 2 on p054
+```
+
+**The reason is required** — `not machine code` alone is a shrug, and this
+gate exists because somebody read the page. A bare one fails with
+`needs the reason and the page -- what IS printed, and where`.
 
 ## Check 4: every mismatch is one of three things
 
@@ -784,6 +887,67 @@ handful of lines whose last statement is a bare `SYS`, with a `prg/del/*.prg`
 companion an order of magnitude larger. **The reader's download must be the
 program.** A 5-line stub passes every markup check in this directory — it is
 the omission class that reads as correct.
+
+### ...BUT A ONE-LINER THAT SYSes INTO THE ROM IS A PROGRAM TO TYPE IN
+
+The test for that stub was "fewer than three lines and a `sys` with a number".
+It is the right shape and the wrong question: **what makes a line a boot stub
+is not that it calls SYS, it is WHERE it jumps.** A stub jumps into its own
+body, which is inside the file. A one-liner that SYSes into the KERNAL is a
+BASIC program the magazine printed for the reader to type.
+
+MEASURED on SH11: `s-grafic-calc_d`, `s-grafic-calc_g`, `s-teil3` and
+`s-teil5` are one-line loaders around `SYS(57812)` and `SYS62957` — SETNAM and
+LOAD — and p009 prints them to be typed. All four shipped as raw PRG and were
+moved back to `.txt` by hand.
+
+The file states the answer: a stub's target lies in `[load, load+len-2]`, the
+extent the file itself occupies. The test now reads the load address and the
+size and compares. Both halves measured on SH11's two disks, against the same
+run of the unfixed script:
+
+| | |
+|---|---|
+| rerouted to `.txt` | exactly the four `s-*` loaders |
+| still raw PRG | every packed `p_*`, every `SYS 2061/2065/2076` stub |
+| other files moved | none |
+
+A SYS to an address outside the file — the ROM, or an ML file loaded
+separately — now prints its reason on the run, because "this is BASIC after
+all" is a decision worth seeing:
+
+```
+      (sys 57812 is outside $0801-$0834, so this is a BASIC program calling
+       someone else's code, not a boot stub)
+```
+
+## A NAME ON BOTH SIDES OF THE DISK IS NOT ONE FILE
+
+The extractor ended each disk with `mv ./* ..`, so when two sides used the same
+name the second overwrote the first **in silence**. MEASURED on SH11: side A's
+`editor` (p065's MESSAGES editor, 2714 B) and side B's `editor` (p156's
+Lauftext editor, 1998 B) are different programs, and only B's reached `prg/`.
+The SH8607 harvest asked for a collision line; it was never written, and the
+loss stayed invisible for four issues.
+
+**Neither side keeps the bare name.** Letting the first disk hold it makes the
+meaning of `editor` depend on the order the images were passed in — which the
+first version of this fix did, and running the two disks in the other order
+proved it: the names stayed `editor_a`/`editor_b` while their CONTENTS swapped.
+That is the same defect as the overwrite, one step quieter. The side letter
+comes from **the image's own name** (`SH11A.D64` → `a`), not from the argument
+position, and both colliding files take it:
+
+```
+  COLLISION: "editor" is a DIFFERENT file on side a and side b; kept as "editor_a" and "editor_b"
+```
+
+Identical on both sides is normal and stays quiet (one copy kept, one line
+said). `prg.txt` is generated from the disk LISTINGS, not from the files, so
+the rename is carried into it with a comment naming the side — otherwise the
+entry points at a file that no longer exists under that name.
+
+**This is OUR name, not the disk's**, and the build log has to say so.
 
 ## Notes / things to watch
 

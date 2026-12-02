@@ -277,6 +277,64 @@ PAPER_DIST = 110
 # but takes 6% of the sheet out of the paper mask if it is reused here.
 PROP_YELLOW_MIN = 50        # G - B
 PROP_LUM_MIN = 120          # ...and the prop is bright; the bed is not
+# AND THE BACKING IS THE PROP'S TWIN: a light NEUTRAL grey under the sheet.
+# MEASURED on SH11, where the backing changed partway through the scan: pages
+# 003-072 lie on the black bed (foot 5-35 DN), and from p126 the foot is a flat
+# grey that fades from 186 DN to 133.  At p128 it reads (167,174,173), city-
+# block distance 26 from W(188,174,168) -- as deep inside the paper ball as the
+# page's own margin.  The trace then ran to the bottom of the frame and 44
+# pages matched no page class; seven more were traced at the full frame height
+# and reached the field fit with a box that was not their page.
+#
+# NO DISTANCE AND NO LUMINANCE SEPARATES THEM.  PAPER_DIST cannot come down to
+# 26 and still admit a lightly screened tint as paper, and BED_LUM cannot come
+# up to 186 without eating the print.  The separating measurement is R - B --
+# how WARM a pixel is -- and it is the same shape of test as the prop's G - B,
+# for the same reason: a distance ball has no notion of hue.
+#
+# MEASURED over seven grey-foot thumbs, percentiles 0.1 / 50 / 99.9:
+#
+#     backing   R - G   -8    0   +2        R - B   -8   -5   -2
+#     paper     R - G   +8  +17  +31        R - B  +12  +25  +44
+#
+# Nothing lives between -2 and +12, so the threshold sits in a gap 14 levels
+# wide.  Checked both ways on 9.5 M paper pixels of eight mono pages and 7.0 M
+# of eight colour pages: the pair below takes 100.0000 % of the backing,
+# 0.0017 % of mono paper and 0.1945 % of colour paper -- and the latter cannot
+# move a box, because an edge sample needs a row that is BODY_PAPER_FRAC paper
+# and the box is the min/max over rows, so a few cool pixels only ever move one
+# row INWARD of a limit that is already set by its neighbours.
+#
+# It is deliberately NOT added to the bed for the ink/bed finder.  That path
+# works on this issue's cards and wrapper as it stands, and the backing there
+# has never been what the finder was reading.
+#
+# AND THE TEST IS A BAND ON R - B, NOT A PAIR OF AXES.  The first cut here was
+# |R - G| <= 8 AND R - B <= 5, which took the backing's median but not its
+# tail: MEASURED at 600 dpi, SH11 p128's backing runs |R - G| 7 at p50 and 14
+# at p99.9 -- part of the same backing is GREEN-tinted -- so the bound took
+# 78.96 % of it and the rest fell back into the paper ball.  Seven more pages
+# then matched no page class.  Widening |R - G| does not work either, because
+# that is the axis the bound-in BLUE REPLY CARD lives on: p180's stock reads
+# R - G -27 at p50, and at a bound of 10 the edge finder loses it -- 16 usable
+# edge samples of 24 bands, and 4 at 12.  A cool STOCK is not a backing.
+#
+# R - B alone separates all three, because the backing is NEARLY NEUTRAL while
+# the card is deeply blue and the paper is warm.  MEASURED, p0.1 / p50 / p99.9:
+#
+#     backing (5 pages, 600 dpi)   -12    -5    +3
+#     card p180                    -86   -37    +4
+#     paper                        +12   +25   +44
+#
+# The band is CLOSED AT THE BOTTOM, and that bound is set by the card and not
+# by the backing.  At -16 the card loses enough of its own near-neutral tail
+# that p180 lands in a dead zone -- paper fraction 0.1227, above
+# FULLBLEED_PAPER_FRAC so it keeps the paper/bed finder, but with only 6 usable
+# edge samples of 24 bands to fit.  At -12 it reads 0.1394, which is the figure
+# it traced through before any of this (0.1399), and the backing does not reach
+# below -12 on any page measured.
+BACKING_COOL_MIN = -12      # R - B: the backing is cool; a blue card is far cooler
+BACKING_WARM_MAX = 5        # ...and the paper is warm, well above this
 # A row (column) is part of the page body only if this much of it is paper.
 # Rows above the top edge or below the foot are mostly bed and must not
 # contribute an edge sample.
@@ -349,6 +407,22 @@ FRINGE_INSET_MM = 0.3
 # 95th percentile of the per-row paper starts, plus this much.
 RECTO_FLUSH_PCT = 95
 RECTO_FLUSH_MM = 1.0
+# OPPOSITE EDGES OF A SHEET ARE PARALLEL, WHATEVER THE GUILLOTINE DID.  The
+# sheet's own tilt is a real variation and must not be bounded here: it was cut
+# at its own angle to the TYPE the page is levelled on -- measured 0.14-1.12 deg
+# on SH8601 -- so a limit on one edge's tilt would fight the paper.  Its
+# OPPOSITE edges are a rectangle's, and levelling is a rigid rotation, so two
+# opposite lines that are not parallel cannot both be the sheet: one of them is
+# on something else.  MEASURED on SH11 p180, the blue Zahlkarte whose printed
+# blue partly sits inside the paper ball: left +3.08 deg, right -6.64, i.e. 9.72
+# deg out of parallel -- and the wedge's own extent, 150.1 x 207.3 mm, landed
+# INSIDE the Zahlkarte size window, so the size gate passed it and the master
+# lost the right column of the order table.  A wedge has an extent and an extent
+# can match a class; that is why the size gate cannot see this.  The populations
+# do not overlap: over SH11's 184 traced pages the next widest divergence is
+# 0.88 deg (p001, the cover leaf's folded foot) and no paper/bed page exceeds
+# 0.66, so this bound is not fitted to a hair.
+EDGE_DIVERGE_MAX = 2.5                        # deg between opposite edges
 
 # --- dropping the bed ------------------------------------------------------
 # A line fit cannot clear a corner sliver: where two edges meet, each line is
@@ -1519,16 +1593,31 @@ def measure_skew(gray, around=None):
 
 
 def prop_mask(rgb):
-    """True where the pixel is the saturated yellow prop under the sheet."""
+    """True where the pixel is the saturated yellow prop under the sheet.
+
+    THIS BELONGS TO THE PAPER MASK AND NOWHERE ELSE.  It answers "is this
+    pixel paper?", and for that its false positives are free: printed orange
+    is not paper either, so calling it prop costs nothing.  It was also OR-ed
+    into the two BED masks, where the same false positives are not free at
+    all -- there the answer decides what the SHEET is, and a page's own ink
+    was able to eat the page.  See find_sheet().
+    """
     green_over_blue = rgb[:, :, 1].astype(int) - rgb[:, :, 2]
     return ((green_over_blue > PROP_YELLOW_MIN) &
             (rgb.mean(2, dtype=np.float32) > PROP_LUM_MIN))
 
 
+def backing_mask(rgb):
+    """True where the pixel is the neutral grey BACKING under the sheet."""
+    warmth = rgb[:, :, 0].astype(int) - rgb[:, :, 2]
+    return (warmth >= BACKING_COOL_MIN) & (warmth <= BACKING_WARM_MAX)
+
+
 def paper_mask(rgb):
-    """True where the pixel is paper: near the paper white, and not the prop."""
+    """True where the pixel is paper: near the paper white, and neither the
+    prop nor the backing -- see PROP_YELLOW_MIN and BACKING_COOL_MIN."""
     near = np.abs(rgb.astype(int) - PAPER_RGB).sum(2) < PAPER_DIST
-    return near & ~prop_mask(rgb)
+    return near & ~prop_mask(rgb) & ~backing_mask(rgb)
 
 
 def frame_paper_frac(rgb):
@@ -1609,8 +1698,34 @@ def find_sheet(rgb, mm_px):
     one-pixel bridge cannot annex the prop (p151), and the largest component is
     the sheet.
     """
+    # THE PROP IS NOT BED, AND PUTTING IT HERE LET A PAGE EAT ITSELF.  This
+    # mask decides what the sheet IS: the flood runs from the frame through
+    # everything bed-like, and whatever it does not reach is the page.  A test
+    # that also matches printed orange therefore hands the flood a road into
+    # the paper.  MEASURED on SH11 p001, the back cover: 109,566 px of its own
+    # orange ground (R 224 G 145 B 57, G-B 85) in the last 25 mm alone were
+    # read as prop, the flood climbed the orange from the real bed at the trim,
+    # and the detected foot collapsed from a level 298.8 mm to 295.2 at x 140,
+    # 279.0 at x 160, 262.9 at x 180 and 246.9 at x 200.  trace() dropped the
+    # worst of those as outliers and fitted a line through the shoulder, which
+    # is the -1.10 deg foot that cut up to 3.3 mm of print off the fore-edge
+    # corner -- the corner title_source_150.png is made from.
+    #
+    # A TIGHTER PROP TEST CANNOT FIX IT, measured both ways.  On SH09, the
+    # issue the prop rule was written on, prop_mask matches 179 interior
+    # components totalling 958k px of printed ink against 3 frame-touching
+    # components totalling 2.9k px, with R-G 38-86 for the ink and 38-68 for
+    # the prop-like: the hues sit on top of each other.  On SH11 it is 109
+    # components and 261k px, every substantial one of them ink.
+    #
+    # Nothing is lost by leaving it out.  The prop lies BEYOND the bed, so it
+    # is its own component and never wins the largest-component test below;
+    # box_open() is already here to stop a thin bridge annexing it (p151); and
+    # everything outside the traced page is filled with paper white anyway.  If
+    # a prop ever did join the sheet, the box grows and the size and
+    # parallelism gates say so -- a visible failure, not a silent one.
     lum = rgb.mean(2, dtype=np.float32)
-    bed = (lum < BED_LUM) | prop_mask(rgb)
+    bed = lum < BED_LUM
     lab, _ = ND.label(bed)
     touching = set(lab[0, :]) | set(lab[-1, :]) | set(lab[:, 0]) | set(lab[:, -1])
     touching.discard(0)
@@ -1849,17 +1964,33 @@ class Traced:
         x1, y1 = min(x1, w - 1), min(y1, h - 1)
         page_w_mm, page_h_mm = (x1 - x0) / MM, (y1 - y0) / MM
         klass = page_class(page_w_mm, page_h_mm)
+        # TWO WAYS A TRACE IS NOT THE SHEET, and they end the same way.  The
+        # size is one.  The other is a box whose opposite edges are not
+        # parallel, which the size gate cannot catch because a wedge has an
+        # extent and an extent can match a class; see EDGE_DIVERGE_MAX.
+        tl, tr = tilt(self.left), tilt(self.right)
+        tt, tb = tilt(self.top), tilt(self.bot)
+        self.diverge = max(abs(tl - tr), abs(tt - tb))
+        self.why = None
         if klass is None:
+            self.why = (f"the trace gave {page_w_mm:.1f} x {page_h_mm:.1f} mm, "
+                        f"which matches no page class")
+        elif self.diverge > EDGE_DIVERGE_MAX:
+            self.why = (f"the trace gave edges L {tl:+.2f} R {tr:+.2f} T {tt:+.2f} "
+                        f"B {tb:+.2f} deg, {self.diverge:.2f} deg out of parallel "
+                        f"(allowed {EDGE_DIVERGE_MAX}), so its {page_w_mm:.1f} x "
+                        f"{page_h_mm:.1f} mm [{klass}] box is a wedge and not the "
+                        f"sheet")
+        if self.why:
             # IF WE CANNOT CROP, DO NOT CROP.  A trace that lands outside every
             # page class has found something that is not the sheet -- p117's
             # tracer locked onto the cream panel inside a dark-ground ad -- and
             # a wrong crop throws print away silently.  The whole levelled sheet
             # is published instead, with the note saying why, and the page is
             # still there to be looked at and re-cut.
-            self.notes.append(f"NOT CROPPED: the trace gave {page_w_mm:.1f} x "
-                              f"{page_h_mm:.1f} mm, which matches no page class "
-                              f"({self.finder}); publishing the whole levelled "
-                              f"sheet instead. See debug600/{self.stem}.png")
+            self.notes.append(f"NOT CROPPED: {self.why} ({self.finder}); "
+                              f"publishing the whole levelled sheet instead. "
+                              f"See debug600/{self.stem}.png")
             x0, y0, x1, y1 = 0, 0, w - 1, h - 1
             self.keep = np.ones_like(self.keep)
             page_w_mm, page_h_mm = (x1 - x0) / MM, (y1 - y0) / MM
@@ -1870,7 +2001,7 @@ class Traced:
         return self
 
 
-def level_and_trace(page):
+def level_and_trace(page, force_ink=False):
     """Scan -> levelled page at MASTER_DPI, its masks, and its four edges.
 
     Everything between the scanner and the decision about where the paper is.
@@ -1904,7 +2035,7 @@ def level_and_trace(page):
     # frame the profile's paper white can see decides it, not the page number.
     thumb_mask = paper_mask(np.array(thumb_rgb))
     t.paper_frac = mask_paper_frac(thumb_mask)
-    t.from_ink = t.paper_frac < FULLBLEED_PAPER_FRAC
+    t.from_ink = force_ink or t.paper_frac < FULLBLEED_PAPER_FRAC
     t.finder = "ink/bed" if t.from_ink else "paper/bed"
 
     # ...and the same measurement is a CROSS-CHECK on the answer.  The two are
@@ -2018,8 +2149,11 @@ def level_and_trace(page):
               (ys[:, None] >= t.yt[None, :]) & (ys[:, None] <= t.yb[None, :]))
 
     # --- drop the bed that a line fit cannot clear --------------------------
+    # The prop is out of this mask too, and for the same reason as in
+    # find_sheet(): what is dropped here is a component that TOUCHES THE FRAME,
+    # and a full-bleed orange that reaches the trim does exactly that.
     lum = arr.mean(2, dtype=np.float32)
-    bedlike = (lum < BED_LUM) | prop_mask(arr)
+    bedlike = lum < BED_LUM
     lab, _ = ND.label(bedlike)
     touching = set(lab[0, :]) | set(lab[-1, :]) | set(lab[:, 0]) | set(lab[:, -1])
     touching.discard(0)
@@ -2042,6 +2176,104 @@ def level_and_trace(page):
             t.keep &= ~(np.isin(lab, doomed) & near)
             t.dropped = len(doomed)
     return t
+
+
+def trace_page(page):
+    """`level_and_trace()` then `locate()`, with the ONE fallback between them.
+
+    THE PAPER TRACE CAN LOCK ONTO A LIGHT PANEL INSIDE A DARK-GROUND PAGE, and
+    `FULLBLEED_PAPER_FRAC` cannot see that it has.  MEASURED on SH11 p074, a
+    full-bleed black advertisement with two light panels on it: the traced box
+    is the PANELS, x 12.6-195.6 mm and y 11.2-280.8, i.e. 183.1 x 269.7 against
+    its neighbour p073's 209.2 x 297.0 -- inset 12 to 18 mm on every side.  Its
+    frame paper fraction is **0.668**, nowhere near the 0.10 that picks the
+    ink/bed finder, because the panels are wide enough that most rows and most
+    columns are more than half paper.  p077, the right half of a full-bleed
+    spread, is the same.  The selector asks whether this issue's white can SEE
+    this stock, and here it can; the stock is simply covered in ink.
+
+    So a page whose paper trace is not the sheet is traced again with the
+    ink/bed finder before it is published uncropped.  There are three ways to
+    not be the sheet: the box matches no page class; the edges cannot be fitted
+    at all, which is the dead zone between `FULLBLEED_PAPER_FRAC` and the paper
+    the edge fit actually needs; or the box is a WEDGE, its opposite edges out
+    of parallel -- see `EDGE_DIVERGE_MAX`.  The wedge is the one of the three
+    the SIZE GATE CANNOT SEE, because a wedge has an extent and an extent can
+    match a class: MEASURED on SH11 p180, where a 9.72 deg wedge was published
+    as a Zahlkarte and the master lost the right column of the order table.
+    **This can only ever touch a page that has already failed**, so no box that
+    works today can move: VERIFIED on SH11, 16 pages traced identically through
+    the retry, and the parallelism gate replayed against all 182 pages the
+    sweep cropped moves exactly one of them -- p180, at 9.72 deg, where the
+    next widest divergence anywhere in the issue is 0.88.
+
+    AND A WEDGE IS NEVER PUBLISHED.  When the retry lands no box either, what
+    goes out is the uncropped sheet, not the wedge.  The two failures are not
+    equally bad: a box that matches no class is a page nobody has cut yet and
+    005b cuts it, while a wedge is a cut that is already throwing print away.
+
+    AND IT DOES NOT RESCUE p074 OR p077, which is worth writing down because
+    they are what prompted it.  On those two the page's own black bleed is
+    photometrically the SAME THING as the bed -- MEASURED, the head and left
+    margins read lum 39.7 and 42.7 with 96.5 % and 100 % of their pixels under
+    `BED_LUM` -- so the ink/bed flood runs out of the bed straight into the
+    page and comes back with the light panels, exactly as the paper finder
+    did.  Their foot makes it worse: the backing there is the DARK form of the
+    grey, lum 80-99, which is ABOVE `BED_LUM` and OUTSIDE the paper ball, so
+    neither finder has an edge to find at the foot either.  There is no
+    photometric signal to separate them and no threshold here can invent one.
+
+    THAT IS NOT A DEFECT, AND 005b ALREADY OWNS IT.  r005_a4_window.md names
+    this very advertisement -- SH8607 p158, `page-class: uncropped sheet`, the
+    full-bleed te-wi ad, 92 px oversize, "where the page runs off every edge
+    and 3.9 mm either way is black bleed" -- and cuts its window by centring in
+    the box.  That rule also warns that its own summary CANNOT see the failure
+    (alpha and fabricated both read healthy) and that the foot of every page
+    the 005 stamp calls `uncropped` must be checked BY EYE.  So an uncropped
+    sheet here is the designed hand-off, not a page to rescue.
+
+    The uncropped sheet stays the answer when the retry fails too.  Both
+    readers of the tracer go through here, because r000 is right that two
+    spellings of "where is the paper" would drift.
+    """
+    first_notes, why = [], None
+    try:
+        t = level_and_trace(page).locate()
+    except PageFailed as exc:
+        t, why = None, str(exc)
+    else:
+        if t.from_ink or t.klass != "uncropped sheet":
+            return t
+        # WITHOUT its NOT CROPPED note, which the retry is about to make
+        # untrue: if the retry lands a box, the whole levelled sheet is NOT
+        # what gets published, and the reason is carried into the retry's own
+        # note below anyway.  Everything else the first trace said -- the paper
+        # map cross-check, the torn side, the skew -- is still true of this
+        # page and must survive, because the retry re-measures none of it.
+        first_notes = [n for n in t.notes if not n.startswith("NOT CROPPED:")]
+        # t.why and not a second spelling of it here: locate() composed it
+        # BEFORE it replaced the box with the whole levelled sheet, so a message
+        # built from t.page_w_mm at this point reports the uncropped canvas as
+        # the size the trace gave, which is not what happened.
+        why = f"the paper/bed trace failed -- {t.why}"
+
+    try:
+        r = level_and_trace(page, force_ink=True).locate()
+    except PageFailed as exc:
+        if t is None:
+            raise
+        t.notes.append(f"INK/BED RETRY FAILED TOO: {exc}")
+        return t
+    if r.klass == "uncropped sheet":
+        if t is None:
+            return r
+        t.notes.append(f"INK/BED RETRY DID NOT HELP EITHER: {r.why}")
+        return t
+    r.notes = first_notes + r.notes
+    r.notes.append(f"INK/BED RETRY: {why}; the ink/bed finder gave "
+                   f"{r.page_w_mm:.1f} x {r.page_h_mm:.1f} mm ({r.klass}), and that "
+                   f"is what is published")
+    return r
 
 
 def write_overlay(t):
@@ -2083,9 +2315,8 @@ def process(page):
     # measurement runs the same code on the same page, and two spellings of
     # "where is the paper" would drift.  The names below are unpacked once, so
     # that everything from there down reads as it did when they were locals.
-    t = level_and_trace(page)
+    t = trace_page(page)
     write_overlay(t)
-    t.locate()
     stem, grade, notes = t.stem, t.grade, t.notes
     full, img, arr, h, w = t.full, t.img, t.arr, t.h, t.w
     mask, keep = t.mask, t.keep

@@ -107,7 +107,16 @@ def main() -> None:
     out.docinfo[Name("/Author")] = String(author)
     out.docinfo[Name("/Creator")] = String(creator)
 
-    out.save(out_pdf, compress_streams=True, object_stream_mode=pikepdf.ObjectStreamMode.generate)
+    # deterministic_id: without it qpdf writes a RANDOM /ID into the XRef stream, so
+    # two assemblies of the SAME inputs differ in 60 bytes and no rebuild can ever
+    # reproduce a published file. MEASURED on SH11 2026-12-02: re-running this script
+    # unchanged on the as-built manifest gave the same 52,794,406 bytes with 60 of them
+    # different, all in the trailer /ID. With it, unstripped and stripped inputs both
+    # give the same sha256 and a third run reproduces it. r006's pilot -- the PDF is
+    # built from committed streams rather than committed itself -- rests on this flag.
+    out.save(out_pdf, compress_streams=True,
+             object_stream_mode=pikepdf.ObjectStreamMode.generate,
+             deterministic_id=True)
     print(f"{out_pdf}: {len(out.pages)} pages, {n_jbig2} jbig2, {n_jpeg} jpeg")
 
 

@@ -575,15 +575,26 @@ def main(d):
                                                  or re.match('', '')).group(1)
                                 if re.search(r'<h2[^>]*>(.*?)</h2>', a, re.S) else '')[:40])
 
-    # 1b. 64er.issue must be M/YY (monthly) or "Sonderheft N/YY".
+    # 1b. 64er.issue must be M/YY (monthly), "Sonderheft N/YY" (through 8/86)
+    #     or "Sonderheft N" (from SH09 on).
     #     SH8601 shipped its directory name as the key for all 29 articles,
     #     because r080 showed the Sonderheft form only in a usage example.
     #     The key is generate.py's dictionary key and code parses its shape.
-    ISSUE_KEY = re.compile(r'^(\d{1,2}/\d{2}|Sonderheft \d{1,2}/\d{2})$')
+    #
+    #     AND THE MAGAZINE CHANGED ITS OWN NUMBERING AFTER 8/86.  This pattern
+    #     demanded a year that the cover stopped printing: SH09, SH10 and SH11
+    #     are "Sonderheft 9/10/11", as generate.py's own comment says and as
+    #     the two published issues ship.  Run over the PUBLISHED SH10 this
+    #     check reported HARD on all 27 articles -- a gate failing an issue
+    #     that is correct and already out.  Third instance of the same
+    #     assumption in one night (r080's prose, r220's two CSV keys), each in
+    #     code written when every Sonderheft was SH YYMM.
+    ISSUE_KEY = re.compile(r'^(\d{1,2}/\d{2}|Sonderheft \d{1,2}(/\d{2})?)$')
     for f, s_, b in arts:
         mm = re.search(r'64er\.issue" content="([^"]*)"', s_)
         if mm and not ISSUE_KEY.match(mm.group(1)):
-            H('64er.issue is not M/YY or "Sonderheft N/YY"', f, mm.group(1)[:30])
+            H('64er.issue is not M/YY, "Sonderheft N/YY" or "Sonderheft N"',
+              f, mm.group(1)[:30])
 
     # 2. A <p> THAT IS ONLY A PAGE POINTER is the layout speaking, not the
     #    author, and is never transcribed (r080). 8612 kept "Anleitung auf

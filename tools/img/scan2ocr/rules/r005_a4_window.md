@@ -51,7 +51,7 @@ not cover because they are this program's, not that one's:**
 
 | knob | default | what it does |
 |---|---|---|
-| `FILL` | `paint` | what goes outside the frame. `paint` is what every sheet issue has shipped; `mirror` is the experiment described under *The fill* and is NOT the default. |
+| `FILL` | `paint`, **or the page's own last delivery** | what goes outside the frame. `paint` is what every sheet issue has shipped; `mirror` is the experiment described under *The fill* and is NOT the default. **Unset is not the same as `paint`:** mirror is a PER-PAGE ruling and this is a whole-run switch, so when `FILL` is unset a page whose last delivered stamp says `fill MIRROR` keeps mirror and the run says so on its own line. Setting `FILL=paint` explicitly still means paint everywhere — this reads the operator's silence, never their instruction. MEASURED on SH11, 2026-11-25: the builder re-cut 184 pages in two passes, 182 bare and `74 77` with `FILL=mirror`, because one bare run would have repainted both pages' mirrored bands white and written a stamp that no longer mentioned mirror — recovery C undone, with nothing anywhere recording that a decision had been dropped. It got that right by remembering, and the next person has nothing to remember it from. |
 | `A4_OUT` | `<tmp>/a4600` | redirects the cut, for a comparison run that must not overwrite the delivery. |
 
 Reading these out of the program was a 4-command detour on SH8605, and the
@@ -617,6 +617,20 @@ PY
 #    against 0.948, and the anchor landed 16 px off -- 0.68 mm out of register
 #    in the delivery, the only outlier among 181 logo pages, and found only
 #    because the whole parity was re-run.  Keep the previous run (A4_OUT) and:
+#
+#    AND THE PATTERN SAYS `sheet`, WHICH IS WHAT THE STAMP SAYS.  This check
+#    read `in the master` for as long as it has existed, while every stamp this
+#    step writes says `window  5 18 4961 7016  in the sheet` -- the fit is in
+#    the SHEET frame and the program says so.  So `win()` returned None on both
+#    sides of the comparison, None equalled None on every page, and `moved` was
+#    empty BY CONSTRUCTION: a check that cannot fail, the third of that family
+#    in this chain and the one that would have hidden a 0.68 mm registration
+#    error it was written for.  Found by the SH11 builder reading the pattern
+#    against a real stamp, 2026-11-25, never by a run.  NOW EXERCISED IN THE
+#    FAILING DIRECTION, which is the whole point of the rule it broke: against
+#    two synthetic runs of three pages, with the old pattern it reports nothing
+#    when a window moves, and with this one it reports `['002']` -- and both
+#    report nothing when no window moves.
 $PY - <<'PY'
 import re, sys, pathlib
 import r005_a4_window as A
@@ -624,7 +638,7 @@ PREV = pathlib.Path("<the previous run's a4600>")      # A4_OUT of that run
 if not PREV.is_dir():
     sys.exit("no previous run to compare -- skip this check on a first build")
 def win(d, n):
-    m = re.search(r'window\s+(-?\d+) (-?\d+) (\d+) (\d+)\s+in the master',
+    m = re.search(r'window\s+(-?\d+) (-?\d+) (\d+) (\d+)\s+in the (?:sheet|master)',
                   (d / n).read_text(encoding="utf-8"))
     return m.groups() if m else None
 moved = [f.name[:3] for f in sorted(A.OUT_A4.glob("*.stamp.txt"))
@@ -632,6 +646,63 @@ moved = [f.name[:3] for f in sorted(A.OUT_A4.glob("*.stamp.txt"))
 print("pages whose window moved across the regrade:", moved or "none")
 assert not moved, f"the field moves no pixels, so these are matcher artefacts: {moved}"
 PY
+
+# 5a. AND EVERY CUT NAMES THE MASTER IT WAS CUT FROM.  The measurement cache
+#    is keyed on the page number, so a page re-mastered after it was measured
+#    kept its old window and the re-cut applied it in silence.  MEASURED on
+#    SH11, 2026-11-25: 001, 002, 074 and 077 were re-mastered at 04:12-04:32
+#    and re-cut at 04:39 with their 03:44 windows; 074 and 077 were still
+#    trimmed as 'uncropped sheet' while their stamps by then read `A4 sheet`,
+#    and `fabricated` read 0.00 % on both, so this step's own summary could
+#    not see it.  source_fingerprint() now invalidates such a record, and the
+#    a4 stamp records the fingerprint it was cut with, so the DELIVERED pair
+#    can be compared without trusting the cache at all.
+#
+#    THIS CHECK'S FIRST VERSION COMPARED ONE PAGE OF 184 AND IS WHY IT IS
+#    WRITTEN THIS WAY.  It matched the class quoted in the trim line --
+#    `trim ... -- 'A4 sheet'` -- which only a CENTRED trim writes.  On SH11
+#    that is one stamp.  A Bund trim says "off the LEFT (recto) -- the Bund,
+#    by parity" and quotes no class, and 179 pages have no trim line at all,
+#    so the check was silent on all of them and would have MISSED p001, whose
+#    stale window was a Bund trim of 312 px -- the very page that motivated
+#    it.  It was written against the shape of the symptom that was reported
+#    (074/077's wording) instead of the quantity that actually goes stale.
+#    Found by the builder reading what the pattern could match, 2026-11-25,
+#    one commit after it shipped.  So: compare something EVERY page has, and
+#    PRINT THE COUNT COMPARED, because silence on a pass hid that it was one.
+$PY - <<'PYX'
+import re, sys
+import r005_a4_window as A
+stamps = sorted(A.OUT_A4.glob("*.stamp.txt"))
+mismatch, missing, cls_bad = [], [], []
+for f in stamps:
+    page = int(f.name[:3])
+    txt = f.read_text(encoding="utf-8")
+    m = re.search(r"^\s*source\s+(\S+)", txt, re.M)
+    if not m or m.group(1) == "(not":
+        missing.append(page); continue
+    if m.group(1) != A.source_fingerprint(page):
+        mismatch.append(page)
+    # and the class, where the trim line happens to name one
+    said = re.search(r"trim\s+.*?--\s+'([^']+)'", txt)
+    if said:
+        cur = A.stamp_geometry(page)
+        if cur and said.group(1) != cur["page_class"]:
+            cls_bad.append((page, said.group(1), cur["page_class"]))
+print(f"5a: {len(stamps) - len(missing)} of {len(stamps)} cuts compared against "
+      f"their master; {len(mismatch)} stale, {len(missing)} without provenance")
+for p in mismatch:
+    print(f"  p{p:03d} STALE: cut from a master that has since been re-made")
+for p, a, b in cls_bad:
+    print(f"  p{p:03d} cut for {a!r} but the master says {b!r}")
+assert not mismatch and not cls_bad, (
+    "these cuts were made from a master that has since changed: drop those "
+    "pages from the measurement cache and re-cut them")
+assert not missing, (
+    f"{len(missing)} cut(s) carry no `source` line, so they cannot be compared "
+    f"at all: they were made before the step recorded provenance.  Re-cut them "
+    f"-- the pixels will not move if nothing else has.")
+PYX
 
 # 6. THE BUND CHECK -- the one that would have caught SH8607's four cover-leaf
 #    pages before the PDF went to the owner.  Two halves, and the second one is

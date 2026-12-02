@@ -13,6 +13,27 @@ one of them mis-transcribed**. So the diff is a transcription-error finder for
 **both** sides: it is the only check in the chain that can catch an error in an
 issue that shipped months ago.
 
+## THE RECORD'S KEY IS STABLE, NOT UNIQUE
+
+The key is a content hash so that an edit elsewhere in the article does not
+renumber the rows — that is what it is for, and it works. It does **not** follow
+that a key identifies a row. MEASURED on 8702: `9d394f37` appears twice in
+`reviewed/r330-66-8611_99.txt`, as D-002 and D-003, because 8611 prints
+»>SHIFT>-Taste« and the pair therefore contains two insertions of a single `>` —
+identical content, identical hash.
+
+**The gate is not affected**: `load_records` counts by CLASS, so both rows are
+counted and neither is dropped. What is affected is any step that CARRIES
+dispositions from an old record to a new one by key — a re-diff after an article
+is split or renumbered. Two rows sharing a key can in principle carry different
+dispositions, and matching on the hash alone picks one arbitrarily. **Carry on
+the key AND its order of occurrence within the record**, and when a key repeats,
+say so in the note that records the carry.
+
+On 8702 both duplicates were PRINT, so nothing was mis-carried. That is luck,
+not a property of the scheme.
+
+
 ## What this rule is NOT
 
 Read this section before the procedure. Every failure mode of this rule is a
@@ -199,12 +220,33 @@ For each row of the `## Leads` table in `REPRINTS.md`:
 | `CONFIRMED` | the same article, re-set. Same argument in the same order, same figures/listings, sentences recognisably shared. |
 | `PARTIAL` | part of it. A multi-part series merged into one reprint (`8506/16 + 8507/17` is one lead with two originals — one row and one diff **per original**), or only a section reprinted. |
 
-**THE NUMBERING OF RECORD IS ALWAYS THE WHOLE-ARTICLE ONE.** `--partial` is a
-READING aid, never a recording format: `verify` checks the table's count and
-every D number against the whole-article diff, so a `--partial`-numbered table
-cannot pass the gate. Diff without it to write the table; diff with it to read.
-(Found on 8701, where the rule said one thing and the gate enforced another —
-my error, introduced with the flag.)
+**THE NUMBERING OF RECORD IS THE WHOLE-ARTICLE ONE — FOR A PAIR WITH ONE
+ORIGINAL.** `--partial` is a reading aid there, not a recording format: diff
+without it to write the table, with it to read.
+
+**BUT A MERGED REPRINT IS RECORDED `--partial`, PER ORIGINAL.** Where one
+article is built from many originals, the whole-article diff is not a stable
+instrument: most of the article is the OTHER originals' material, so the block
+pairing against any one of them is mostly noise. MEASURED on SH11's 72, which
+merges eight 1985 parts — of the whole-article rows, only **14 of 105 (8507)
+and 53 of 122 (8501)** recur, so a whole-article numbering would drop most of
+the word-level differences actually read. Numbering a record in a system where
+four rows in five cannot be found again is worse for re-derivability than
+numbering it in the one where all of them can. SH09's merged records are
+`--partial` for the same reason; lane A's single-original SH8605 record here is
+whole-article, and both pass.
+
+**What makes either numbering honest is that the record NAMES THE COMMAND that
+produced it** — the flag included — so the next reader reproduces the same
+numbering instead of guessing which one they are holding.
+
+> **AND THIS PASSAGE DESCRIBED A GATE THAT DOES NOT EXIST.** It said `verify`
+> checks every D number against the whole-article diff, so a
+> `--partial`-numbered table "cannot pass". `verify` parses the leads table,
+> resolves the original, and counts dispositions; it does not re-run the diff
+> or renumber anything, and it accepts both forms. A rule that states what its
+> own tool enforces has to be checked against the tool — the same defect as
+> r220's claim about the index CSV, found the same night.
 
 **AND `--partial` IS NEVER THE ONLY READ.**
 
@@ -804,6 +846,29 @@ which had to be remapped by content. Nothing in that remap was instructive.
 The two radii are not equally visible, which is why the backward one is the more
 important half: **a forward cost is paid by the build that caused it, a backward
 one is invisible to everybody until a later `verify` trips over it.**
+
+## A BLIND WORKLIST LOCATES BY POSITION, NEVER BY THE TOKEN'S TEXT
+
+A `THEIRS` claim is a claim about somebody else's published page, so it is
+read a second time by a reader who is given the token and its context and **no
+verdicts**. That is right, and the worklist that drives it is where it can go
+quietly wrong.
+
+MEASURED on SH11, 2026-11-25: the first masked worklist located each site by
+the PUBLISHED TOKEN's text, taking its first occurrence. For short or empty
+tokens — `Um`, `dort`, `bis`, and three insertion points whose token is the
+empty string — the first occurrence is somewhere else on the page, so the
+reader examined the wrong rows and returned **17 MATCH**. Those 17 looked like
+a disagreement between two readings; they were a defect in the instrument that
+produced the second one. Re-run from hand-written row locations — which table,
+which row, what the published HTML says there — all 17 came back DIFFER, and
+all 37 sites reconciled.
+
+**A MATCH from a blind reader is only evidence if the reader was looking at the
+right place.** Give the worklist a position (table, row, cell, or an offset
+into the file), never a search string; a search string is a derived reference,
+and a reference derived from the thing under test is the defect this chain has
+now recorded three times in three different files.
 
 ## Step 6 — a `THEIRS` finding is REPORTED, never applied
 
@@ -1651,3 +1716,45 @@ diffed, and saying so is the gate's job.
 **Vocabulary closed on this issue, as this rule asks:** a figure not yet placed
 is **CROP**; a dash-glyph-only difference is **PRINT**, with a sentence saying
 so.
+
+## `verify` NEVER RE-DIFFS, SO A RECORD CAN ROT AGAINST ITS OWN HTML AND STAY GREEN
+
+`verify` (`r330_reprint_compare.py:825`) checks that every lead has a verdict
+and every difference a disposition — **of the record's own rows**. It never
+re-runs the comparison. So a `reviewed/` record describes the HTML as it was
+when the record was written, and nothing notices when the HTML moves
+underneath it.
+
+**MEASURED on SH11, 2026-12-02.** Its nine r330 records were stale in two
+independent ways and `verify` reported `OK 11 / rc 0` throughout:
+
+- **Against the originals.** `f0aef812` applied 38 corrections to the six 1985
+  pages on 2026-11-26. Every one of those differences was gone, and every row
+  describing them still said `REPORTED, NOT APPLIED`, for a week.
+- **Against OUR OWN pages.** The 11-29 edits to article 72 — Bild 4's formulas
+  typeset in TeX, the step-150 captions — created *new* differences the records
+  never had: 8501 +16, 8507 +11, SH8605 +33, and a few elsewhere. Re-diffing on
+  the UNCHANGED originals already produced them, so this half has nothing to do
+  with the worktree commit; a record simply does not track the file it is about.
+
+Both halves were invisible to the gate, and the second is the dangerous one: the
+first at least had a commit on the remote to find it by.
+
+**So `verify` must RE-DIFF.** Run the comparison into scratch and FAIL on any
+difference between that and the record — a row the record does not have, a row
+the record has and the diff does not, or a changed token pair. Nothing else
+closes it: the record cannot be trusted to report its own staleness, and the
+only check that would have caught this is the one that reads the pages again.
+
+**AND WHEN IT FAILS, THE REWRITE IS BY CONTENT AND BY HAND.** Carrying
+dispositions to the new rows by their KEY alone mis-carries generic tokens: on
+SH11 a key-only carry put two table-cell full stops' applied `THEIRS` onto two
+DIFFERENT figcaption full stops, and a prose comma's `PRINT` evidence onto a
+formula comma. The rule already says *rewrite the section, do not re-diff it
+blind*; this is why. Remove the applied rows first, then map every surviving
+difference to its old D number by what it SAYS, and give every re-paired or
+duplicated-key row its own evidence.
+
+Until the code does this, a pair's `OK` means "the record is internally
+complete", not "the record is true". Read it that way, and say so when reporting
+a green `verify` on a tree whose HTML has moved since the record was written.

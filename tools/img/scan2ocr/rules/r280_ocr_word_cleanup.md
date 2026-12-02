@@ -634,6 +634,59 @@ valid hex digit. The same applies to binary digit `1`.
 the substitution rule itself — **lookback** to confirm the token is
 prose, not code, before applying `0`→`O`.
 
+## IS THAT A WORD SPACE? ASK THE LINE, NOT THE PAGE
+
+Whether the plate sets `<CRSR up> – Der` or `<CRSR up>– Der` is a measurement,
+and the measurement has one trap: **justification changes the word space from
+line to line, so a gap measured against ANOTHER line decides nothing.** 070
+read SH11's 133 one way from a neighbouring column, 325's reader read it the
+other way from a different one, and both comparisons were invalid.
+
+Within a single line the two populations are bimodal and far apart. MEASURED on
+SH11, 600 dpi, every gap of 5 px or more in each line:
+
+| line | inter-letter gaps | word spaces |
+|---|---|---|
+| p135 `<SHIFT+RETURN> … <CRSR up>- Der Cursor` | 8–18 | **45–60** |
+| p136 (the `– Sie` line) | 5–10 | **22–47** |
+| p137 (the `– wie` line) | 5–13 | **20–52** |
+
+Nothing lands between the two clusters *inside a line*; the ratio is 2.5× to
+4×. Across lines they overlap — a tight line's word space (20 px) is near a
+loose line's letter gap (18 px) — which is exactly why the cross-line reading
+fails and why two careful readers reached opposite answers from the same plate.
+
+**So: take every gap in the disputed line, cluster them, and see which side the
+candidate falls on.** On all three SH11 sites the disputed gap (18, 6 and 5 px)
+sits in its own line's letter-gap cluster, so the plate sets no space there and
+the tight form is right. A gap that genuinely lands between the clusters is a
+finding to report, not a decision to make.
+
+## A THOUSANDS GAP IS THE PLATE'S, PER NUMBER — NEVER NORMALISED FROM A COUNT
+
+German typography sets a gap in a long number (`30 000`), and the magazine does
+it inconsistently: SH11's article 72 prints `1 000-Hz-Ton` and `1000 Hz` on
+neighbouring pages, and our HTML had one spaced against six closed on pp75-82.
+
+**Read each number off its crop and set it as the plate sets it.** Do not
+normalise an article to its majority, in either direction: the majority is a
+count of what the OCR happened to keep, not a reading of the page. And do not
+reason from the digit count — "five digits get a gap" is a rule the magazine
+does not keep.
+
+The corpus already carries the spaced form: **306 occurrences in prose across
+51 published issues** (listings and `<code>` excluded), so a gap is normal and
+needs no special pleading. Write it as a PLAIN SPACE, which is what those 306
+are; a narrow no-break space would be better typography and would make this
+issue disagree with every other one, so it is the owner's to change corpus-wide
+or not at all.
+
+**It is prose, not an argument.** These are quantities a reader reads — 20 000
+Hz, 30 000 Nervenfasern, 40 000 Abtastwerte. A number the reader TYPES (a POKE
+value, a SYS address, a line number, a chip designation like 6510 or a limit
+like 32767) is never gapped, by the magazine or by us, and Pass 2's hex
+exception already covers the machine-readable cases.
+
 ## What NOT to touch
 
 Per r280 "it's not a German word, so it must be OCR" and the print-verbatim rule:

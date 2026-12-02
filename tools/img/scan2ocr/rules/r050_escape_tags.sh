@@ -47,8 +47,33 @@ def fence_flags(s):
             continue
         yield line, infence
 
+# AN INLINE CODE SPAN IS A FENCE ONE LEVEL DOWN, and the same argument applies
+# to it unchanged: Discount escapes the contents of `...` itself, so an escape
+# applied here is applied TWICE.  MEASURED on Discount 3.0.2 with r060's own
+# flags: `<F1>` left alone renders as <code>&lt;F1&gt;</code>, which is right,
+# and escaped here to `&lt;F1&gt;` it renders as <code>&amp;lt;F1&amp;gt;</code>
+# -- the reader sees the five characters "&lt;F1&gt;".  Found on SH11 by the
+# builder, in this rule's OWN planted test line, whose `</>` and `</1>` sat
+# inside code spans: the Verification reported zero unescaped tags while the
+# output through 060 was wrong.  A check and a transform that share a blind
+# spot agree with each other.
+#
+# A `<...>` that straddles a span boundary (`<a `x` b>`) is left alone rather
+# than escaped; it is not a tag the renderer will act on either.
+CODESPAN = re.compile(r'(`+)[^\n]*?\1')
+
+def map_outside_code(fn, line):
+    out, pos = [], 0
+    for m in CODESPAN.finditer(line):
+        out.append(fn(line[pos:m.start()]))
+        out.append(m.group(0))            # the span itself, untouched
+        pos = m.end()
+    out.append(fn(line[pos:]))
+    return ''.join(out)
+
 def map_outside_fences(s, fn):
-    return ''.join(line if inf else fn(line) for line, inf in fence_flags(s))
+    return ''.join(line if inf else map_outside_code(fn, line)
+                   for line, inf in fence_flags(s))
 
 # Pass 1: convert any pre-existing backslash-escaped pair `\<X\>` to entities,
 #         since Discount preserves `\<` literal when it looks like a tag.
@@ -92,7 +117,9 @@ open(fp, 'w', encoding='utf-8').write(s)
 # whole file, this read every correctly-untouched <...> inside a listing back as
 # "remaining" -- the step's own correct output reported as a defect, which is how
 # a fixed bug gets re-broken.  Same repair as r040's summary.
-t = ''.join(line for line, inf in fence_flags(s) if not inf)
+# ...AND AS CODE-SPAN-AWARE.  Counting spans, this reads the step's own correct
+# output back as "remaining" -- the mistake this file already records for fences.
+t = ''.join(CODESPAN.sub('', line) for line, inf in fence_flags(s) if not inf)
 left_bad = 0
 for m in re.finditer(r'<(/?[a-zA-Z][^<>\n]*?)>', t):
     name = re.match(r'/?([a-zA-Z][a-zA-Z0-9]*)', m.group(1)).group(1)

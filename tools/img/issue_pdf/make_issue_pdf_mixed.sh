@@ -51,7 +51,11 @@ IN="${1%/}"; OUT="$2"; TAG="$3"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 MODE="${MODE:-allbw}"
 PYBIN="$(ls -1d /opt/homebrew/Cellar/ocrmypdf/*/libexec/bin/python 2>/dev/null | sort -V | tail -1)"
-ICC="$(ls -1 /opt/homebrew/Cellar/ghostscript/*/share/ghostscript/iccprofiles/srgb.icc 2>/dev/null | tail -1)"
+# THE OUTPUT INTENT'S PROFILE IS COMMITTED, because it is EMBEDDED in the PDF and a
+# brew-versioned path moves. The repo copy next to the other two profiles is the
+# answer; the Cellar glob stays as a fallback so an older checkout still builds.
+ICC="$HERE/../sRGB_ghostscript.icc"
+[[ -f "$ICC" ]] || ICC="$(ls -1 /opt/homebrew/Cellar/ghostscript/*/share/ghostscript/iccprofiles/srgb.icc 2>/dev/null | tail -1)"
 CACHE="$IN/.ocrcache"
 LOG="${OUT%.pdf}.build.log"
 LIMIT=$((100*1000*1000))

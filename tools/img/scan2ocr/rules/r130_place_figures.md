@@ -646,3 +646,66 @@ Without this table the user can't pinpoint where to spot-check.
   number), document it explicitly in the end-of-session summary or
   in `LOG.md`; otherwise treat the gap as a placement bug and find
   the missing listing.
+
+## WHEN THE SAME LISTING IS CAPTIONED MORE THAN ONCE: TAKE THE FULLEST WORDING
+
+A long listing is broken across pages and the magazine captions it again at
+every break. The wordings differ, so there is a choice, and **it is not the
+placement site**. Owner, 2026-12-02, on SH11's article 162:
+
+> *p171. it's the one with the most detail (detail on how to type in is ignored
+> though)*
+
+So:
+
+1. **Read EVERY printed occurrence before choosing.** SH11's Ligabase was filed
+   as "three captions" and is five occurrences in three wordings; the count came
+   from a record, not from the pages. A choice made over an unread occurrence is
+   not a choice.
+2. **Take the one with the most DESCRIPTIVE detail** — what the program is and
+   does. Ligabase ships under p171's *»Ligabase« verwaltet und erstellt
+   Sportliga-Tabellen*, not p163's *Das Programm »Ligabase«*, although p163 is
+   where the listing sits. Compare the DESCRIPTIVE part only — see 4.
+3. **A continuation marker is not detail.** `(Fortsetzung)`, `(Schluß)` and the
+   like label a position in the break, not the program. They never win, and they
+   are dropped from the caption that does.
+4. **THE TYPING INSTRUCTIONS DO NOT COUNT AS DETAIL — AND THEY ARE KEPT.**
+   *Bitte mit dem Checksummer eingeben*, *Bitte beachten Sie zur Eingabe den
+   Checksummer auf Seite 61*, *Bitte beachten Sie die Eingabehinweise auf Seite
+   61*: no caption wins on these, and the caption that wins keeps its own.
+   Owner, 2026-12-02, correcting this rule's first draft:
+
+   > *when captions disagree, pick the one with the most detail. Eingabehinweise
+   > dont count as detail, but keep them.*
+
+   So p171 ships complete:
+
+       Listing 1. »Ligabase« verwaltet und erstellt Sportliga-Tabellen. Bitte
+       beachten Sie zur Eingabe den Checksummer auf Seite 61.
+
+   **THE FIRST DRAFT OF THIS RULE SAID TO DROP THEM, AND THAT WAS WRONG.** Its
+   reasoning — "it addresses a reader typing from paper, which ours is not" — is
+   a reason the clause is less interesting, not a reason it is not printed. A
+   caption is TRANSCRIBED; the choice is only ever BETWEEN printed wordings,
+   never between a printed wording and an edited one. The rule selects, it does
+   not redact.
+
+   The *auf Seite 61* pointer rides along with it.
+   [[print-pointers-not-text]] governs a STANDALONE pointer set as its own text;
+   a clause inside a printed caption is not that, and cutting it would be
+   editing the caption rather than declining to place a pointer.
+
+**The rule is consistent with the placement-site default, not a replacement for
+it** — the default is what holds when there is only one caption, which is almost
+always. Checked against the other open case of the same day: Klima's Listing 8
+is captioned on p154 (*Programm zum Kopieren der relativen und sequentiellen
+Dateien von Klima 64*) and p155 (*Kopierprogramm für relative und sequentielle
+Dateien (Schluß)*). p154 has the detail AND is the placement site, and the owner
+ruled p154 before this rule existed. Two cases, one answer each, and the fuller
+caption won both times.
+
+**And this is a reader-facing choice, so it is the owner's when it is new** —
+but once the rule is written the build applies it and does not ask again. What
+it must still do is RECORD which occurrence it took, per listing, in
+`issues/<ID>/reviewed/`: the pages a caption was NOT taken from are evidence
+that the choice was made, not noise.

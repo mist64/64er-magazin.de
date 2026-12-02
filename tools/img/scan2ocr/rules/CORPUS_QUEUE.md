@@ -336,3 +336,78 @@ They are not repaired, and the argument is scale within one defect: rebuilding
 a delivered PDF to clear under 1 mm2 of the same mechanism this issue already
 ships 384 mm2 of, on 031, is not defensible. When this item lands they all move
 together and are re-measured together.
+
+## 16. CLOSED — `issues/8502/152` »Räum« was ruled DIRT, and was ALREADY FIXED
+
+SH11's step 330 reported `D-013` against the pair `84 ← 8502/152`: 8502's page
+prints »Räum« with **two irregular specks above the a**, unlike that font's
+round aligned umlaut dots.
+
+**Owner, 2026-12-02, shown the 600 dpi context, the 2400 dpi specks and the ä of
+»Klänge« and »erhält« cut from the same page, same column, same font: DIRT.** So
+8502's printed page reads »Raum«.
+
+**And the published HTML already says »Raum«.** `f0aef812` — *1985 Klang course:
+38 transcription errors read off the plates* — made that exact change and is on
+`origin/main`:
+
+    git show f0aef812 -- "issues/8502/152 Dem Klang auf der Spur - Teil 3.html"
+    # -... lassen also noch genug Räum für Experimente ...
+    # +... lassen also noch genug Raum  für Experimente ...
+    git show "origin/main:issues/8502/152 Dem Klang auf der Spur - Teil 3.html" \
+      | grep -oE '[Rr]äum|[Rr]aum' | sort | uniq -c      # 1 Raum
+
+So this is r330's `APPLIED` disposition, not a `THEIRS` awaiting work: the
+difference is gone and the ruling only confirms the reading that shipped.
+Nothing to assign.
+
+### AND THE REASON IT WAS FILED AS OPEN IS WORTH KEEPING
+
+`f0aef812` went out **from a worktree**, so it is on `origin/main` and NOT on
+local `main`, which was 115 ahead and 1 behind. Every check run against the
+local tree — including this item's own `grep` when it was written — sees the
+pre-fix file and reports a problem that was fixed days ago.
+
+**So a corpus finding about a published issue is checked against `origin/main`,
+not against the local tree, whenever local is behind by anything at all.** Run
+`git rev-list --left-right --count origin/main...main` before filing one, and
+read the file with `git show origin/main:<path>`. The cost of not doing it here
+was one owner question put twice and one queue item that described work nobody
+needed to do — cheap this time because the ruling matched. It would not be cheap
+in the case where the published file had been corrected DIFFERENTLY from the
+ruling, which is the same evidence and the opposite conclusion.
+
+## 17. `issues/8501/138` — five places where the published HTML corrected its own plate
+
+SH11's article 72 reprints 8501's *Dem Klang auf der Spur*, and step 330 found
+that **8501's printed page and SH11's printed page agree**, while 8501's
+published transcription silently corrected both:
+
+| the plate prints | 8501's HTML | 
+|---|---|
+| `a_o`, `f_o` — a lowercase round o | `a_0`, `f_0` |
+| `(2b) a_k` — a plate error, mathematically `b_k` | `b_k` |
+| `k=0,1,2...` / `k=1,2,3...` — no comma before the dots | commas added |
+
+    $PY tools/img/scan2ocr/rules/r330_reprint_compare.py verify issues/SH11
+    # D-038, D-071, D-064, D-063, D-066 in the post-f0aef812 numbering
+
+**Read on both plates, then BLIND-CONFIRMED** (2026-12-02): a reader given only
+three crops of 8501 p138's 2400 dpi master — no verdicts, no D numbers, no
+SH11, no published HTML, and no hint that a difference was suspected — was
+asked to transcribe every symbol in the formula block. It returned *"a lowercase
+round o, not the tall oval 0"*, *"main symbol on the left is a, not b"*, and *"no
+comma before the dots"*, certain on all five, and uncontested on every other
+symbol it read.
+
+**The direction is already ruled:** owner, 2026-11-26, on `$DCOD` —
+*print errors stay as printed*, and the earlier transcription correcting the
+magazine is the error. The same class, the same answer.
+
+**What is NOT ruled is re-opening 8501.** `r330:543` keeps a `THEIRS` reported
+and not fixed, and `:93` sends the decision to re-open a published issue to the
+owner. He has been told it exists; he has not been asked to decide it, because
+nothing waits on it — SH11's own pages are faithful to SH11's own plate, and
+that is what SH11 ships. When he says do it: restore the five plate readings in
+8501's HTML, then `r330:465`/`:475` and
+[[remap-leaves-references-stale]] apply as always.

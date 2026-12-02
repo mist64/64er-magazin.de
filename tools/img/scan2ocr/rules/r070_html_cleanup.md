@@ -158,6 +158,72 @@ missing: measured, that element holds bibliography and credits, and one of its
 Maschinensprache`, which has to convert. Shape 3 catches the `INDEX-MAKER`
 case that prompted the proposal.
 
+### ...AND THE DASHES IT IS DECIDING FOR ARE NOT IN THE FILE AS DASHES
+
+The count above reads the dash characters the file holds. **The sites this pass
+is choosing a character for are not among them** — they reached the file as
+spaced hyphens, which is the whole reason the pass exists. So the measurement
+sees only the few dashes the OCR happened to get right, plus everything that
+merely looks like one.
+
+MEASURED on SH11, 2026-11-25: the 060 output held **0 en and 7 em**, and all 7
+were artefacts — four PETSCII arrows opening the Sprite-Basic command list on
+p6, read as em dashes, and three headings. The pass wrote **92 em dashes** into
+an issue whose print sets en, verified on the page: p039's caption "Methode –
+als" and p065's intro "Programmen – mit". Seven misread glyphs outvoted 131
+conversions. On an issue whose OCR holds no real dash, the choice was made
+entirely by noise.
+
+Two changes, both measured over all 54 published issues:
+
+**1. Count prose only** — outside `<pre>`, outside `<code>`, outside headings,
+with a lowercase letter on BOTH sides. German capitalises nouns, so the
+right-hand test drops real dashes too; a measurement needs an unbiased sample,
+not a complete one. The prose count agrees with the whole-file count on every
+published issue except **8404**, which is genuinely mixed in its prose (59 en,
+68 em) and not a filter artefact.
+
+**2. Refuse rather than default.** `em if n_em > n_en` resolves a tie to en
+silently, and the first run's choice is sticky — once written, a re-run
+measures its own output and agrees with itself. The one moment the dash is
+decided is the moment the evidence is thinnest. The gate refuses when the prose
+sample is empty, or when it is smaller than `DASH_MIN_SAMPLE` (20) with a
+minority above `DASH_MIXED_FRAC` (25%). Over the published corpus that is 2 of
+54 — SH8505 (2 en, 6 em) and SH8507 (3 en, 9 em), both small and genuinely
+mixed.
+
+A refusal writes nothing and says what to do:
+
+```
+r070: this file cannot say which dash <file> sets.
+  prose dashes: 0 en, 0 em (outside <pre>, <code> and headings, lowercase both sides)
+  7 further spaced dash(es) elsewhere in the file: headings,
+    bullets and OCR artefacts, which are not evidence of body style
+  131 spaced hyphen(s) are waiting, and this choice settles every one of them
+  READ THE PRINT: find two spaced dashes in body text on the pages (a caption
+    or an intro will do), see which length they are, and re-run with DASH=en or DASH=em.
+  Nothing has been written; the file is untouched.
+```
+
+`DASH=en` or `DASH=em` is the operator's ruling and overrides the measurement
+everywhere. **Read the print to answer it** — a caption or a standfirst at 600
+dpi settles it in half a minute, and no amount of counting the OCR will.
+
+Tested in four states on scratch copies: SH11's 060 output refuses and leaves
+the file byte-identical; the same file with `DASH=en` writes 92 en; 8702
+decides by itself (`measured on prose: 0 en, 28 em` → em); and a second run
+changes nothing.
+
+### An empty paragraph is the renderer's, not the magazine's
+
+Discount emits a bare `<p></p>` after a block-level HTML paragraph, and 030's
+`<p class="source">…</p>` is one — so every source note in the corpus is
+followed by an empty paragraph. REPRODUCED on a three-line probe with r060's
+own flags. 3 in SH11; it already ships in **8412 (1), 8601 (3), 8608 (5)**.
+Harmless to a reader, but it is markup this chain emitted and never accounted
+for. 070 now removes it with the blank line it sits in and counts it in the
+report. Whether the nine published ones are swept is the owner's call.
+
 ### The fixture, and what the test still cannot settle
 
 20 cases: 13 from the published corpus and the 7 sites where SH8604's hand
@@ -336,6 +402,12 @@ prose sets its dashes correctly in the OCR needs no conversion at all, and
 8702 is exactly that issue: 0 was the right answer and the gate called it a
 failure. What distinguishes "did not run" from "nothing to do" is the residue,
 which the script now counts and prints.
+
+```bash
+grep -c '<p></p>'            issues/$ID/$ID.html     # expect 0 -- the renderer's
+                                                     # empty paragraph after a
+                                                     # block-level <p class="source">
+```
 
 ## Notes
 

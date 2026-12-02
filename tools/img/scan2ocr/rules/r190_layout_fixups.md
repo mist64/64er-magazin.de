@@ -59,11 +59,33 @@ import r010_ocr_blocks as OB; print(OB.SRC_DIR)')     # <tmp>/masters600
    | What to find | How |
    |---|---|
    | **lost drop caps** — one letter dropped from the start of a paragraph | the first word reads wrong ("er Computer"); read the letter off the crop. 31+ on 8612 |
-   | **paragraphs split mid-sentence** | a `</p><p>` where the sentence continues; rejoin |
+   | **paragraphs split mid-sentence** | a `</p><p>` where the sentence continues AND NOTHING IS PRINTED BETWEEN THEM; rejoin |
+   | **a HEADING printed mid-sentence** | leave it exactly where the plate sets it, and do NOT rejoin across it — see below |
    | **headings that swallowed body text** | an `<h2>`/`<h3>` running on into prose; split at the printed heading's end |
    | **lost headings** | a printed heading that arrived as an ordinary paragraph |
    | **`p.source` debris** | leftover source markup inside the paragraph |
    | **a dropped paragraph** | compare paragraph counts against the crop, column by column |
+
+   **A HEADING PRINTED MID-SENTENCE STAYS THERE.** The row above is about an
+   IMPORT ARTEFACT — a paragraph the converter broke in two with nothing
+   between the halves. A subhead set across a sentence is not that: it is what
+   the magazine did, and 1986 typesetting put subheads at a column position
+   rather than at a sentence boundary. Moving it to the next paragraph break,
+   or rejoining the sentence around it, is our edit to the plate's layout.
+
+   MEASURED in the corpus, 2026-11-25: SH8601/94 ships
+   `...denn kompatibel heißt ja` / `<h2>Und was nun?</h2>` / `nicht
+   identisch.` — the sentence split by the heading, exactly as printed. SH11
+   has two more (162 *Schneller als das Fernsehen*, 72 p107 *Flexibilität…*),
+   and both were moved before this was written down.
+
+   **And check a cited precedent before following it.** 8510/126 was cited for
+   moving the heading; its `<h2>Flexibilität durch Steuerflags und Vektoren`
+   sits at a clean paragraph boundary, the paragraph before it ending in a full
+   stop. It is not an instance of this case and cannot be evidence about it.
+   SH11's 72 is a reprint of that 8510 series, and a reprint still publishes
+   ITS OWN plate: the column measure differs, so the subhead falls elsewhere,
+   and where it falls is a fact about the issue in hand.
 
    The **Impressum** is rebuilt here too — it had no owning rule at all before
    this, and 8612's was rebuilt from the crop under this step.

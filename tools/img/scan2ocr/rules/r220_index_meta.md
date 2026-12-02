@@ -60,25 +60,39 @@ An earlier note here had it backwards and told the builder to write nothing.
 its 29 articles because this rule was skipped as `not applicable — kind`.
 Published; not fixed retroactively (owner, 2026-10-03). Do not repeat it.
 
-### NO INPUT IS NOT THE SAME DEFECT AS A MISSED INPUT — from Sonderheft 9 on
+### NO INPUT IS NOT THE SAME DEFECT AS A MISSED INPUT — AND SH09 ONWARD HAS INPUT
 
-`Gesamtinhaltsverzeichnis Sonderhefte.csv` covers `1/85`–`8/85` and
-`1/86`–`8/86`, and that is the whole of it: the file was added at the start of
-the project as "1985/86 only" and **its source is recorded nowhere**, not in
-this chain and not in the commit. No issue publishes it as an article, none of
-the eight built Sonderhefte carries an index or register, and there is no
-Sonderheft OCR to search. So for **Sonderheft 9 and every one after it there is
-no index input at all.**
+> **THIS SECTION WAS WRONG, AND IT WAS NEVER RIGHT.** It said
+> `Gesamtinhaltsverzeichnis Sonderhefte.csv` covers `1/85`–`8/86` and "that is
+> the whole of it", so Sonderheft 9 and later have no index input, and the
+> owner ruled *ship without index* (2026-11-05) on that statement. **The file
+> has carried keys `9`, `10`, `11`, `12` and `13` since the oldest commit that
+> touches it, 2024-11-03** — 30, 40, 21, 33 and 33 rows. The claim was false
+> when written, and the ruling answered a question that did not exist.
+>
+> No issue shipped short: SH09 and SH10 were built with their index metadata
+> anyway (23 of 28 and 23 of 27 articles), against this file. The builders
+> read the CSV; the rule was simply not believed.
+>
+> **A rule that states what an input CONTAINS has to be checked against the
+> input, and this one never was.** Kept as a heading rather than deleted
+> because the distinction below it — no input versus a missed input — is still
+> the right one; only the claim about which issues have none was invented.
 
-**Owner, 2026-11-05: ship without index.** `index_category` and `index_title`
-stay unwritten, and that is the correct outcome, not SH8601's defect repeated.
-The two look identical in the artefact and must not be confused in the record:
+**The key depends on the Sonderheft's own numbering**, which changed after
+8/86 (see r080: `Sonderheft N/YY` through SH8608, plain `Sonderheft N` from
+SH09):
 
-| | SH8601 | SH09 onward |
+| directory | CSV key column (col 3) | form |
 |---|---|---|
-| why no metadata | the rule was skipped as `not applicable — kind` | **the input does not exist** |
-| what the evidence must show | nothing — the input existed and was missed | that `N/YY` is absent from the CSV |
-| what to write in the log | a defect | `no index source: the CSV ends at 8/86` |
+| `SH8603` | `3/86` | `int(MM)/YY`, unpadded |
+| `SH09`, `SH10`, `SH11` | `9`, `10`, `11` | the number, unpadded |
+
+So a Sonderheft with NO rows is now the exceptional case and must be shown the
+same way: grep the CSV for the key, show it returns nothing, say so. Do not
+reconstruct rows from the issue's own Inhalt page: a derived classification is
+indistinguishable in the file from the magazine's own editorial one, which is
+the fault this chain already learned from the hand-written model stamp (r020).
 
 So the test from the section above still stands and now cuts the other way:
 **rule out the INPUT, not one file.** For a Sonderheft past 8/86, grep the
@@ -263,7 +277,10 @@ d, csv_path, code = sys.argv[1], sys.argv[2], sys.argv[3]
 #   Sonderheft col 3 = "3/86", col 4 = page, col 2 = title
 SH = code.startswith('SH')
 if SH:
-    key = '%d/%s' % (int(code[4:6]), code[2:4])      # SH8603 -> 3/86, UNPADDED
+    # SH8603 -> "3/86" (unpadded); SH09/SH10/SH11 -> "9"/"10"/"11".  The second
+    # form used to crash here (int('') on code[4:6]) or read a nonsense key.
+    rest = code[2:]
+    key = ('%d/%s' % (int(rest[2:4]), rest[0:2])) if len(rest) == 4 else str(int(rest))
     PAGE, TITLE, KEYCOL = 4, 2, 3
 else:
     key, PAGE, TITLE, KEYCOL = code, 1, 4, 0
@@ -452,8 +469,12 @@ csv="Jahresinhaltsverzeichnis <YYYY>.csv"    # replaced below for a Sonderheft
 # were vacuous on SH8601, SH8602 and SH8603.
 if [ "${ISSUE#SH}" != "$ISSUE" ]; then
   csv="Gesamtinhaltsverzeichnis Sonderhefte.csv"
-  YY=${ISSUE:2:2}; MM=${ISSUE:4:2}
-  key="$((10#$MM))/$YY"                  # SH8603 -> 3/86, UNPADDED
+  rest=${ISSUE#SH}
+  if [ ${#rest} -eq 4 ]; then
+    key="$((10#${rest:2:2}))/${rest:0:2}"   # SH8603 -> 3/86, UNPADDED
+  else
+    key="$((10#$rest))"                     # SH11 -> 11; `10#` on an empty MM
+  fi                                        # was a fatal "invalid integer constant"
   csv_rows=$($PY - "$csv" "$key" <<'PYEOF'
 import csv, io, sys
 rows = [r for r in csv.reader(io.open(sys.argv[1], encoding='utf-8'))
@@ -494,10 +515,17 @@ for f in sorted(os.listdir(d)):
     s = open(os.path.join(d, f)).read()
     title_m = re.search(r'<title>([^<]+)</title>', s)
     if not title_m: continue
-    title = title_m.group(1).strip()
+    # WHAT THE INDEX WOULD SHOW, not the <title>.  generate.py falls back
+    # index_title -> toc_title -> title, so a toc_title INTERCEPTS and an
+    # index_title equal to the <title> is then REQUIRED, not redundant -- the
+    # apply script writes it deliberately for exactly that case.  Comparing
+    # against the title alone made this check contradict the script it audits:
+    # 3 false hits on SH11 (59, 133, 162).
+    toc_m = re.search(r'<meta name="64er\.toc_title" content="([^"]*)"', s)
+    shown = (toc_m.group(1) if toc_m else title_m.group(1)).strip()
     for m in re.finditer(r'<meta name="64er\.index_title" content="([^"]+)"', s):
-        if m.group(1).strip() == title:
-            print(f"  redundant index_title in {f}: {title!r}")
+        if m.group(1).strip() == shown:
+            print(f"  redundant index_title in {f}: {shown!r}")
 PY
 )" "$dir"
 

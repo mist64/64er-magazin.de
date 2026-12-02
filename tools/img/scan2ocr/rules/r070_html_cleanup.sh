@@ -50,6 +50,17 @@ for a, b in REPL:
 # NOT inside <pre> or <code>: a listing is typed in by a reader, and " - " there
 # is a minus sign.  Blanked by length so every offset below stays valid.
 import re as _re
+
+# AN EMPTY PARAGRAPH IS THE RENDERER'S, NOT THE MAGAZINE'S.  Discount emits a
+# bare <p></p> after a block-level HTML paragraph: 030's
+# `<p class="source">...</p>` is one, so every source note in the corpus is
+# followed by an empty paragraph that no step removed.  REPRODUCED on Discount
+# 3.0.2 with r060's own flags on a three-line probe.  3 in SH11, and it already
+# ships in 8412, 8601 and 8608 -- harmless to a reader, but it is markup this
+# chain emitted and never accounted for, and whether the published three are
+# swept is the owner's call.  Removed with the blank line it sits in.
+_empty_p = len(_re.findall(r'<p>\s*</p>', s))
+s = _re.sub(r'\n*<p>\s*</p>\n*', '\n\n', s)
 PRE = _re.compile(r'<(pre|code)\b.*?</\1>', _re.S)
 holes = [(m.start(), m.end()) for m in PRE.finditer(s)]
 def in_hole(i):
@@ -121,9 +132,69 @@ def is_suspect(L, R):
 # that already has one -- 8702 would have shipped 5 en among 120 em.
 # Whether the corpus should be one or the other is the owner's ruling and is
 # open; until it comes, this pass follows the issue it is editing and says so.
+#
+# ...AND IT IS MEASURED ON PROSE, BECAUSE THE DASHES THIS PASS IS DECIDING FOR
+# ARE NOT IN THE FILE AS DASHES.  The sites being converted reached the file as
+# SPACED HYPHENS -- that is the whole reason for this pass -- so counting dash
+# characters counts only the few the OCR happened to get right, plus every
+# artefact that looks like one.  MEASURED on SH11, 2026-11-25: the file held 0
+# en and 7 em, and all 7 were artefacts -- 4 PETSCII arrows opening the
+# Sprite-Basic command list on p6, read as em dashes, and 3 headings.  The pass
+# wrote 92 em dashes into an issue whose print sets en (verified on p039's
+# caption "Methode - als" and p065's intro "Programmen - mit").  Seven misread
+# glyphs outvoted 131 conversions, and on an issue with no real dash in its
+# OCR the choice was made entirely by noise.
+#
+# So: count only unambiguous prose -- outside <pre>, outside <code>, outside
+# headings, with a lowercase letter on BOTH sides.  German capitalises nouns,
+# so the right-hand test drops real dashes too; a measurement needs an unbiased
+# sample, not a complete one.  MEASURED over all 54 published issues: the prose
+# count agrees with the whole-file count everywhere except 8404, which is
+# genuinely mixed in its prose (59 en, 68 em) and not a filter artefact.
+#
+# AND IT REFUSES RATHER THAN DEFAULTING.  A tie falls to EN in any "em if
+# n_em > n_en" test, which is a silent ruling, and the first run's choice is
+# sticky: once written, a re-run measures its own output and agrees with
+# itself.  The one moment this is decided is the moment the evidence is
+# thinnest.  Over the published corpus the gate below refuses on 2 of 54
+# (SH8505 2 en/6 em, SH8507 3 en/9 em -- both small and genuinely mixed).
+DASH_MIN_SAMPLE = 20       # below this a mixed sample cannot settle it
+DASH_MIXED_FRAC = 0.25     # minority share that makes a small sample "mixed"
+LOWER = 'a-z\u00e4\u00f6\u00fc\u00df\u00e0\u00e2\u00e7\u00e9\u00e8\u00ea\u00eb\u00ee\u00ef\u00f4\u00fb\u00f9\u00ff\u00f1\u00e6\u0153'
 EN, EM = '\u2013', '\u2014'
-n_en, n_em = s.count(' ' + EN + ' '), s.count(' ' + EM + ' ')
-DASH = EM if n_em > n_en else EN
+
+def prose_only(t):
+    t = _re.sub(r'<pre\b.*?</pre>', ' ', t, flags=_re.S | _re.I)
+    t = _re.sub(r'<code\b.*?</code>', ' ', t, flags=_re.S | _re.I)
+    return _re.sub(r'<h[1-6]\b.*?</h[1-6]>', ' ', t, flags=_re.S | _re.I)
+
+_prose = prose_only(s)
+n_en = len(_re.findall(f'[{LOWER}] {EN} [{LOWER}]', _prose))
+n_em = len(_re.findall(f'[{LOWER}] {EM} [{LOWER}]', _prose))
+_n = n_en + n_em
+_minority = min(n_en, n_em) / _n if _n else 0.0
+_ruled = __import__('os').environ.get('DASH', '').strip().lower()
+if _ruled in ('en', 'em'):
+    DASH = EN if _ruled == 'en' else EM
+    _dash_why = f'DASH={_ruled} from the environment'
+elif _n == 0 or (_minority >= DASH_MIXED_FRAC and _n < DASH_MIN_SAMPLE):
+    _other = s.count(' ' + EN + ' ') + s.count(' ' + EM + ' ') - _n
+    sys.exit(
+        f"r070: this file cannot say which dash {fp} sets.\n"
+        f"  prose dashes: {n_en} en, {n_em} em "
+        f"(outside <pre>, <code> and headings, lowercase both sides)\n"
+        f"  {_other} further spaced dash(es) elsewhere in the file: headings,\n"
+        f"    bullets and OCR artefacts, which are not evidence of body style\n"
+        f"  {s.count(' - ')} spaced hyphen(s) are waiting, and this choice "
+        f"settles every one of them\n"
+        f"  READ THE PRINT: find two spaced dashes in body text on the pages "
+        f"(a caption\n"
+        f"    or an intro will do), see which length they are, and re-run with "
+        f"DASH=en or DASH=em.\n"
+        f"  Nothing has been written; the file is untouched.")
+else:
+    DASH = EM if n_em > n_en else EN
+    _dash_why = f'measured on prose: {n_en} en, {n_em} em'
 out, conv, skipped, suspects = [], 0, [], []
 for m in _re.finditer(r' - ', s):
     if in_hole(m.start()):
@@ -151,8 +222,8 @@ counts = {
     '<br>':              s.count('<br>'),
     'curly remaining':   sum(s.count(c) for c in '‘’“”„'),
     'dashes written':     conv,
-    'dash used':          ('em' if DASH == EM else 'en') +
-                          f" (file had {n_en} en, {n_em} em)",
+    'dash used':          ('em' if DASH == EM else 'en') + f" ({_dash_why})",
+    'empty <p> removed':  _empty_p,
     'hyphens kept':       len(skipped),
     # THE INVARIANT IS THE RESIDUE, NOT THE COUNT OF CONVERSIONS.  "zero en
     # dashes is a failure" cannot distinguish a pass that did not run from an

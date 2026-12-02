@@ -327,15 +327,67 @@ figure's frame or its artwork:**
 - **It can** — it sits below the bottom rule, or beside the frame, and a loose
   cut swept it in. Re-cut at the rule, caption out, `<figcaption>` as usual.
   8702's `83-1` is this case and was cut correctly.
-- **It cannot** — it is inside the frame, part of the composition. **The crop
-  keeps it, AND the `<figcaption>` is still written.** This section's own
-  reason decides it: the figcaption is the accessible and searchable copy, and
-  dropping it to avoid showing the words twice trades a real loss for a
-  cosmetic one. r130's figure grammar expects one regardless.
+- **It cannot** — it is inside the frame, part of the composition. Builds up
+  to SH11 kept it in the pixels and wrote the `<figcaption>` as well, on the
+  reasoning that the figcaption is the accessible and searchable copy and
+  dropping it trades a real loss for a cosmetic one.
+
+**OWNER, 2026-11-29, REVERSED THE SECOND BRANCH: THE CAPTION COMES OUT OF THE
+CROP IN EVERY CASE.** On SH11's `37-1` and `37-3` the "Bild N. …" block is set
+in the top right of a grey panel, with the Y axis running to the panel's top
+edge, so no cut reaches it — *"37-1.png and 3 needs caption overpainted"*. On
+`37-2`, the same series, the caption sits in a clear band below the ellipse —
+*"37-2 needs caption cropped"*. And *"and more. fix rest consistently"*: the
+ruling is the whole set's, not those three crops'.
+
+So the test above still sorts the cases, but both branches now end with the
+caption gone, and the geometry only picks the instrument:
+
+| the caption sits … | remedy |
+|---|---|
+| in a band at an edge, no artwork beside it | **cut it off** at the rule or the panel edge |
+| inside the frame, artwork beside or above it | **overpaint it** with its own ground, the crop's boundary unchanged |
+
+**Prefer the cut — it invents nothing.** Overpaint only where a cut would eat
+the frame or the artwork. When overpainting, sample the ground from the panel
+next to the caption instead of filling with a nominal white or grey: these are
+halftone tints, and a flat fill shows as a patch at any reproduction size.
+Leave the crop's boundary where it was; an overpaint is not a re-cut, and the
+figure's extent must not move.
+
+**AND A SHIFTED COPY OF THE GROUND IS NOT ENOUGH — QUILT IT.** MEASURED on
+SH11's `37-1`, 2026-11-29: the first attempt copied clean ground displaced by
+whole multiples of the screen period (14 px, found by autocorrelation), which
+is the textbook way to keep a halftone in phase. It left visible seams and
+moiré bands at 100 %. The screen here is about **7 px at 600 dpi**, close to
+the scan's own aliasing limit, so no single shift holds its phase across a
+box.
+
+What works is **image quilting**: fill the rectangle in 40 px tiles, and for
+each tile choose, among random clean source patches, the one whose 6 px
+overlap ring best matches what is already placed. **Restrict "clean" to the
+box's own tone** — a 15 px local mean within 10 of the ground around the box —
+or the white inside a drawn circle qualifies as source and shows as a pale
+blotch.
+
+Verify the same way every time: **the painted crop must differ from the master
+only inside the rectangles the log says were painted.** A diff against the
+master is the whole test, and it is cheap.
+
+The `<figcaption>` is written either way. That was never in question — and
+this ruling is the reason it is now the ONLY copy of the caption on the page,
+which is what the old branch was trying to avoid losing.
+
+**SCOPE: the crops a build is cutting.** A published issue is not re-cut for
+this ruling; it reached us while SH11's first cut was under review, and
+nothing says to go back over the shipped sets. 8702's `22-4`, the measured
+case that wrote the old branch, is the one to revisit first if the owner ever
+extends it.
 
 So *prose inside a cut frame goes with the crop* governs the PIXELS, and it
 does not license dropping the figcaption — that sentence is about prose the
-HTML would otherwise carry as a `<p>`, not about the caption.
+HTML would otherwise carry as a `<p>`. **A printed caption is never that
+prose**, however it is set, and after this ruling it is never in the crop.
 
 **AND THE OPPOSITE EDGE MATTERS TOO: A LEAD CROP THAT STOPS JUST ABOVE A BAND
 OF DISPLAY TYPE.** A crop cut tight to the artwork's frame excludes whatever
@@ -816,6 +868,26 @@ the crops instead of discovering it placed. Where he omits one, the closing
 report says *omitted by the owner*, never *missing*, and no TODO and no
 stand-in goes in its place.
 
+**AND AFTER SH11 THE DEFAULT FLIPS: PLACE IT, AND SHOW HIM.** Owner,
+2026-11-29, on SH11's two — *"the -0 stay"*, said of `133-0` (a signed drawing
+under the *Partnervermittlung* headline) and `72-0` (the signed colour cartoon
+of cavemen with a computer above *Dem Klang auf der Spur*). `72-0` is a
+cartoon by any reading of the cartoon test, and it stays.
+
+The tally decides the default. Asked on SH8608, four kept; asked on SH11, two
+kept; refused on SH09, two comics. **Six to two, and the two are the same
+shape** — multi-panel comic STRIPS, which is what SH09's were and what p17's
+and p55's ROCKUS are. A single-panel drawing in the lead slot is part of the
+article's opening whatever it depicts, and asking about it each time has cost
+the owner six answers to get six yeses.
+
+So: **a single-panel drawing in the lead slot is placed, and listed under FOR
+YOUR EYE** with what it is, so he can pull it without being asked. **A
+multi-panel strip in the lead slot still goes under NEEDS YOUR DECISION** —
+that is the case he has actually refused. Everything in the cartoon test above
+stands for every other position; this changes only who moves first in the lead
+slot.
+
 **And the worklist header has to stop contradicting this.** SH09's read
 *"Cartoons and ads are left out"* while listing two cartoons, because the
 lead-slot clause had already promoted them — so the header made a promise the
@@ -1233,6 +1305,24 @@ better as clean line art than as screened grey. So:
 | a real halftone — a photograph, continuous tone | `gray/` | 150 dpi 8-bit, 25 %; a threshold would destroy it |
 | colour that carries MEANING, not just a ground | `c/` | 150 dpi colour; rare — SH8607 used it for nothing |
 
+**AND A TINT THAT MARKS SOMETHING IS DATA, NOT GROUND — IT GOES TO `gray/`.**
+The row above sends line art on a grey ground to `dots/` precisely BECAUSE the
+ground is nothing: `-lat` reads it as ground and removes it, leaving clean
+line art, which is what the owner has preferred since SH8608. **That reasoning
+inverts the moment the tint means something.** MEASURED on SH11's `72-14`,
+2026-11-29: the grey is not behind the drawing, it FILLS the area under each
+LFO curve — it is the figure's way of showing the integral, and `dots` erases
+exactly the thing the figure was drawn to show. Owner: *"yes gray"*. SH11's
+`133-0` is the same test on a drawing rather than a diagram: the grey marker
+wash is the artist's own tone, so `bw` makes noise of it and `dots` deletes
+it.
+
+So before sending a grey-ground figure to `dots/`, ask **what is the grey
+doing?** Behind the lines → ground → `dots/`. Filling a region, shading a
+curve, distinguishing one area from another, laid down by the artist as tone →
+data → `gray/`. The question is about the figure's meaning, which is why no
+threshold answers it and why this one is worth the owner's eye.
+
 A coloured or tinted ground going to `bw/` loses the ground, and that IS
 visible on the page, unlike the harmless direction above. It is still often
 right. **Settle the uncertain ones by rendering both ways and looking, not by
@@ -1347,6 +1437,13 @@ not just that crop, which is how a day of them produced the predicates above.
 
 - the three files per crop in `<tmp>/crops_v1/`, and nothing else in that
   folder but `README.txt` and `dims.txt` — **no contact sheets, no downscales**;
+  - **`dims.txt`** is named here and was defined nowhere, so SH11's builder had
+    to invent it. It is one line per crop: the **filename**, the cut in
+    **pixels**, and the same **in millimetres at 600 dpi** (`px / 600 * 25.4`,
+    one decimal). That is what the owner needs to judge a crop he is looking at
+    on a screen at some arbitrary zoom — how big the thing is on the page — and
+    it is the one fact the PNGs themselves do not carry. The positions belong
+    in `crops_part*.txt` OUTSIDE the folder, not here.
 - **`LOOK_AT.txt`**, a short list of FILENAMES, grouped and shortest group
   first: `NEEDS YOUR DECISION` (each line a question in one sentence), then
   `CHANGED BY YOUR RULINGS`, then anything a sweep turned up. Name the tight
@@ -1372,6 +1469,80 @@ For **every row of the worklist**, two files in `<tmp>/crops_v1/`:
 | `<name>_1cm.png` | the same region grown **1 cm on all four sides**, for judging the boundary without opening the master |
 | `<name>_1cm_box.png` | the `_1cm` image with a **1 px black/white DASHED rectangle 1 px OUTSIDE** the proposal's boundary, so the cut is visible against its surroundings |
 
+**AND THE CUTTER ITSELF, WITH ITS PER-CROP LOG, LIVES IN `<tmp>/crops_work/`
+BESIDE THE GEOMETRY FILE — NEVER IN A SCRATCHPAD.** A delivered set is not
+finished when it is delivered; the owner reviews it and asks for a re-cut.
+MEASURED on SH11, 2026-11-29: v1's `cut.py` ran in a sub-agent's scratchpad,
+which was wiped before the owner's corrections arrived, so only the log in a
+transcript survived and v2 had to be rebuilt as a derivation of the v1 PNGs —
+sub-rectangles and overpaint. That works only while every change SHRINKS or
+PAINTS; it could not have grown a crop by one pixel. **A re-cut must be able
+to re-run the cutter**, and [[scratchpad-wiped-between-sessions]] is the same
+lesson one directory over.
+
+**AND DO NOT OFFER THE OWNER A CHOICE THE RULE HAS ALREADY MADE.** Owner,
+2026-11-29, after being asked whether SH11's p163 Bild 1–3 should be cut as
+pictures: *"163 1 2 3 become OCRed tables"*, then *"and i dont know why you
+asked this"*.
+
+He was right, and the chain had already answered. **A table the magazine set
+as a table is typeset by r160, and a tint behind its rows is not a reason to
+cut it.** A printed table becomes a picture in exactly two cases: the owner
+delivers a crop of it (*owner crop wins*), or it is not typesetting at all but
+a photograph or a screen hardcopy of one. Neither applied; the build's own
+note said so — *"ruled tables with tinted rows, not a photographed
+printout"* — and then offered the alternative anyway.
+
+**That is the failure mode to name: a correct analysis followed by an
+unnecessary question.** Offering a choice costs the owner the same attention
+as a real one and teaches him that the rules do not decide, which is the
+opposite of what this file is for. A `NEEDS YOUR DECISION` entry is for what
+the rules CANNOT settle — taste, a fact only he knows, a conflict between two
+of his own rulings. Where the rule settles it, say what the rule says and
+place it; where you think the rule settles it WRONGLY, say that instead, and
+argue it. *"If you want X instead, all three go"* is neither.
+
+The same goes for me relaying one. **A question that arrives from the build
+and is answerable from the rules is mine to answer, not his** —
+[[ask-user-via-control]], and this one reached him through me.
+
+**WHAT AN ACCEPTED DELIVERY LOOKS LIKE.** Owner, 2026-11-29, on SH11's second
+cut: *"crops accepted :)"* — the first crop set accepted without a further
+re-cut, and worth copying rather than re-deriving. It carried: the three files
+per crop; **one invariant covering the whole set** (every crop byte-identical
+to `masters600` and `sheets600` at its origin, except inside the paint
+rectangles its log lists; every `_1cm` the master; every `_1cm_box` different
+from the master only on the drawn rectangles); the population of every sweep
+with the method that found it AND its stated exclusions; every measured figure
+labelled measured, with the sample it came from and its quartiles, so the
+owner can disagree with a number without re-measuring; every clamp recorded
+per side with what stopped it; and a LOOK_AT that separates what he must
+decide from what is merely shown to him. **Quartiles beside a median, and
+exclusions beside a population, are what make a note checkable instead of
+merely detailed.**
+
+**AND A VERIFICATION MUST NAME WHAT IT DOES NOT COVER.** That invariant reads
+as if it covers the set. It covers 99 of 104: **a rotated crop is not
+byte-comparable to the master**, so the strongest check in this step is silent
+on exactly the crops that went through an extra transformation. MEASURED on
+SH11, 2026-11-29, found at placement rather than by any check: `72-28`,
+straightened +0.21°, still carried its box's right rule running diagonally
+through its outer 5 columns at 10–33 % dark — v1 frame residue, surviving two
+cuts and a full re-verification because the test that would have caught it
+does not run on rotated files.
+
+So a rotated crop gets a substitute check, not an exemption: **run the edge
+tests on it directly** — the bare-paper pair, the continuation test, and a
+rule-residue test on each outer band — and say in the note that this is what
+stands in for byte-identity. The other four straightened crops passed it;
+`125-6`'s even 3–10 % outer reading is its panel's halftone, which is what a
+clean rotated edge looks like.
+
+The general form is worth more than the case: **"verified" with no stated
+scope is a claim about everything, and the files it quietly excludes are the
+ones that were handled differently — which is to say the ones most likely to
+be wrong.**
+
 The third file is where the review actually happens: it shows the proposed edge
 in its context without painting over a single pixel of the picture being
 judged. Owner, 2026-11-17: *"we need 3 for each crop. in addition: 1cm version
@@ -1382,6 +1553,26 @@ occupies `(L, T)` to `(L+w, T+h)`, so the rectangle is the columns `L-1` and
 `L+w` and the rows `T-1` and `T+h`. Covering the proposal's own edge pixel
 would hide the thing being judged.
 
+**AND AN OVERPAINT IS NOT DONE TO THE REVIEW FILES. IT IS MARKED ON THEM, IN
+THE SAME DASHED LINE.** Owner, 2026-11-29: *"the debug images must not have
+the caption overpainted, but marked with the same dotted line"*. The two
+review files come from the UNTOUCHED master, and each rectangle the cutter
+painted is drawn on `_1cm_box` as a second dashed rectangle, 1 px outside the
+painted region, in the same 1 px black/white pattern on the same 20 px grid as
+the boundary rectangle. Only `<name>.png`, the proposal itself, carries the
+paint.
+
+The reason is the one already given for the boundary line: the review file
+exists to show what is being judged **without painting over a single pixel of
+it**. An overpaint is the one operation that destroys its own evidence — a
+painted review image shows a clean panel whatever was there, so the owner
+cannot see what came out, whether the caption was the only thing removed, or
+whether the fill holds at 100 %. The two questions he must be able to answer
+from the file are *was that a caption* and *is the patch invisible*, and both
+need the before and the after in front of each other.
+
+So `_1cm_box` carries, in one image: the proposal's boundary, and every
+painted rectangle, with the original pixels still inside them.
 **And a marker colour must work on EVERY ground the corpus has**, not on the
 one in front of you. Measure the band just outside the drawn line across the
 whole set before choosing one; if a single colour can be defeated by any common
@@ -1421,25 +1612,102 @@ this check stronger than the solid one was — the old form could only ask "is i
 yellow", this one asks "is it the RIGHT pixel", so a line drawn one pixel in or
 one pixel out of phase is caught.
 
+### MEASURE THE ROTATION BEFORE YOU CUT, NOT AFTER
+
+A figure's tilt is measured on the **pre-cut** crop — from `skew.json`, or from
+the generous first cut — and never on a crop that has already been cut inward.
+Cutting inward removes the wedges of paper at the corners that the tilt is
+visible in, so an already-cut crop measures as **level**, and that reads like
+proof there was nothing to rotate. It is a false negative that looks like a
+pass, which is the worst kind. 8702: the rotations in `crops.txt` were all taken
+before the inward cut for this reason.
+
+### A ONE-OFF THE OWNER NAMES AS A ONE-OFF DOES NOT BECOME A RULE
+
+8702's p171 border was handled by hand and the owner said **"don't learn from
+it"**. Record such a thing in the issue's log and stop there: do not generalise
+it, do not add a predicate for it, and do not let the harvest turn it into a
+rule the next issue has to satisfy. The harvest's job is to find the general
+case behind a correction — but when the owner has ruled that there is no
+general case, inventing one is a defect, not diligence.
+
 ### NO CROP MAY BEGIN OR END WITH A LINE OF BARE PAPER
 
-Before the folder is opened, flag every crop whose **outermost row or column is
-entirely pure paper** (255/255/255). It is a few lines of numpy and it is the
-cheapest true statement about a cut edge there is: a figure's own boundary is
-where its ink starts, so a full line of paper at the edge means the cut missed
-the picture.
+Before the folder is opened, flag every crop whose outermost rows or columns
+are **bare paper counted as a RUN inward** — a line counts as paper when fewer
+than **1 %** of its pixels fall below **250** on the per-channel minimum. It is
+a few lines of numpy and it is the cheapest true statement about a cut edge
+there is: a figure's own boundary is where its ink starts, so paper at the edge
+means the cut missed the picture.
+
+> **NOT "entirely pure paper (255/255/255)".** That is what this said until
+> 8702 and it is blind in two ways, both measured: a single line is not a run,
+> so a cut two lines out passes on its second line; and ONE speck of scanner
+> dust at 254 makes a line "not pure", which is exactly what hid 10-x1's
+> all-255 second row and let three pure-white columns ship on 10-x2. The
+> fraction and the run are the fix, and the channel must be pinned — on 10-x3
+> an unpinned channel read the run as 2 where the per-channel minimum reads 1.
 
 ```python
 # `a` is the crop as RGB; the PER-CHANNEL MINIMUM is the ink measure.
 ink = np.array(img.convert('RGB')).min(axis=2)
 
-def paper_run(lines, frac=0.01, thr=250):   # lines of `ink`, from the edge INWARD
+def paper_run(lines, frac=0.005, thr=200):  # lines of `ink`, from the edge INWARD
     k = 0
     for l in lines:
         if (l < thr).mean() < frac: k += 1
         else: break
     return k                                 # flag any side with k > 0
 ```
+
+> **THE THRESHOLD WAS 1 % UNDER 250 AND IT WAS BLIND ON TWO ISSUES.** Measured
+> on 8702, where it works; measured again on SH11 and SH09, where this scan's
+> paper is speckled and **2.3 % to 17.7 % of a blank line falls under 250**.
+> Not one of 500 blank margin lines on five SH11 pages passes a 1 % test, and
+> SH09's run 2.3–3.3 %. The predicate therefore **never calls a line paper on
+> these issues, so the flag can never fire** — the silent kind of green.
+>
+> Planted the failing case with REAL blank margin paper from the same scan,
+> prepended to three delivered crops:
+>
+> | lines of real paper planted | 1 % under 250 | 0.5 % under 200 |
+> |---|---|---|
+> | 5 | **0** | 5 |
+> | 20 | **0** | 20 |
+> | 50 | **0** | 50 |
+>
+> Speckle lives between 200 and 250; ink does not. Dropping the threshold to
+> 200 separates them on every issue measured, and the fraction goes to 0.5 %
+> because the speckle it must now ignore is sparser. SH11's builders reached
+> the same pair independently while trimming, which is how this was found.
+>
+> **It costs false flags, and that is the right direction.** A pale cyan or
+> yellow ground can sit above 200 on the per-channel minimum and will now be
+> called paper — SH11's `9-1` is one, 29 rows of the white screen above a
+> screen dump's first text line. A flag costs a look; a flag that cannot fire
+> costs the figure. The whole doctrine below depends on this predicate being
+> able to speak.
+
+**AND 0.5 % UNDER 200 STILL MISSED 95 PX OF PAPER.** The corrected pair ran
+over SH11's first cut and reported one flagged crop. MEASURED on the re-cut,
+2026-11-29: `9-12` carried **95 px** of bare paper outside its box on the
+right and `72-19` **69 px** above its screen, with 6 and 10 px more on
+`43-9`/`43-10`. Both missed edges are speckled hard enough that even 0.5 %
+under 200 reads them as content. **`< 0.2 % under 128` fires on them and on
+nothing else measured** — pushed below the speckle entirely, where only real
+ink lives.
+
+Run BOTH predicates and flag on either. The looser one catches a pale tint
+mistaken for paper; the tighter one catches paper this scan's speckle hides.
+
+**AND THE FLAG MUST SEPARATE TWO KINDS OF WHITE AT AN EDGE.** The white inside
+a frame that has just been cut off is not loose paper — `9-9`'s 41 left
+columns are the inside of its removed box and belong to the figure. Loose
+paper outside the artwork is. They read identically on any predicate, because
+they are the same white. **What tells them apart is what lies just outside the
+crop:** look 40 px out in the `_1cm` image for the rule the cut was taken
+inside of. Rule there → the white is the frame's inside, keep it. No rule →
+it is margin, and the cut missed.
 
 **SAY WHICH CHANNEL. An unpinned predicate gives two answers.** Written as
 `(l < thr)` with no statement of what `l` is, this reads equally as luminance
@@ -1494,6 +1762,95 @@ MEASURED on 8702: the 83 crops of the main pass used the fraction predicate
 is the over-trim showing up. The nine used `-trim` at 6 % fuzz and `10-x2` kept
 three columns of bare paper, which is the under-trim showing up. **Run both
 flags. Neither predicate is safe alone.**
+
+### AND THE MIRROR CHECK: INK THAT CONTINUES PAST THE EDGE
+
+Every flag in this step so far asks whether the cut stopped too FAR OUT. None
+of them can see a cut that went too DEEP, and that is the error that loses
+something. **Ask the opposite question at the same time: does the ink on the
+outermost line continue in the line just outside it?** If it does, the cut
+crossed the artwork rather than cleared it.
+
+MEASURED on SH11, 2026-11-29, when the padding sweep ran this test over the
+unframed crops for the first time: **`72-6b` had lost its entire y-axis label
+`Amplitude`** — 54 px of it, outside the cut. `72-6a` had lost 23 px of the
+left edge of the NOISE/VCO/keyboard boxes, `72-5a` part of `U_A/U_E`, `67-13`
+the end of a dimension line, and a handful more 1–5 px of a stroke's fringe.
+Every one of those crops passed the bare-paper flag, every cut was
+byte-identical to the master, and v1 would have shipped them.
+
+The test costs nothing and it is the mirror image of the one above:
+
+> paper on the edge line → the cut MISSED the picture.
+> ink continuing past the edge line → the cut WENT THROUGH it.
+
+Grow back to the artwork's own edge and **repeat until stable**: one growth can
+expose more ink one line further out. Run it before padding, so the padding is
+measured from the figure and not from the place the cut happened to land.
+
+### AN UNFRAMED FIGURE IS PADDED — FLUSH TO THE INK IS NOT A BOUNDARY
+
+Owner, 2026-11-29: *"for images like 72-5a.png with no outline, we need to add
+SOME padding"*.
+
+**A framed figure already has its margin and an unframed one has none.** The
+box cut leaves the white that was printed inside the rule, so a framed crop
+arrives with air between its edge and its artwork. A figure with no printed
+box is cut to where its ink starts, so its artwork touches the file's edge on
+all four sides — and the two then sit on the same page looking like two
+different kinds of object, the unframed one cramped and bleeding into the
+text around it.
+
+**The padding is the plate's own paper, grown outward from the cut — never a
+white fill.** Three reasons, and the first is the one that decides it: a grown
+crop is still a SUB-RECTANGLE OF THE MASTER, so every verification in this
+step survives unchanged, byte-identical comparison included. A composited
+margin would be the first invented pixel in the chain. It would also have to
+guess a tone: this paper is not white, it is a speckled 240-ish ground that
+differs page to page, and a flat fill shows against its own scan.
+
+**How much: the issue's own figure margin, measured, not a number from this
+file.** Take the median distance from the frame rule to the nearest artwork
+across the issue's FRAMED crops — that is the margin the magazine's own
+layout used for a figure of this kind — and give every unframed crop the same,
+uniformly on all four sides. The framed and unframed figures then carry the
+same air on the page, which is the whole point. Record the figure in the
+delivery note as measured, with the population it came from.
+
+**Stop one clear line short of foreign ink.** Growing outward runs toward body
+text, a neighbouring figure or a column rule. Where the full padding would
+reach any of it, take what is available and clamp, exactly as `_1cm` clamps at
+the page edge — and say so per side in the note, so a short side is a recorded
+clamp and not a mistake.
+
+**WHAT IS NOT PADDED: A FIGURE WHOSE OWN EDGE IS ALREADY A BOUNDARY.** The
+cramped look comes from line art that simply STOPS at the file edge. A figure
+that ends in a continuous edge of its own does not have it, and padding one
+would only float it. So: no padding for a framed figure (its margin is the
+white inside the rule), for a photograph (its edge is the photograph's edge),
+for a filled or reverse-video screen (the ground runs to the boundary), or for
+a drawing that carries its own printed border. MEASURED on SH11: 16 crops
+padded on four sides, three more on single sides the first cut had taken to
+the artwork instead of to the frame; the photographs `67-1..9/11/12/14`, the
+filled screens `43-0`, `43-6`, `57-1`, `72-16..23` and `72-0`'s own drawn
+border excluded on this test.
+
+**AND THE OUTSIDE-RULE WINDOW MUST REACH 150 PX, OR A FRAMED SIDE READS
+UNFRAMED.** The window that looks outside the crop for the rule it was cut
+inside of was 40 px, which is right for a cut taken AT the rule. It is wrong
+for a cut taken at the artwork: SH11's `72-9` has its frame rule **83 px**
+above its title and `72-5d` **43 px** to the left of its prose, so both read
+as unframed sides and would have been padded instead of grown to the rule.
+150 px covers every case measured. A side that finds a rule in that window is
+a frame side cut short, not an unframed one.
+
+**AND THE BARE-PAPER FLAG CHANGES MEANING FOR THESE CROPS, OR IT FIGHTS THIS
+RULE.** *NO CROP MAY BEGIN OR END WITH A LINE OF BARE PAPER* exists to catch a
+cut that MISSED the picture, and an unframed crop is now paper on every edge
+by construction. So for a crop the worklist marks unframed, the flag no longer
+asks whether there is paper. **It asks whether the paper matches the intended
+padding** — flag any side short of the target, or more than one line over it,
+on either predicate. For framed crops nothing changes.
 
 ### `-trim` FOLLOWED BY `-shave` IS BROKEN BY CONSTRUCTION — AND IT ATE PLATE
 
@@ -1574,8 +1931,19 @@ the bare drawing would have left three siblings of one article inconsistent
 with each other. Keep the panel, keep the frame, and keep the white inside the
 panel — on 22-2 that white is the point the diagram is making.
 
-**Captions are never in the crop.** They become `<figcaption>` text and are
-re-read from the print at placement.
+**A caption printed OUTSIDE the frame is never in the crop.** It becomes
+`<figcaption>` text and is re-read from the print at placement.
+
+> **AND THIS SENTENCE CONTRADICTED THE ONE ABOVE FOR TWO ISSUES.** Written flat
+> as *"captions are never in the crop"*, it reads as a blanket rule and the
+> section *PROSE PRINTED INSIDE A CUT FRAME GOES WITH THE CROP* says the
+> opposite for the case it names: a caption set INSIDE the frame is part of the
+> composition, **the crop keeps it, and the `<figcaption>` is still written**.
+> SH11's builder hit both and asked the owner which governs — a question this
+> file should have answered, not raised. The specific rule governs: outside the
+> frame, cut it; inside, keep it and write the figcaption anyway. SH11 has 20
+> of them (172-1..5, 37-1..3, 57-2_3, 72-3, 72-7..15, 72-t7, 72-25a/b) and
+> they stay in.
 
 ### Clamp at the sheet, and say so
 
@@ -1776,6 +2144,54 @@ the edge. That is the single sharpest discriminator found here.
 (0.09 against 1.00). Spokes separate `46-4` clearly at 6, but `156-3` only at
 3–5 against a baseline of 2 — that one still needs the eye. **Flag, never
 auto-cut**, as everywhere else in this step.
+
+**AND NEVER AUTO-KEEP EITHER. A SPOKE COUNT OF 3–5 IS NOT A VERDICT IN EITHER
+DIRECTION.** MEASURED on SH11, 2026-11-29: the owner looked at `9-10` and said
+*"9-10.png should not include border"*. The v1 cutter's log reads `9-10 …
+FRAMED but kept (table-shaped; spokes 3)` — an automatic decision at exactly
+the count this rule says needs the eye, taken in the one direction the
+sentence above did not name. Re-measured, `9-10` has a rule on all four sides
+at continuity 0.99–1.00 and **2 spokes**: a plain frame. "Flag, never
+auto-cut" reads as a warning about over-cutting; the indeterminate band is
+indeterminate, and the keep is a decision too.
+
+So: in the 3–5 band the cutter leaves the crop as cut, writes `FLAG`, and the
+delivery note lists it under PLEASE LOOK **with the counts**.
+
+**AND THE PAPER COMES OFF BEFORE THE FRAME IS TESTED, NOT AFTER.** The two
+tests run inward from the crop's edge, so loose paper outside the rule puts
+the rule out of their reach and both come back wrong. MEASURED on SH11's
+`9-12`, 2026-11-29: with 102 columns of bare paper still outside its right
+rule — columns 0–101 hold no pixel under 200, column 102 is the rule's
+antialiased fringe — the spoke count read 5 from v1's log and could not be
+reproduced; trimmed to the rule, the corrected test reads **T4 B2 L5 R3** against a baseline of 2 — the
+pie's solid slices at the top and left, the rule under the label row, a grid
+line of the bar chart at the right. Real content meeting the border on two
+sides: `46-4`'s case, and the frame stays. **Order the sweep paper → frame →
+caption**, each step handing the next a clean edge to measure from.
+
+`9-12` is also the counter-example to the tiebreaker. Every other `9-x` lost
+its box, and matching the series is the argument r150 accepts at a count of 3
+(`3-x1`, `72-2`). **It does not reach a count the test can resolve.** Where the
+test speaks, consistency is the alternative offered to the owner, not the
+reason for the cut.
+
+**AND EVERY LINE OF THE DELIVERY NOTE ABOUT A FRAME IS GENERATED FROM THE
+CUTTER'S LOG, NEVER WRITTEN BY HAND.** The second layer of the same miss: v1's
+README said *"9-10 and 9-12 carry no printed box"* — the opposite of what its
+own log had recorded, written from memory while summarising 104 crops. A
+hand-written note that contradicts the log is worse than no note, because the
+owner reads the note and the log is in a transcript nobody opens. Anything the
+cutter decided is printed from what the cutter wrote down.
+
+**AND A NUMBER THE CUTTER CHOSE IS NOT A NUMBER IT MEASURED.** The same
+delivery reported *"95 px of bare paper"* on `9-12`'s right edge, then 101,
+then 102. Only the last was measured; 95 was the trim STEP chosen for a
+frame-cut version, which the frame cut then finished, and 101 was a trim that
+left one column of paper standing outside the rule's fringe. A parameter is
+not an observation, and a note that prints them in the same voice cannot be
+checked by the person reading it. **Label each figure with what produced
+it** — measured, or chosen — and carry exactly one figure per edge.
 
 ## `crops.txt` — WHAT WAS CUT, AND FROM WHERE
 

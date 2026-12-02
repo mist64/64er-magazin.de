@@ -213,6 +213,83 @@ printed Screencopy, so the article shows Screencopy, and the Futureteufelchen
 beside it carries the correction and the program that should have been there.
 A whole wrong listing is the same case as a wrong line, only larger.
 
+### WHERE OUR FILE MATCHES A LISTING THE MAGAZINE PRINTED, WE HAVE NOT DIVERGED
+
+A Futureteufelchen records OURS — our repair, our divergence. So the first
+question about a candidate is not how serious it is but **whose it is**, and
+a disagreement INTERNAL TO THE PLATE is not ours at all.
+
+Owner, 2026-11-30: *"72 remove FT"*, on the Modulator TEMP draft. The facts
+were right by then: the printed Listing 4 carries `02`, Listing 6 sets `$FF`,
+and the shipped `prg/modulator.prg` carries `02`. **Our file agrees with a
+listing the magazine printed.** There is no divergence of ours to record. What
+remains is the issue disagreeing with itself — a print error, which *stays as
+printed*, is recorded in `LOG.md` and goes to the marks census, and does not
+earn an aside.
+
+**This is the test to run before measuring severity**, because severity is
+seductive: 72's draft could show that `$00FF` is BASIC's number-to-string
+buffer and that TEMP is written in the IRQ, a real fault with a real
+consequence — and none of that makes it ours. The reader who follows the
+article gets the working value from the listing the article names. Only
+someone re-assembling the other printed listing meets the fault, and that
+reader is reading the plate, which is what we published.
+
+| our file vs the print | whose it is | instrument |
+|---|---|---|
+| differs from everything the magazine printed | **ours** | a Futureteufelchen, if the owner wants one |
+| matches one printed listing while another printed listing differs | **the plate's** | log + marks census; nothing on the page |
+| matches the print, and the print is wrong | the magazine's | *leave as printed*; a Fehlerteufelchen only if they corrected it later |
+
+### ENUMERATE FOR THE RULING, SUMMARISE FOR THE READER
+
+The differences are listed in full so the OWNER can rule — case (e) says so,
+"with the differences enumerated and each one checked in the crops". **That
+enumeration is evidence for a decision, and it is not the text of the aside.**
+
+Owner, 2026-11-30, on SH11/43's draft: *"43: way too much detail. just say
+it;s different and maybe what kind or how severe."* The draft listed the line
+numbering, the key-wait POKEs, the case of two strings, the reverse numbers,
+a line that ends in END instead of a branch, and three tokens live where the
+print has REM. All true, all measured, and all of it answering a question the
+reader did not ask.
+
+**What a reader needs from a divergence aside, in this order:**
+
+1. **that the two differ at all** — the one thing they cannot find out
+   themselves without both versions side by side;
+2. **what KIND of difference** — cosmetic, different output, different
+   behaviour, a repair;
+3. **how much it MATTERS** — does anything break, does the program still do
+   what the article says.
+
+Then stop. The full list lives in `LOG.md` and the reviewed/ files, where the
+next build and any auditor will find it. **A reader who wants the detail has
+both programs on the page and can diff them; a reader who does not want it
+cannot un-read six clauses of line numbers.**
+
+The same measure applies to the mechanism in a technical aside: name it once
+if it explains the severity, and leave the derivation out.
+
+**AND AN ASIDE STATES WHAT IS, NOT WHAT FOLLOWS. NO INFERENCE ON THE PAGE.**
+Owner, 2026-11-30, on SH11/162: *"162: more compact! just say the basic is
+fixed, the compiled one is not"*. The draft said that, and then went on to
+what a user would therefore get — the folded matchday from the second half of
+the season — hedged as *"Nach dem Basic-Quelltext zu urteilen"* and closed
+with *"Ausprobiert haben wir das nicht"*.
+
+**The hedge was honest and the sentence should not have been there at all.**
+Hedging is what you do when you have decided to publish something you cannot
+stand behind; the alternative is not a better hedge, it is silence. Either run
+it and state what you observed, or state only which file carries the
+correction and let the reader draw the conclusion — they have both programs.
+
+Taken with the two rulings above, the shape of an aside is now settled by
+three cuts the owner made in one sitting: **no enumeration** (43), **no aside
+at all where the divergence is not ours** (72), **no inference** (162). What
+survives is the smallest true statement about OUR files, and the reader does
+the rest.
+
 ### A FUTURETEUFELCHEN IS NEVER YOURS TO ADD — IT COMES FROM THE ISSUE OWNER
 
 **This section is knowledge, not a worklist.** A Fehlerteufelchen is mechanical:
@@ -1084,6 +1161,17 @@ So decide these three yourself, in this order:
   `;vor Fehlerteufelchen N/YYYY` with the old line commented out beneath it,
   header note `;inkl. Fehlerteufelchen N/YYYY (Zeilen …)`, and
   `<!-- Korrektur im Programm angewendet -->`.
+- **(b2) The disk ALSO holds a COMPILED copy of the same program.** Patch the
+  source under (b) and **ship the compiled file unpatched**: it is a disk
+  artefact, a binary cannot be edited line by line, and dropping it would
+  withhold something the disk holds. MEASURED on SH11: `prg/ligabase.txt` is
+  patched for the 6/87 SP/SG erratum, and `prg/c_ligabase.prg` is the same
+  program through AUSTRO-COMP E1 (its own banner, with `LIGA BEARBEITEN` and
+  `LIGA EINRICHTEN` in its string table). A compiler cannot fix a logic error,
+  so the compiled copy carries the bug — **state that as the inference it is**:
+  nobody disassembled it. Record it in the build log; whether the READER is
+  told is the owner's policy question, not this step's.
+
 - **(c) The erratum's own words make it conditional** — it tells a reader who
   uses some configuration to change something. Record it, and never write
   *Korrektur im Programm angewendet*, which would be a false claim about what
@@ -1106,6 +1194,94 @@ So decide these three yourself, in this order:
   `see film` — and the article's own captions already say DRUCKEN and SEE FILM.
   Both now read as the disk does. Control had ruled a German comment on each;
   the owner's answer removed them.
+
+  **AND (d) REACHES ONLY AS FAR AS A FACT YOU CAN REPLACE.** The 8702 case was
+  one number in a prose box with nothing else on the page depending on it. Where
+  the plate prints the fact AND its consequences — an assembler listing sets a
+  symbol and then prints the object bytes of every instruction using it — there
+  is no way to publish the right value without re-assembling the listing, and a
+  re-assembled listing is our reconstruction, not the plate. Substituting the
+  symbol line alone is worse than either: the page would contradict itself.
+
+  MEASURED on SH11/72 Listing 6, the Modulator source, pp112-114: the plate sets
+  `TEMP = $FF` and prints `85 FF`, `E5 FF`, `46 FF`, `86 FF` at all ten TEMP
+  instructions, self-consistently; `prg/modulator.prg` carries `02` at every one
+  of them (verified byte by byte at $C0BA, $C0BF, $C245, $C3F1, $C3FC, $C401),
+  and so does 8504's. The disk is right on the merits — TEMP is written inside
+  the INTERRUPT routine (`INTRPT` at $C3E2, vector set at line 6490), $00FF is
+  BASIC's number-to-string buffer, so the printed version lets a background IRQ
+  corrupt any number BASIC prints, while $02 is the free zero-page byte. Two
+  independent disks choosing the canonical free byte is someone fixing exactly
+  that.
+
+  **AND "SELF-CONSISTENTLY" WAS TOO STRONG: IT IS TRUE WITHIN LISTING 6 ONLY,
+  AND THE PLATE CONTRADICTS ITSELF.** Re-measured on the 600 dpi page,
+  2026-11-30: the printed MSE **Listing 4** on p110 carries `02`, exactly as
+  the disk does — row `c0b5 : 85 fc 20 75 c0 85 02 38`, row
+  `c0bd : a9 00 e5 02`. Only Listing 6, the documented source, prints `$FF`
+  and `FF` object bytes. So the issue prints both values, and the one the
+  article sends the reader to is the right one: *"… nur zusammen mit dem
+  Programm Modulator (Listing 4) lauffähig"*. A reader who types or loads
+  Listing 4 gets the working `$02`; only someone who re-assembles Listing 6
+  gets `$FF`.
+
+  **That changes what the case IS.** It is not the plate against the disk with
+  the reader stranded between them — it is one listing of the plate against
+  another, with the disk and the listing the reader is told to use agreeing.
+  Before calling a printed value self-consistent, **look for the same bytes
+  elsewhere in the issue**: a hexdump listing and a source listing of one
+  program are two printings of one fact, and an assembler's self-consistency
+  says nothing about the issue's.
+
+  **The page still stays as printed**, because the remedy (d) prescribes does
+  not exist here, and the download is the disk file that proves the other
+  reading. Whether the reader is TOLD is then a question of the same kind as
+  (e) and goes with it.
+
+- **(e) NOT YOURS: the disk holds a DIFFERENT VERSION of the printed program.**
+  Not a renumbering, not a truncation, not an erratum — different statements,
+  different control flow, different output. Neither reading is "the right one",
+  so (d) cannot settle it and there is nothing for the disk to win with; and
+  the comment branch above is instantiated for ERRATA (`Disk-Version bereits
+  korrigiert` ×12, `Korrektur im Programm angewendet` ×8), which this is not.
+  **It goes to the owner, with the differences enumerated and each one checked
+  in the crops.**
+
+  MEASURED on SH11/43 Listing 2, the HiRes-Master demo, pp54-55: the print runs
+  10-1680 in 197 rows and the disk file 10-1740; print 630 `GETA$:IFA$<>""THEN680`
+  against disk 670 `...END`; print 550-570 set `"IN DIESEM DEMO WERDEN..."` in
+  caps against the disk's lower case with reverse numbers; **print 1540 and 1550
+  are the disk's 1600 and 1610 commented out** — which is the clearest sign
+  that one version was edited from the other rather than typeset from it.
+
+  **AND THE TOKENS IN THOSE TWO LINES WERE READ WRONG HERE UNTIL
+  2026-11-30: the disk executes `HEX$`, `BLOCK` and `BOX`, not
+  `HEX$`/`RESUME`.** `$D2` is `HEX$` and was right; `$D6` and `$D7` are
+  `BLOCK` and `BOX`, matched by the disk's own 850 and 930 against the printed
+  810 `BLOCKX,199,…` and 890 `BOXI,I,…`. The printed REM
+  lines do spell RESUME and TRAP, which is where the misreading came from:
+  **an extension's token byte means whatever that extension's keyword table
+  says, and the keyword a neighbouring REM happens to spell is not evidence
+  for it.** Resolve such a byte against the SAME disk's other uses of it
+  before naming it. The build may place the
+  page (print in the `<pre>`, disk as the download) and write its comment as a
+  PROPOSAL so nothing blocks; the comment is not a decision until he has seen
+  it.
+
+  **AND A PROPOSAL DOES NOT SURVIVE THE RULING IT WAS WAITING FOR.** MEASURED
+  on SH11/43: the proposed comment enumerated the numbering, the key-wait
+  POKEs, the case of the three text lines, the END, and the BLOCK/BOX tokens —
+  the same inventory the owner then cut out of the aside. Leaving it would
+  publish in a comment exactly what he struck from the page, at greater
+  length. So when he rules, the proposal is REPLACED by what he ruled, and
+  r340's sign-off checks that no article still carries a comment the log
+  recorded as a proposal.
+
+  The reason this needs naming: *unimportant difference gets a German comment*
+  reads as if it covers anything that does not change the result, and a demo
+  program's differences do not change the result. The size of the difference is
+  not the test. **Two versions of a program is a question about which artefact
+  the issue is publishing, and that has always been his.**
 
 **THE BOUNDARY, AND IT IS NOT "IS THE MAGAZINE WRONG".** It is **do we ship a
 file that proves the other reading, and must the reader act on it.** With no

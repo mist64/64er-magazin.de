@@ -104,6 +104,39 @@ trigger them, and a clean run says nothing about them.
 When the sweep finds nothing, say in the report that **the checks had nothing
 to find**, and exercise them against 8607 or a fault-planted copy.
 
+## A FORMULA LEFT "WITH ITS CROP" NEEDS A TOKEN, OR IT IS JUST GONE
+
+Some printed formulas sit inside a figure's area and the honest call at this
+step is to leave them to the crop that will arrive at 150. **Record that
+decision as a marker in the HTML, not as a sentence in `LOG.md`:**
+
+```html
+<!-- PENDING CROP 72-4a -->
+```
+
+and close it at step 150 **by looking at the delivered crop** and either
+deleting the marker, because the crop contains the formulas, or setting them
+here, because it does not.
+
+MEASURED on SH11, 2026-11-29. The r230 run of 2026-11-25 left article 72's
+Bild 4 formulas *"with its crop"*, recorded in `LOG.md`. The crop arrived
+graph-only — correctly, since that is how 8501 cut `136-4a/b` and typeset the
+formulas around them. The placed page then had the OCR fragment `K=1` where
+formula (1) belongs, no (2a), no (2b), no second *"Dabei ist"*, no rectangle
+function and no coefficient lines. **It was found by re-reading `LOG.md` for
+anything still open, five steps later, and nothing else would have found it.**
+
+**Every check in the chain passed over the gap, and none of them was wrong
+to.** r310 reads invariants, r320 coverage, r330 reprint pairs, r150's five
+check the figures — **none of them knows what a figure is supposed to
+contain**, and no check ever will. The defence is not another check. It is
+that a deferral between two steps leaves a token a later step must find and
+close, because a decision recorded only in prose is a decision no step
+inherits.
+
+Same shape as the bodyless-article drop in r030 and the `PENDING` disposition
+in r320: **the chain can only carry what it can grep for.**
+
 ## Verification
 
 ```bash

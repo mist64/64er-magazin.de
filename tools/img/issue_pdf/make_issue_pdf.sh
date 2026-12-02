@@ -43,7 +43,11 @@ IN="${1%/}"; OUT="$2"; TAG="$3"
 # version string is how this broke once, when the formula updated underneath it.
 PYBIN="$(ls -1d /opt/homebrew/Cellar/ocrmypdf/*/libexec/bin/python 2>/dev/null | sort -V | tail -1)"
 SWAP="$(cd "$(dirname "$0")" && pwd)/swap_image.py"
-ICC="$(ls -1 /opt/homebrew/Cellar/ghostscript/*/share/ghostscript/iccprofiles/srgb.icc 2>/dev/null | tail -1)"
+# THE OUTPUT INTENT'S PROFILE IS COMMITTED, because it is EMBEDDED in the PDF and a
+# brew-versioned path moves. The repo copy next to the other two profiles is the
+# answer; the Cellar glob stays as a fallback so an older checkout still builds.
+ICC="$(cd "$(dirname "$0")" && pwd)/../sRGB_ghostscript.icc"
+[[ -f "$ICC" ]] || ICC="$(ls -1 /opt/homebrew/Cellar/ghostscript/*/share/ghostscript/iccprofiles/srgb.icc 2>/dev/null | tail -1)"
 CACHE="$IN/.ocrcache"
 # The cleaned 150 dpi cover that replaces page 1's image. Defaults to the input dir; the repo keeps
 # the real ones per issue (issues/NNNN/title.png), which is not where the scans live.

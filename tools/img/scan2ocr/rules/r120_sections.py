@@ -49,13 +49,17 @@ def classify(name):
 
 
 def article_pages(root):
-    """printed page -> [article file], from each article's 64er.pages."""
-    pages = {}
+    """printed page -> [article file], from each article's 64er.pages.
+
+    Returns (pages, starts): the second maps a page to the articles that BEGIN
+    on it, which is what settles a page two articles claim."""
+    pages, starts = {}, {}
     for f in sorted(glob.glob(os.path.join(root, "*.html"))):
         m = re.search(r'64er\.pages" content="([^"]+)"',
                       open(f, encoding="utf-8").read())
         if not m:
             continue
+        first = True
         for part in m.group(1).split(","):
             a, _, b = part.strip().partition("-")
             a = re.sub(r"[a-z]$", "", a.strip())
@@ -63,12 +67,15 @@ def article_pages(root):
             if a.isdigit() and b.isdigit():
                 for n in range(int(a), int(b) + 1):
                     pages.setdefault(n, []).append(os.path.basename(f))
-    return pages
+                if first:
+                    starts.setdefault(int(a), []).append(os.path.basename(f))
+                    first = False
+    return pages, starts
 
 
 def main(root):
     text = open(os.path.join(root, "prg.txt"), encoding="utf-8").read()
-    pages = article_pages(root)
+    pages, starts = article_pages(root)
 
     # The separator population is NOT "comments with dashes in them": it is every
     # directory entry of type `del`.  A del file is a separator, always -- which
@@ -147,12 +154,32 @@ def main(root):
         return 1
     for s in sections:
         arts = [a for p in s["pages"] for a in pages.get(p, [])]
+        # A PAGE TWO ARTICLES CLAIM IS SETTLED BY WHICH ONE STARTS ON IT.
+        # A section's separator gives the page where the DESCRIPTION of its
+        # files starts (leser-info!), and an article that merely runs through
+        # that page carries no description of them.  This used to print both
+        # names and leave the reader to decide, which on SH11 happened four
+        # times (p040, p057, p060, p174) and is a decision the file can make.
+        # Two articles STARTING on one page -- lettered pages NNNa/NNNb -- is a
+        # real ambiguity and still goes to a human.
+        note = ""
+        here = sorted({a for p in s["pages"] for a in starts.get(p, [])})
+        others = sorted(set(arts) - set(here))
+        if len(set(arts)) > 1 and len(here) == 1:
+            note = (f"   (p{','.join(map(str, s['pages']))} also runs through "
+                    f"{', '.join(others)}; the article that STARTS here wins)")
+            arts = here
+        elif len(here) > 1:
+            bad.append(f"section {s['name']!r} -> page {s['pages']}: "
+                       f"{len(here)} articles START on this page "
+                       f"({', '.join(here)}) -- which one describes these "
+                       f"files is a reading, not a lookup")
         flag = "" if arts else "   <- NO ARTICLE COVERS THIS PAGE"
         if not arts:
             bad.append(f"section {s['name']!r} -> page {s['pages']}: no article covers it")
         print(f"  {s['side']}  {s['name']!r:20s} {s['dialect']:11s} "
               f"page {','.join(map(str, s['pages'])):8s} -> "
-              f"{', '.join(sorted(set(arts))) or '-'}{flag}")
+              f"{', '.join(sorted(set(arts))) or '-'}{flag}{note}")
         print(f"      {len(s['files'])} files: {', '.join(s['files'][:8])}"
               f"{' ...' if len(s['files']) > 8 else ''}")
 

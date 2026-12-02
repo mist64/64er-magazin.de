@@ -91,18 +91,24 @@ it — and its `.lower()` would have accepted `<P>` and `<I>` as HTML, which is
 exactly the mistake the script refuses to make.
 
 ```bash
+PY=${PYTHON:-.venv/bin/python}
 ID=${ISSUE:-$(cat tools/img/scan2ocr/rules/ISSUE.txt)}
 $PY - "issues/$ID/$ID.md" <<'PYEOF'
 import re, sys
+CODESPAN = re.compile(r'(`+)[^\n]*?\1')
+
 def outside_fences(s):
-    """The file's text with every ```-fenced region blanked out.
+    """The file's text with every ```-fenced region AND every inline code span
+    blanked out.
 
     A CHECK MUST BE AS FENCE-AWARE AS THE TRANSFORM IT CHECKS. When 040 and 050
     stopped escaping inside fences, these blocks went on counting the whole file
     and began FAILING ON CORRECT OUTPUT -- 040 reported 4 solitary asterisks,
     all 4 correctly left alone inside listings. A check that fails on a good
     result gets "fixed" by undoing the transform, which is how a corrected bug
-    comes back.
+    comes back.  The same applies one level down, to `...`: since SH11 the
+    script leaves inline code spans alone, so a block counting them reports the
+    step's own correct output as a defect.
     """
     out, infence = [], False
     for line in s.splitlines(keepends=True):
@@ -110,7 +116,7 @@ def outside_fences(s):
             infence = not infence
             out.append('\n')
             continue
-        out.append('\n' if infence else line)
+        out.append('\n' if infence else CODESPAN.sub('', line))
     return ''.join(out)
 
 WHITE = {'a','abbr','address','article','aside','b','blockquote','body','br','caption','code','col','colgroup','dd','del','details','dfn','div','dl','dt','em','figcaption','figure','footer','form','h1','h2','h3','h4','h5','h6','head','header','hr','html','i','iframe','img','ins','kbd','label','li','link','main','map','mark','meta','nav','ol','p','param','pre','q','rp','rt','ruby','s','samp','script','section','small','source','span','strong','style','sub','sup','table','tbody','td','tfoot','th','thead','title','tr','u','ul','var','wbr'}
@@ -139,9 +145,24 @@ Expected: zero unescaped non-HTML tags, zero bogus-comment openers.
 both SH8603 and SH8604). A check that no issue can exercise is not a check:
 
 ```bash
-printf 'Zeichen `</>`, `</1>`, die Taste <!> und ein echtes <br> dahinter.\n' > /tmp/t50.md
-tools/img/scan2ocr/rules/r050_escape_tags.sh /tmp/t50.md
-cat /tmp/t50.md
+T=$(mktemp -d)/t50.md
+printf 'Zeichen </>, </1>, die Taste <!> und ein echtes <br> dahinter.\nIm Code-Span bleiben `</>` und `<F1>` unberuehrt.\n' > "$T"
+tools/img/scan2ocr/rules/r050_escape_tags.sh "$T"
+cat "$T"
+markdown -G -f '+html,+github-listitem,+strikethrough,+tables,+fencedcode,-smarty,-alphalist' "$T"
+```
+
+**Render it too, or half the defect is invisible**: Pass 3 escaping correctly
+and 060 shipping the escape literally look identical in the `.md`. Measured
+output, both lines:
+
+```
+Zeichen &lt;/&gt;, &lt;/1&gt;, die Taste &lt;!&gt; und ein echtes <br> dahinter.
+Im Code-Span bleiben `</>` und `<F1>` unberuehrt.
+```
+```html
+<p>Zeichen &lt;/&gt;, &lt;/1&gt;, die Taste &lt;!&gt; und ein echtes <br> dahinter.<br/>
+Im Code-Span bleiben <code>&lt;/&gt;</code> und <code>&lt;F1&gt;</code> unberuehrt.</p>
 ```
 
 Expected: `&lt;/&gt;`, `&lt;/1&gt;` and `&lt;!&gt;`, with `<br>` untouched. Run
@@ -186,6 +207,35 @@ that single shape. SH09 p114 prints **one key per line** —
 — so **no line carries both shapes**, and the "comma-separated run" clause
 does not reach it. Three tags shipped live: `<a>`, `<s>` and `<q>`.
 
+## AN INLINE CODE SPAN IS A FENCE ONE LEVEL DOWN
+
+The fence exemption above rests on one fact: **Discount escapes code itself**,
+so an escape applied here is applied twice and ships literally. That fact does
+not stop at ``` — it is just as true of `` `...` ``, and the script escaped
+inside those for every issue up to SH11.
+
+MEASURED on Discount 3.0.2 with r060's own flags, the same probe both ways:
+
+| in the `.md` | rendered | the reader sees |
+|---|---|---|
+| `` `<F1>` `` left alone | `<code>&lt;F1&gt;</code>` | `<F1>` ✔ |
+| `` `&lt;F1&gt;` `` escaped here | `<code>&amp;lt;F1&amp;gt;</code>` | `&lt;F1&gt;` ✘ |
+
+**This rule's own planted test line carried the defect.** It planted Pass 3's
+shapes as `` `</>` `` and `` `</1>` `` — inside code spans — so the planted case
+shipped `<code>&amp;lt;/&amp;gt;</code>` through 060 while the Verification
+reported zero unescaped tags. The check and the transform shared the blind
+spot, and a check that shares the transform's blind spot confirms it rather
+than testing it. Found by the builder at SH11's 050, reading the planted line
+rather than the issue.
+
+The planted line below now plants the shapes BARE, where the script must act,
+and adds a code-span line, where it must not.
+
+SH11 itself was unaffected: 46 inline code spans in the 030 handover, not one
+holding a `<...>` or an entity, and the fixed script reproduces the delivered
+post-050 file **byte for byte** (md5 3020606d9cbe1737c86f4df2be6c2937).
+
 ### THE GREP THAT WAS HERE COULD NOT FIND EITHER CASE
 
 It was:
@@ -208,17 +258,23 @@ never does**: `<sub>` has `</sub>`, `<a>` as a key has no `</a>`. Rarity is the
 second signal; the 030 handover's real inline tags run to dozens.
 
 ```bash
+PY=${PYTHON:-.venv/bin/python}
+ID=${ISSUE:-$(cat tools/img/scan2ocr/rules/ISSUE.txt)}
 $PY - "issues/$ID/$ID.md" <<'PY_END'
 import re, sys, collections
 VOID = {'br', 'hr', 'img', 'wbr', 'col'}       # never close; not evidence either way
+CODESPAN = re.compile(r'(`+)[^\n]*?\1')
 def outside_fences(s):
+    """Fences AND inline code spans blanked: since SH11 the script leaves a
+    span alone, so `<a>` inside one is untouched text and would be counted as
+    an unclosed tag -- a CANDIDATE the step was right to leave."""
     out, infence = [], False
     for line in s.splitlines():
         if line.lstrip().startswith('```'):
             infence = not infence
             out.append('')
             continue
-        out.append('' if infence else line)
+        out.append('' if infence else CODESPAN.sub('', line))
     return out
 lines = outside_fences(open(sys.argv[1], encoding='utf-8').read())
 OPEN  = re.compile(r'(?<!\\)<([a-z][a-z0-9]{0,2})>')     # attribute-less only

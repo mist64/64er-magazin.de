@@ -269,11 +269,19 @@ HYPHEN_PROMPT = """These words were broken across a line end in a German magazin
 1986. The break is marked with the character U+00AC (the "not" sign), which
 stands for the hyphen the compositor printed at the line end. Resolve each one.
 
-There are exactly three cases:
+There are exactly four cases:
   soft hyphen  the break is only typographic: Zei¬chensatz -> Zeichensatz
   compound     the hyphen is part of the word: Sprite¬Block -> Sprite-Block
   suspended    the hyphen stands for an omitted second half, and a space
                follows it: Groß¬und -> "Groß- und"
+  not a break  the mark is not a hyphen at all but a dash belonging to the word
+               BEFORE it, and what follows is simply the next word. A 1986
+               German price is printed "DM 14,–", with a dash standing for the
+               missing Pfennig, and at a line end that dash cannot be told from
+               a hyphen: 14,¬Vertrieb -> "14,– Vertrieb". A mark following a
+               COMMA is this case: no German word is hyphenated after a comma.
+               Write the dash as – (en dash). A mark following a DIGIT is not
+               this case but an ordinary compound: 8¬Bit -> 8-Bit.
 
 Two traps specific to 1986 German, both of which occur in this issue:
 - Pre-reform orthography splits "ck" as "k-k": Druk¬ker -> Drucker,
@@ -288,11 +296,22 @@ If a fragment is too damaged to resolve, join it without a hyphen.
 
 Return ONLY a JSON object mapping each input word to its resolved form, no
 prose, no code fence:
-{{"Zei¬chensatz": "Zeichensatz", "Groß¬und": "Groß- und", ...}}
+{{"Zei¬chensatz": "Zeichensatz", "Groß¬und": "Groß- und", "14,¬Vertrieb": "14,– Vertrieb", ...}}
 
 WORDS:
 {words}
 """
+
+# THE CACHE ANSWERS A QUESTION, NOT JUST A WORD.  hyphens.json was keyed on the
+# broken word alone, so every improvement to HYPHEN_PROMPT was silently
+# discarded for any issue that already had a cache: the answers kept coming back
+# from the old question and the sweep looked like the rule had done nothing.
+# Found on SH11, 2026-11-25, while adding the fourth case ("DM 14,-" at a line
+# end is not a hyphenation at all) -- SH11 had no cache yet, so nothing was
+# wrong there, and the next issue to be rebuilt would have kept its old answers.
+# Same lesson, same shape, as stage B's PROMPT_KEY in r020_classify.py.
+HYPHEN_KEY = hashlib.sha256(HYPHEN_PROMPT.encode("utf-8")).hexdigest()[:16]
+HYPHEN_KEY_FIELD = "__prompt__"     # not a word: no \S*\u00ac\S* can collide with it
 
 
 # ---------------------------------------------------------------------------
@@ -643,6 +662,12 @@ def dehyphenate(articles):
             words.update(re.findall(r"\S*¬\S*", p["text"]))
     cache = (json.load(open(HYPHEN_CACHE, encoding="utf-8"))
              if os.path.exists(HYPHEN_CACHE) else {})
+    was = cache.pop(HYPHEN_KEY_FIELD, None)
+    if cache and was != HYPHEN_KEY:
+        print(f"hyphens: the cache answers an older prompt "
+              f"({was or 'unkeyed'} != {HYPHEN_KEY}), re-asking all "
+              f"{len(cache)} words", flush=True)
+        cache = {}
     todo = sorted(w for w in words if w not in cache)
     for i in range(0, len(todo), HYPHEN_BATCH):
         batch = todo[i:i + HYPHEN_BATCH]
@@ -672,7 +697,8 @@ def dehyphenate(articles):
         # Only answers to words that were asked about; a hallucinated key would
         # otherwise poison the cache for every later run.
         cache.update({k: v for k, v in got.items() if k in set(batch)})
-        json.dump(cache, open(HYPHEN_CACHE, "w", encoding="utf-8"),
+        json.dump({**cache, HYPHEN_KEY_FIELD: HYPHEN_KEY},
+                  open(HYPHEN_CACHE, "w", encoding="utf-8"),
                   ensure_ascii=False, indent=1)
         print(f"hyphens: {min(i + HYPHEN_BATCH, len(todo))}/{len(todo)}", flush=True)
 
@@ -794,6 +820,22 @@ def main():
     n_cont = sum(1 for s in segments if s["kind"] == "cont")
     print(f'{len(segments) - n_cont} articles, {n_cont} continuations to splice', flush=True)
     articles = merge_continuations(segments, continuation_links())
+
+    # AN ARTICLE WITH NO BODY IS NOT AN ARTICLE.  A heading the step opened an
+    # article on, and then found nothing to put under, is a headline that was
+    # never article text: on SH11 p179 the Zahlkarte leaf's "Wußten Sie
+    # schon..." was labelled `heading` on a page stage B itself called an ad,
+    # and the matching body -- the subscription teaser on p180 -- was excluded
+    # as the publisher's own order promotion, which is what the rules say to do
+    # with it.  The result was a 25th article with a title, a page range and not
+    # one word, which the index would have carried and a hand would have had to
+    # delete.  Dropped here with a line naming it, rather than in the editorial
+    # steps every issue.  Paragraph accounting is unaffected: it has none.
+    empty = [a for a in articles if not a["paras"]]
+    for a in empty:
+        print(f'  dropping "{a["title"]}" {page_range(a["pages"])}: a title with '
+              f'no body under it', flush=True)
+    articles = [a for a in articles if a["paras"]]
 
     for a in articles:
         join_across_pages(a)

@@ -206,6 +206,158 @@ row to confirm a paired article.
 - a byline is **always its own paragraph**, kept verbatim — `(bs)` or
   `(Knut Smoczyk/tr)`.
 
+## NOT EVERY MARK AT A LINE END IS A HYPHEN
+
+`HYPHEN_PROMPT` named "exactly three cases" — soft hyphen, compound, suspended.
+There is a fourth, and the prompt's own wording ruled it out: a 1986 German price
+is printed **DM 14,–**, with a dash standing for the missing Pfennig, and at a
+line end that dash is indistinguishable from a hyphenation hyphen. 010 marks it
+like any other, and the resolver, told it must be one of three kinds of
+hyphenation, joined the price to the next line's first word.
+
+MEASURED on SH11: `14,¬Vertrieb` in the Impressum (p178) — "DM 14,–" at a line
+end, "Vertrieb:" opening the line below — would have been resolved to
+`14,Vertrieb`. One occurrence in the issue's **1750** marked words, which is why
+this waited until the issue that happens to print a price at a line break.
+
+The fourth case is now in the prompt, and the resolution keeps both words:
+`14,¬Vertrieb` → `14,– Vertrieb`, with the en dash the magazine prints (the
+published issues spell it `,–` far more often than `,-` or `,—`).
+
+**The wording is narrowed to what was tested.** The first draft said "a mark
+following a comma OR A DIGIT is this case". No German word is hyphenated after a
+comma, so the comma half is safe — but the digit half had **no case in this
+issue at all** (zero marks follow a digit in 1435 distinct broken words), and in
+the next issue it would resolve `8¬Bit` to `8– Bit`. The prompt now names the
+digit case as the compound it is.
+
+Exercised on the live model (Opus, the model this chain specifies), both the case
+and its neighbours, since a prompt change is untested until its case occurs:
+
+| word | resolved |
+|---|---|
+| `14,¬Vertrieb` | `14,– Vertrieb` ✔ the case under test |
+| `8¬Bit` | `8-Bit` ✔ the trap the first draft would have broken |
+| `16-Bit¬Größen`, `10-Hz¬Rhythmus` | `16-Bit-Größen`, `10-Hz-Rhythmus` ✔ |
+| `Zei¬chensatz` | `Zeichensatz` ✔ soft hyphen |
+| `Groß¬und` | `Groß- und` ✔ suspended |
+| `Druk¬ker` | `Drucker` ✔ pre-reform k-k |
+
+### No article in the issue is a title with no body
+
+```bash
+$PY - <<'PYEOF'
+import json, re, sys
+sys.path.insert(0, 'tools/img/scan2ocr/rules')
+import r030_assemble as R
+arts = json.load(open(R.ARTICLES_JSON, encoding="utf-8"))
+empty = [a for a in arts if not a["paragraphs"] or not a["chars"]]
+print(f"{len(arts)} articles, {len(empty)} with no body")
+for a in empty:
+    print(f"   RED  {a['title']!r} {a['range']}")
+assert not empty, f"{len(empty)} article(s) are a title with no body"
+print("GREEN: every article has a body")
+PYEOF
+```
+
+Read it together with the INHALT count: an article MORE than the contents page
+lists is the shape this defect takes, and a title-only article is the reason to
+look. SH11 after the fix: 24 articles for 24 INHALT entries.
+
+### Every hyphen resolution is the word it resolves
+
+`dehyphenate()` sends ~1500 words to a model and substitutes the answers into
+the corpus unread. Nothing checked them: the only guard was that a key had been
+asked about, which catches a hallucinated KEY and not a hallucinated VALUE. A
+resolution is a mechanical claim — the same letters, minus the mark, plus at
+most a dash and a space — so it can be audited without a second opinion.
+
+```bash
+$PY - <<'PYEOF'
+import json, re, sys, pathlib
+sys.path.insert(0, 'tools/img/scan2ocr/rules')
+import r030_assemble as R
+c = {k: v for k, v in json.load(open(R.HYPHEN_CACHE, encoding="utf-8")).items()
+     if k != R.HYPHEN_KEY_FIELD}
+def letters(s):
+    return re.sub(r"[^0-9A-Za-z\u00c0-\u024f]", "",
+                  s.replace("\u00ac", "").replace("\u00ad", ""))
+bad = []
+for k, v in c.items():
+    a, b = letters(k), letters(v)
+    # the one licensed change: pre-reform k-k is the "ck" of one word
+    if a != b and a.replace("kk", "ck") != b:
+        bad.append((k, v))
+kk = [(k, v) for k, v in c.items()
+      if letters(k) != letters(v) and (k, v) not in bad]
+print(f"{len(c)} resolutions, {len(kk)} of them a pre-reform k-k join")
+for k, v in kk:
+    print(f"   k-k  {k!r} -> {v!r}")
+for k, v in bad:
+    print(f"   RED  {k!r} -> {v!r}  (letters changed, and not by the k-k rule)")
+assert not bad, f"{len(bad)} resolution(s) are not the word they resolve"
+print("GREEN: every resolution is its own word")
+PYEOF
+```
+
+SH11: `1506 resolutions, 1 of them a pre-reform k-k join` — `drük¬ken` →
+`drücken` — green. **Exercised red** on a copy of the cache in a scratch
+directory with one answer replaced by a plausible invention
+(`Bildschirm¬ecke.` → `Bildschirmecke.maske`): the check names that word and
+fails, and does not count it among the k-k joins.
+
+The audit is cheap enough to run on every issue and it is the only thing between
+a model's 1500 silent substitutions and the corpus.
+
+### The cache answers a question, not just a word
+
+`hyphens.json` was keyed on the broken word alone, so this prompt fix — and
+every earlier one — would have been **silently discarded for any issue that
+already had a cache**: the old answers keep coming back and the sweep looks like
+the rule did nothing. The same defect 020 fixed with `PROMPT_KEY` and 005b fixed
+with its source fingerprint. The cache now carries `__prompt__` (`HYPHEN_KEY`,
+the sha256 of the prompt), and one answering a different prompt, or carrying no
+key as every existing issue's does, is discarded with a line naming both keys.
+
+Tested in all four states with the model stubbed: no cache (asks, writes the
+key), a matching cache (**0 words re-asked** — the cache still does its job), a
+mismatched key, and a legacy unkeyed cache (both re-ask and say so).
+
+SH11 had no cache when this landed, so the re-ask cost nothing. That is also the
+only moment such a fix is free: a cache key cannot be corrected later without
+paying for every answer it invalidates.
+
+## AN ARTICLE WITH NO BODY IS NOT AN ARTICLE
+
+SH11 assembled 25 articles for 24 INHALT entries. The extra one was
+`# Wußten Sie schon... [179]` — a title, a page range, and not one word.
+
+The page is the Zahlkarte leaf. Stage B called it `page_kind: ad`, labelled
+every form field `ad` or `noise`, and then labelled the two blocks of the cyan
+headline `heading` — so the only article-class text on an ad page was a
+headline. Its body is the subscription teaser on the reverse of the leaf, p180
+("...daß Sie jetzt bisher erschienene 64'er-Ausgaben und Sonderhefte
+nachbestellen können?"), and that body is correctly **absent** from the corpus:
+the publisher's own order promotion is `ad` by this chain's own rule, in stage
+B's label list and in the truth prompt alike. Nothing was lost. What was gained
+was a phantom.
+
+**The headline was the mislabel, and a step downstream should not have to know
+that.** 030 drops any article it could find no body for, naming it:
+
+```
+  dropping "Wußten Sie schon..." [179]: a title with no body under it
+```
+
+Paragraph accounting is unaffected — such an article holds no paragraphs — so
+this cannot hide a loss behind a drop. Verified by replaying SH11's delivered
+stream through `split_articles` and `merge_continuations` read-only: 25
+assembled, exactly 1 with no body, 24 after, paragraph count identical.
+
+An article that starts on one page and carries its body on the next is one
+segment, not two, so this does not touch a headline page — and a `cont` that
+merges into its article is merged before this runs.
+
 ## Verification
 
 ```bash

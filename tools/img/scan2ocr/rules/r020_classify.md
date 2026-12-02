@@ -358,7 +358,132 @@ Through 030 the issue's mean recall rose 0.920 → 0.930 and precision 0.967 →
 geometry erased before it. Do not ask the model to re-paragraph a wall of text;
 it would be inventing breaks rather than reading them.
 
+## A BLOCK THE MODEL LEFT OUT IS NOT ALWAYS A BLOCK THE MODEL FORGOT
+
+The order comes from the model; a block missing from it is appended in geometric
+order rather than dropped, because losing printed text is the worse failure.
+That fallback assumed one thing it never checked: **that a block left out was
+left out by mistake.**
+
+010 can hold the same ink twice. A main-pass block and a rescue re-read of part
+of it both survive when `drop_superseded` can evict neither — each covers too
+little of the other (see r010's `RESCUE_SUPERSEDE_FRAC`, and the p51 column it
+cost when the test was "either one"). The model is then shown both, orders ONE
+of them, and ignores the other. Correctly. The fallback appended it anyway and
+the page said the same thing twice.
+
+MEASURED on SH11, all 184 pages: the model left out **5 blocks, and every one of
+them was a redundant copy.** The fallback had no true positive in the issue at
+all.
+
+| page | left out | already ordered | what the reader got |
+|---|---|---|---|
+| 065 | 2011, 2021, 2031 (the headline, re-read as three rescue blocks) | 3 | the headline again at the foot |
+| 128 | 10 (the PARENT of the ordered rescue blocks) | 2024, 2025 | the RDR and TDR paragraphs twice, 3 sentences verbatim |
+| 174 | 2051 (the Literaturhinweise, re-read) | 27 | the reference list twice |
+
+So a left-out block has to say which it is, and **geometry alone cannot tell**:
+p010's `<RETURN>` key-cap sits inside the bbox of the legend beside it and is a
+different thing. The test is ink. The blocks RELATED to the candidate — those
+intersecting it by `REDUNDANT_REL_FRAC` of the **smaller** box, which catches a
+fragment of something already ordered and the parent of fragments already
+ordered with one test — either already hold its words or they do not.
+
+**Both populations through the identical instrument.** The 685 blocks that ARE
+in the models' orders, each judged as if it had been left out, are blocks that
+belong by construction; whatever they score is this test's false-positive rate:
+
+| | words held by the related ordered blocks |
+|---|---|
+| the 5 redundant copies | 0.971 – 1.000 |
+| highest of 685 blocks that belong | 0.667 (p048 id 30, three words of a listing inside the paragraph above it) |
+
+`REDUNDANT_HELD = 0.90` sits in that gap: it catches 5 of 5 and evicts 0 of 685.
+
+### The kept copy is not always the better copy — and that is still the right trade
+
+Each reading of doubled ink is an independent OCR pass, so neither is simply
+better. Both-ways diffs of the three pages:
+
+* **p065** — block 3 holds the whole headline; the three rescue blocks add nothing.
+* **p128** — the two readings are the SAME 124 words. The ordered children are
+  better in one place (`wird`, where the parent read `no`) and worse in another
+  (`MID!-Programme` for `MIDI-`).
+* **p174** — the kept copy reads `Literaturhinweise:` where the dropped one read
+  `Uteraturhinweise:`; the ISBN is in both.
+
+Nothing printed is lost on any of the three. **Do not measure that with word
+n-grams**: an n-gram sweep of these same pages reported 14 "lost" runs on p128
+and 9 on p174 that were nothing but rendering seams and single-character OCR
+differences (`MID!` breaks every run it touches). The question "is this text
+gone" is answered by diffing the two readings against each other, not by
+comparing n-gram sets of the rendered pages.
+
 ## Verification
+
+### Every block the model left out is accounted for
+
+The duplicate above was visible — `r020_evaluate` scored p128's order 0.883 and
+the WORST list carried it. The *other* direction is not visible anywhere: a
+block skipped as redundant whose ink is NOT in fact in the corpus is printed
+text gone silently. This check is about that direction.
+
+```bash
+$PY - <<'PYEOF'
+import io, json, os, re, sys, contextlib, pathlib
+sys.path.insert(0, 'tools/img/scan2ocr/rules')
+import r020_classify as C
+import r010_ocr_blocks as OB
+OUT = pathlib.Path(OB.OUT_DIR)
+CHECK_HELD = 0.90      # the CHECK's criterion, not the step's REDUNDANT_HELD:
+                       # a check that reads its threshold from the code it
+                       # audits agrees with that code by construction
+bad, S, A = [], 0, 0
+for lf in sorted(OUT.glob("[0-9][0-9][0-9].labels.json")):
+    stem = lf.stem.split(".")[0]
+    rec = json.load(open(lf, encoding="utf-8"))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        text = C.render(C.join_runons(C.page_paragraphs(rec, stem)))
+    corpus = set(C.corpus_words(re.sub(r"<[^>]+>", " ", text)))
+    by_id = {b["id"]: b for b in rec["blocks"]}
+    skipped = {int(m.group(1)) for m in
+               (re.match(rf"p{stem}: block (\d+) is not in the LLM order", l)
+                for l in buf.getvalue().splitlines()) if m}
+    order = {str(i) for i in (rec.get("order") or [])}
+    for bid in skipped:
+        S += 1
+        mine = C.corpus_words(by_id[bid]["text"])
+        held = sum(1 for w in mine if w in corpus) / len(mine) if mine else 1.0
+        if held < CHECK_HELD:
+            bad.append((stem, bid, "SKIPPED, NOT IN THE CORPUS", round(held, 3)))
+    for b in rec["blocks"]:
+        if (b["label"] not in C.ARTICLE_LABELS and not C.is_marker(b)) \
+           or str(b["id"]) in order or b["id"] in skipped:
+            continue
+        A += 1
+        mine = C.corpus_words(b["text"])
+        held = sum(1 for w in mine if w in corpus) / len(mine) if mine else 1.0
+        if held < 0.5:
+            bad.append((stem, b["id"], "APPENDED, NOT IN THE CORPUS", round(held, 3)))
+print(f"{S} block(s) skipped as already read, {A} appended")
+for r in bad:
+    print("  RED p%s block %s: %s (%.3f of its words present)" % r)
+assert not bad, f"{len(bad)} block(s) left out whose words the corpus does not hold"
+print("GREEN: every block left out of the order has its words in the corpus")
+PYEOF
+```
+
+SH11: `5 skipped as already read, 0 appended`, green.
+
+**The red branch was exercised before shipping**, because the issue contains no
+case that fires it — all 5 skips are true. Built from a real `labels.json` (a
+hand-written block record is a different schema and would only prove the harness
+wrong): one block's text replaced with words that appear nowhere, its bbox set
+to an ordered block's, `REDUNDANT_HELD` forced to 0.0 so the step skips it. The
+step reported `blocks [3] already hold 0% of its words -- NOT appended` and the
+check went red on it. Without that, this is a check that has never once run its
+own assertion.
 
 ### The Impressum must survive stage B
 
