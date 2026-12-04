@@ -556,6 +556,17 @@ class Issue:
       listings_bin = {}
       binaries = []
       prg_path = os.path.join(issue_directory_path, 'prg')
+      # FILES DECLARED AS DOWNLOADS that no extension test can admit: a CP/M
+      # text file comes off the disk as COPY1.TXT, which is neither a petcat
+      # listing (that branch takes lowercase .txt) nor a binary extension.
+      # reviewed/prg-downloads.txt names them one per line (# comments), and
+      # only the names it lists are published.  8703's CP/M-Ecke is the first.
+      declared_downloads = set()
+      declared_path = os.path.join(issue_directory_path, 'reviewed', 'prg-downloads.txt')
+      if os.path.exists(declared_path):
+          with open(declared_path, encoding='utf-8') as declared_file:
+              declared_downloads = {line.strip() for line in declared_file
+                                    if line.strip() and not line.lstrip().startswith('#')}
       for root, dirs, files in os.walk(prg_path):
           dirs.clear()  # Don't recurse into subdirectories
           for file in files:
@@ -583,7 +594,8 @@ class Issue:
               # first spelling of this test was case-sensitive and the test
               # that "verified" it OR'd in a lowercased copy, so it passed a
               # file the code would have rejected.
-              elif file.lower().endswith(('.seq', '.prg', '.pas', '.com')):
+              # .sub is a CP/M SUBMIT batch file (8703's COPYDISK.SUB etc.).
+              elif file.lower().endswith(('.seq', '.prg', '.pas', '.com', '.sub')) or file in declared_downloads:
                   src_path = os.path.join(root, file)
                   file_path = os.path.join('prg', file)
                   with open(src_path, 'rb') as file_obj:
@@ -2433,6 +2445,16 @@ def copy_articles_and_assets(db, in_directory, out_directory):
                         dest_img_name = os.path.splitext(os.path.basename(img_path))[0] + '.jpg'
                         dest_img_path = os.path.join(issue_dest_path, dest_img_name)
                         convert_and_copy_image(img_path, dest_img_path)
+
+            # EVERY LINKED DOWNLOAD MUST EXIST IN out/.  The copy loops above
+            # are path- and extension-driven while the links come from the
+            # HTML, so the two can disagree silently: a link to a file no
+            # loop copied is a 404 on the published page.  Checked here, on
+            # the output, after every copy has run.
+            for _, download_url in article.downloads:
+                download_out = os.path.join(issue_dest_path, urllib.parse.unquote(download_url))
+                if not os.path.exists(download_out):
+                    raise SystemExit(f'\n---\nDownloadMissingError: linked download not in the output: "{download_out}"\n   Article: "{article.title}"')
 
             # Copy files from the downloads
 #            for _, download_url in article.downloads:
