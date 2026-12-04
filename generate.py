@@ -570,7 +570,16 @@ class Issue:
       for root, dirs, files in os.walk(prg_path):
           dirs.clear()  # Don't recurse into subdirectories
           for file in files:
-              if file.endswith('.txt'):
+              # A DECLARED FILE IS TESTED FIRST, so the declaration always means
+              # what it says: tested only in the binary branch, a declared
+              # lowercase .txt would be taken by the petcat branch below and the
+              # declaration silently ignored (control's review of 42ab3750).
+              if file in declared_downloads:
+                  src_path = os.path.join(root, file)
+                  with open(src_path, 'rb') as file_obj:
+                      listings_bin[file] = (file_obj.read(), None)
+                  binaries.append(os.path.join('prg', file))
+              elif file.endswith('.txt'):
                   file_path = os.path.join(root, file)
                   basename = os.path.splitext(file)[0]
                   # latin-1 for the same reason petcat2prg encodes latin-1:
@@ -595,7 +604,7 @@ class Issue:
               # that "verified" it OR'd in a lowercased copy, so it passed a
               # file the code would have rejected.
               # .sub is a CP/M SUBMIT batch file (8703's COPYDISK.SUB etc.).
-              elif file.lower().endswith(('.seq', '.prg', '.pas', '.com', '.sub')) or file in declared_downloads:
+              elif file.lower().endswith(('.seq', '.prg', '.pas', '.com', '.sub')):
                   src_path = os.path.join(root, file)
                   file_path = os.path.join('prg', file)
                   with open(src_path, 'rb') as file_obj:
