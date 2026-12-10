@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Nachhall zum Soundmonitor</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Ralf Stanke, tr">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="91">
+    <meta name="64er.head1" content="Tips &amp; Tricks">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Listings zum Abtippen">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Musik">
+    <meta name="64er.id" content="soundmonitor">
+</head>
+
+<body>
+    <article>
+        <h1>Nachhall zum Soundmonitor</h1>
+        <p class="intro">Mit dem »Sound-Cruncher« können Sie Ihre Soundmonitor-Files auf einen Bruchteil der ursprünglichen Länge reduzieren. Weiterhin bringen wir ein paar Tips zum Umgang mit Musikdaten.</p>
+
+        <p>Mit dem Soundmonitor, unserem Listing des Monats aus der Ausgabe 10/86, können Sie sehr einfach selbst Musik schreiben. Allerdings hat der Soundmonitor einen kleinen Nachteil: Die erstellten Musik-Files haben im Normalfall eine Länge von 45 Blöcken, gleichgültig, wie lang die Musik wirklich dauert. Wenn man nun keinen Floppyspeeder hat, nimmt das Laden doch einige Zeit in Anspruch. Außerdem dürfen die Musik-Files nur absolut, also mit dem Zusatz »,8,1« geladen und mit SYS 49152 gestartet werden.</p>
+
+        <p>Der Sound-Cruncher (siehe Listing) beseitigt die obengenannten Probleme. Er packt Ihre Musikstücke mit einem speziell auf deren Format zugeschnittenen Algorithmus. Das Ergebnis ist beachtlich: Von den 45 Blöcken des Musikstücks »Axel F.« (auf der Programmservice-Diskette der Ausgabe 10/86) bleiben nach dem Packen lediglich 18 Blöcke übrig!</p>
+
+        <p>Kleine Zusatzinformation für diejenigen Leser, denen der Begriff »Packer« nicht geläufig ist: Packer sind Programme, die andere Programme in der Länge reduzieren. Meist funktioniert das so, daß sich wiederholende Bytes oder Bytefolgen zusammengefaßt werden. Das Ergebnis, also das gepackte Programm ist dann zunächst natürlich nicht ablauffähig. Es muß durch einen zweiten Algorithmus erst wieder auf die ursprüngliche Länge gebracht, entpackt werden. Die Packprogramme setzen diese Entpackroutine automatisch an den Anfang des gepackten Programms. Beim Starten des Programms tritt zuerst die Entpackroutine in Aktion, so daß Sie sich darüber keine Gedanken mehr machen müssen.</p>
+
+        <p>Der Sound-Cruncher funktioniert nach demselben Prinzip: Wenn Sie ein gepacktes Musikstück starten möchten, laden Sie es wie ein normales Basic-Programm mit »LOAD "Name",8« und starten es mit RUN. Daraufhin passiert ein paar Sekunden scheinbar gar nichts, in denen das Musikstück aber wieder in die ursprüngliche Form gebracht wird. Anschließend startet die Musik automatisch.</p>
+
+        <p>Die Bedienung des Sound-Crunchers ist sehr einfach. Zuerst müssen Sie das untenstehende Listing mit unserer Eingabehilfe MSE abtippen. Bei Bedarf laden Sie ihn mit »LOAD "SOUND-CRUNCHER",8« und starten ihn mit RUN. Legen Sie nun die Diskette in Ihr Laufwerk, die das zu packende Musikstück enthält. Dessen Name müssen Sie als erstes eingeben. Die zweite Eingabe ist der Name, den das fertig gepackte Musikprogramm auf der Diskette erhalten soll. Sie können zum Beispiel vor den Namen ein »P/« setzen. So lassen sich gepackte von normalen Musik-Files auf der Diskette leicht unterscheiden.</p>
+
+        <p>Der eigentliche Packvorgang dauert nur wenige Sekunden. Die meiste Zeit verschlingt das Laden des alten und das Speichern des neuen Musikprogramms.</p>
+
+        <p>Achtung: Gepackte Musikstücke lassen sich mit dem Soundmonitor natürlich nicht laden, starten oder editieren!</p>
+
+        <h2>Tips &amp; Tricks</h2>
+
+        <p>Zum Schluß noch ein paar Tricks zum Umgang mit selbstgemachten Musikstücken:</p>
+
+        <p>1. Wenn ein Musik-File aus mehreren einzelnen Teilen besteht, können Sie diese sehr einfach getrennt abspielen lassen: Die Adressen 49169 ($C011) und 49168 ($C010) enthalten den ersten und den letzten Step des Musikstücks.</p>
+
+        <p>2. POKE 49167,1 bewirkt das gleiche wie die Funktion »N« des Soundmonitors. Beispiel:</p>
+
+        <pre><code>POKE 49169,10:POKE 49168,20:POKE 49167,1</code></pre>
+
+        <p>startet die Musik von Step 10 bis Step 20.</p>
+
+        <p>3. Mit</p>
+
+        <pre><code>POKE 49172,234:POKE 49177,49:SYS 49152:POKE 54272+24,0</code></pre>
+
+        <p>können Sie die Musik zu jeder Zeit stoppen (der IRQ-Vektor und die Lautstärke werden wieder auf die Normalwerte gesetzt). Zum erneuten Starten müssen Sie</p>
+
+        <pre><code>POKE 49172,192:POKE 49177,31:SYS 49152</code></pre>
+
+        <p>eingeben.</p>
+
+        <address class="author">(Ralf Stanke/tr)</address>
+
+        <figure>
+            <pre data-filename="music cruncher.prg" data-name="Sound-Cruncher" data-mse=mse1></pre>
+            <figcaption>Listing. Der »SOUND-CRUNCHER« packt Ihre Musik-Files. Bitte beachten Sie bei der Eingabe die Hinweise im Text und auf Seite 79.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="music cruncher.prg" data-name="Sound-Cruncher"></div>
+    </article>
+</body>
+
+</html>

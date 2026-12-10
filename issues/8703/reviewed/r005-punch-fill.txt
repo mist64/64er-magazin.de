@@ -1,0 +1,157 @@
+# r005: torn binder punches that fill_punches did not fill -- the declared repair.
+#
+# THE DEFECT. This copy's punches tear 1.4-8.6 mm from the fold and up to 10 mm long.
+# fill_punches was measured on 8702 ("a torn teardrop runs to 2.84" mm) and its window stops at
+# PUNCH_WIN_X_MM 3.0, its blob at PUNCH_MAX_MM 4.0, its row at PUNCH_ROW_TOL_MM 0.75. So it
+# filled the punches of 005 102 103 153 175 181 191 and left sixteen holes on thirteen pages,
+# each still showing the scanner bed through the paper. Four causes, measured
+# (census/edgesheets/unfilled_cause.json): A the tear runs past the window and over the blob
+# limit; B page 094's fold was re-placed by p5 after its hole fold proved a false column, so the
+# holes lie 5.3-7.2 mm from the placed line and are never searched; C the disc is smaller than
+# the tear and there is no grow step; D a row matched to the wrong blob -- on 098 a 0.47 mm
+# speck 1.69 mm from the row took the fill and the real hole 0.41 mm away got nothing.
+# Widening those four constants is issue-wide and belongs to a build that measures THIS issue's
+# punches and null-tests the corpus. It is on the rules queue. This file is the page-limited
+# correction, in the shape of r005-outer-pull.txt and reviewed/r005-relevel.txt.
+#
+# WHY PLAIN DISCS AND NOT A SHAPED PAINT. The first declared test was "dark and connected to the
+# hole's core". That is punch_remnants, the grow WITHDRAWN on 2026-11-17 (8702 p104) for
+# painting 27 mm2 of plate ink: "a cap that admits the failure is not a guard". Measured here it
+# would do it again -- 049's dark component carries 10.97 mm2 of printed ink and 153's 94.82.
+# The second was the outer pull's bed test, dark AND SMOOTH, which separates backing from ink by
+# something other than darkness. It is right for a STRIP along an edge and wrong for a HOLE: the
+# bed seen through a tear is 1-5 mm, fibrous and ringed by paper, so the along-edge window always
+# takes in paper and the test refuses everything. It paints under half the core on all sixteen
+# and finds nothing at all on twelve. So the declared fallback fires on every hole, and the
+# repair is sixteen plain discs of fill_punches' own size -- which is what the seven filled pages
+# already carry, so the issue stays consistent with itself.
+#
+#   r = max(d/2, 1.0) + 0.4 mm, d = the hole's own dark core (lum < 60, 8-connected), EXCEPT
+#   where that disc would leave torn paper outside it: then d = 2 x the torn radius. That changes
+#   063 and 064 only, which would otherwise keep a 0.04-0.15 mm sliver of tear beyond the white.
+#   A repair that leaves a crescent of the thing it repaired looks finished and is not.
+#
+# THE PAINT IS WHITE, by the ruling of 2026-12-06 on the punch fills already in the masters: a
+# fabricated region must be honest about being fabricated, and sampling the surrounding ground
+# would invent content where the print is destroyed. On 049 and 153 the disc sits on a dark
+# advertisement and will paint some of it white -- the same trade 153's four FILLED punches on
+# the same edge already carry, which is why page-consistency decides it.
+#
+# EVERY FILLED HOLE'S STAMP SAYS "FILLED BY DECLARATION (r005-punch-fill.txt)". A later reader
+# must never take a declared fill for a detected one.
+#
+# PROVENANCE. Centres and cores measured on the live masters. The distance from the fold uses the
+# fold THE CUT ACTUALLY USED: the live measure record, except 076 094 097 098, whose taken or
+# placed fold exists only in a cut (scratchpad/punchcut). Rows are the clip template's, matched
+# in RAW coordinates. No crop in crops.txt lies within reach of any disc; 050 and 076 are the
+# only declared pages carrying crops at all, at 62-98 mm from their hole against a 4 mm reach,
+# and the run asserts it.
+#
+# page  hole  row_mm   centre_px        d_mm   r_mm   tear_mm cause  note
+050     71    144.89   4860,3408        4.74   2.78   2.37   A      tear 1.4-3.9 mm from the fold
+063     89    144.89   73,3424          5.42   3.12   2.71   A      d from the torn radius 2.71, not the core 4.32
+064     92    144.89   4885,3398        5.26   3.04   2.63   A      d from the torn radius 2.64, not the core 4.40
+075     105   144.89   76,3410          5.18   3.00   2.59   A
+076     106   144.89   4883,3412        5.12   2.96   2.56   A      fold from the scratch cut (taken)
+081     114   144.89   61,3404          5.25   3.03   2.62   A      a remnant AT the fold was filled and falls outside the master
+094     122   62.60    4954,1516        0.95   1.40   0.47   B      fold placed by p5; disc clipped by the gutter edge
+094     123   144.89   4956,3457        2.12   1.46   1.06   B      fold placed by p5; disc clipped by the gutter edge
+094     124   158.39   4959,3773        1.10   1.40   0.55   B      fold placed by p5; disc clipped by the gutter edge
+094     125   237.37   4958,5625        2.03   1.42   1.02   B      fold placed by p5; disc clipped by the gutter edge
+095     126   144.89   27,3516          3.55   2.18   1.78   C      WIDENS the existing disc; no grow step exists, by design
+096     127   144.89   4934,3572        3.35   2.08   1.67   C      WIDENS the existing disc; no grow step exists, by design
+097     131   237.37   17,5619          3.22   2.01   1.61   D      fold from the scratch cut (taken); disc clipped by the edge
+098     133   237.37   4941,5579        3.29   2.05   1.65   D      the speck 1.69 mm away took this row's fill; fold from the
+                                                             scratch cut (taken); disc clipped by the edge
+049     70    144.89   115,3409         5.71   shape  2.85   A      core taken at lum < 40, which is where the hole separates
+                                                             from the ad's dark tint; the disc paints some tint white
+153     156   76.16    34,1791          0.83   1.40   0.42   A      NO darkness threshold separates this hole from the ad's
+                                                             dark ground (< 20 still runs out of the box). The centre
+                                                             is the lum < 12 bed core and d is taken from the raw's
+                                                             ~2 mm torn hole, so that the disc matches the four punches
+                                                             already filled on this same edge.
+                                                             THE RUN MUST VERIFY THIS CENTRE against the raw hole's
+                                                             centre mapped through r005's own transform and FAIL if
+                                                             they differ by more than 0.5 mm. A declared centre read
+                                                             off a 0.23 mm2 remnant is the weakest number in this file
+                                                             and it is gated rather than trusted.
+#
+# =====================================================================================================================
+# ADDENDUM, 2026-12-08: TWO MORE HOLES, AND ONE MEASURED AS NOTHING TO FILL.
+# Ruled by control; measured by the 8703 build from census/edgesheets/punch_addendum_table.json, the same way as the sixteen: the dark
+# (lum < 60, 8-connected) core, d = its extent, its centroid, the torn radius, the distance from the fold THE CUT USED
+# (the live measure record, 'holes'), the clip-template row in RAW coordinates, the disc r = max(d/2, 1.0) + 0.4 mm
+# (containing the tear on both), and the cause by fill_punches' own predicates.
+# FOUND BY THE LOCATION PASS: these rows were in A, B and D during the first edge screen, which never saw them; the pass
+# moved their windows onto the gutter, and the second edge screen (census/edgesheets/new27_verdicts.tsv) called them
+# OURS-punch, the master keeping the backing through the tear.  The hole column carries the CENSUS ROW number (the
+# sixteen carry edge-screen indices, all <= 195, so they cannot collide).
+# No crop in crops.txt lies on 091, 092 or 096.
+#
+# page  hole  row_mm   centre_px        d_mm   r_mm   tear_mm cause  note
+091     541   144.89   94,3440          1.73   1.40   0.86   A      3.92 mm from the fold, past PUNCH_WIN_X_MM 3.0; torn r 0.65 inside
+                                                             the disc. Core taken inside the mark box + 1 mm, because the
+                                                             original search (3 mm from the box centre) missed it: a tall
+                                                             box with the hole at its foot
+092     547   144.89   4873,3436        1.91   1.40   0.96   A      3.63 mm from the fold, past PUNCH_WIN_X_MM 3.0; torn r 0.94 inside
+                                                             the disc
+#
+# MEASURED, NOTHING TO FILL (recorded as an outcome, not dropped):
+# 096   575    62.60   4903,1500        0.04   --     --     the dark core in the master is 0.04 mm across, 0.00 mm2: the torn
+#                                                             hole lies at the master's gutter edge and the master holds only
+#                                                             specks of it.  (096's declared hole 127 is on the 144.89 row.)
+#
+# WHY THESE WERE NOT IN THE ORIGINAL SIXTEEN, and it is not an oversight of the sweep: the census had these rows in
+# classes A, B and D, so the edge screen -- which is what finds a punch -- never looked at them.  The location pass
+# moved their windows onto the gutter, where the hole actually is, and the second edge screen then called them
+# OURS-punch.  So the window defect that was costing us MARKS was also hiding DAMAGE WE REPAIR.  Worth stating because
+# it is the re-reading paying for itself in a second currency.
+#
+# THE ONE DEVIATION FROM THE SIXTEEN'S METHOD, named in 541's row rather than smoothed over: the original search took
+# the dark core within 3 mm of the mark box's CENTRE, and on 541 that returned nothing, although the master panel
+# plainly holds black backing -- its box is tall and the hole sits at its foot, 3.3 mm from the centre.  The core was
+# therefore taken as the largest dark component inside the box + 1 mm.  That 3 mm was a limit fitted to the sixteen's
+# windows, not a property of a punch, and this row's window is not like theirs.  The change is to the SEARCH REGION,
+# not to what counts as a core, and the disc is still r = max(d/2, 1.0) + 0.4 mm on the core that was found.
+#
+# =====================================================================================================================
+# ADDENDUM 2, 2026-12-08: A NINETEENTH HOLE, FOUND BY OPENING A MONTAGE.
+# Ruled by control; measured the same way as the sixteen and 541/547: the dark (lum < 60, 8-connected) core inside the mark box + 1 mm,
+# d = its extent, its centroid, the torn radius, the distance from the fold the cut used (live 'holes'), the clip row
+# in RAW coordinates, disc r = max(d/2, 1.0) + 0.4 mm (containing the tear), cause by fill_punches' own predicates.
+# FOUND BY OPENING A MONTAGE: census row 492 was counted as one of the owner's two clean isolated marks ("dark irregular
+# blob in the right margin"); its raw panel shows backing through a torn hole with torn fibres and a flap at the gutter.
+# Then every A and HAND row was tested against the clip rows and the punch column: only 492 sits there.
+# No crop in crops.txt lies on 082.  The hole column carries the CENSUS ROW number, as 541/547.
+#
+# page  hole  row_mm   centre_px        d_mm   r_mm   tear_mm cause  note
+082     492   144.89   4897,3405        4.46   2.63   2.23   A      the dark core runs 1.73-3.90 mm from the fold, past
+                                                             PUNCH_WIN_X_MM 3.0; torn r 1.61 inside the disc
+#
+# WHY IT WAS IN THE OWNER'S QUEUE AND NOT HERE: census row 492 was one of the TWO rows the pass had left as "a clean
+# isolated mark", and it was relayed to control in those words without its raw panel being opened.  The montage opened
+# it: backing through a torn hole, torn fibres round it, a flap at the gutter beside it, 0.20 mm from the 144.89 clip
+# row at raw x 204.5 mm -- the punch column.  So the owner's individual queue holds ONE clean isolated mark, not two.
+# The measure also had to be taken on the core's EXTENT and not its centre: the centre alone is 2.68 mm from the fold,
+# inside PUNCH_WIN_X_MM, and reading the cause off it would have said the fill should have found it.
+
+#
+# THE TEAR EXTENT (2026-12-08, control). The radii above were sized from each hole's largest dark piece, and torn
+# fibres split a tear into pieces: 082's tail, re-cut under every assertion, was left dark below its disc, and so were
+# 049's flap, 081's tail and the tear at 097's and 098's gutter edge (050 by one pixel). Every gate had asserted the
+# disc changes nothing but the hole; none asserted it covers the hole. Now:
+#   - each hole's TEAR is declared in r005-punch-tear.txt: the pixels a look named as tear in the RAW scan (bed through
+#     the torn paper), never a darkness predicate (census/tearlook/);
+#   - tear_mm = the farthest tear pixel from the declared centre; d = 2 x tear_mm; r = max(d/2, 1.0) + 0.4 mm, the
+#     same formula as above, rounded UP to 0.01 mm so no disc falls below it. Applied to all 19 alike;
+#   - the coverage gate (tests/r005_punch_cover_check.py) asserts every declared tear pixel is inside its paint and
+#     white in the master.
+# 049 IS PAINTED AS A SHAPE ("shape" in r_mm): its tear is a long thin flap, and a disc on the punch's centre would
+# be 3.26 mm and paint 23 mm2 of the printed advertisement (9.1 mm2 re-centred) to cover a 3.2 mm2 tear. Instead its
+# declared tear pixels, grown 0.2 mm, are painted (1.47 mm2 of print, less than the old 1.40 disc's 2.75). This is
+# NOT punch_remnants and NOT the shaped paint withdrawn at the head of this file: those grew by DARKNESS, a
+# predicate, and ate plate ink. This paints a DECLARED, LOOKED-AT pixel list measured in the raw. The centre is not
+# moved: it is where the punch is. 049 is the only hole that takes a shape.
+# 153 KEEPS r 1.40 BY THE FORMULA: its tear is 0.29 mm2 reaching 0.42 mm, so max(0.42, 1.0) + 0.4 = 1.40. The disc
+# paints 5.09 mm2 of the navy panel for that tear -- the trade ruled on 2026-12-06 for consistency with the four
+# filled punches on the same edge, which the formula reproduces.

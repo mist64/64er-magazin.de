@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Der Speicherriese</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="kn">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="152">
+    <meta name="64er.head1" content="Hardware-Test">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Hardware-Test">
+    <meta name="64er.toc_title" content="1-MByte-EPROM-Platine für den C 64">
+    <meta name="64er.index_title" content="Der Speicherriese">
+    <meta name="64er.index_category" content="Hardware-Tests|Sonstiges">
+    <meta name="64er.id" content="goliath">
+</head>
+
+<body>
+    <article>
+        <h1>Der Speicherriese</h1>
+        <p class="intro">Mit einer Speicher-Kapazität von 1 MByte eröffnet die Platine »Goliath« eine neue Dimension für EPROM-Karten. Wir haben die Platine für Sie getestet.</p>
+
+        <figure>
+        <img src="152-0.png" alt="Steckkarte mit zahlreichen EPROM-Sockeln und Chips">
+        </figure>
+
+        <p>Wenn man bedenkt, daß auf einer Diskette nur zirka 170 KByte (einseitig) gespeichert werden können, dann darf eine Speicherkapazität von 1 MByte schon eine »neue Dimension« genannt werden. Den Inhalt von fünf Disketten können Sie in EPROMs brennen und zum sofortigen Abruf am Expansion-Port bereithalten. Das reicht sicher für mehr als nur die wichtigsten Programme.</p>
+
+        <p>Um die Goliath-Platine von Rex Datentechnik (Bild) mit einem Speichervolumen von 1 MByte auszustatten, müssen Sie alle 16 Steckplätze mit EPROMs des Typs 27512 bestücken. Aber Sie sind nicht auf diesen EPROM-Typ angewiesen, sondern können alle EPROMs von 2764 bis 27512 einsetzen. Jeder Steckplatz kann beliebig mit einem dieser EPROMs bestückt werden. Auf dem 17ten Steckplatz befindet sich das Steuer-EPROM. Die Steuer-Software erkennt automatisch den jeweils eingesteckten EPROM-Typ.</p>
+
+        <p>Das Steuerprogramm wird im Computer ab $C000 abgelegt. Programme, die ebenfalls in diesem Bereich gespeichert werden, müssen, bevor sie in ein EPROM gebrannt werden, in einen anderen Speicherbereich verschoben werden. Für alle Maschinensprache-Programmierer ist in der Bedienungsanleitung eine Verschieberoutine abgedruckt (JMP-Befehle werden dabei noch nicht umgerechnet).</p>
+
+        <p>Bei Programmen, die den Speicherbereich ab $C000 erst nach dem Starten benutzen, sind kaum Schwierigkeiten zu erwarten. Sollten sich bei Ihnen allerdings Probleme ergeben, dann wird man laut Auskunft von Rex Datentechnik, in den an zwei Wochentagen eingerichteten Fragestunden weiterhelfen.</p>
+
+        <p>Mit dem in der Steuersoftware integrierten Modulmanager können Sie für die verschiedenen EPROM-Typen brennfertige Dateien erzeugen und auf Diskette speichern. Alle Programme, die mit dem Modulmanager zusammengestellt und anschließend in EPROMs gebrannt wurden, können Sie über ein Directory auflisten und starten. Es ist aber auch möglich, EPROMs einzeln in 8-KByte-Blöcken zu selektieren. Daher können Sie auch EPROMs benutzen, die nicht über den Modulmanager generiert wurden.</p>
+
+        <figure>
+            <p><strong>Positiv:</strong></p>
+            <ul>
+                <li>Sehr große Speicherkapazität von maximal 1 MByte</li>
+                <li>Gepufferter Daten- und Adreßbus</li>
+                <li>Expansion-Port ist durchgeschleift</li>
+                <li>Die Karte ist soft- und hardwaremäßig abschaltbar</li>
+                <li>Bedienungsfreundliche Steuer-Software mit Menüführung und Directory-Funktion für die Programme</li>
+                <li>Die EPROM-Karte blendet sich nach dem Initialisieren eines Programms aus (bei Maschinenprogrammen wahlweise).</li>
+                <li>Auch einzelne EPROMs lassen sich aufrufen und in 8-KByte-Blöcken selektieren.</li>
+                <li>Verschiedene EPROM-Typen (2764 bis 27512) können eingesteckt und von der Steuer-Software verwaltet werden.</li>
+                <li>Mit Hilfe des Modulmanagers lassen sich brennfertige EPROM-Dateien erzeugen.</li>
+                <li>Programme können über mehrere EPROMs verteilt werden.</li>
+                <li>EPROM-Bereiche, die noch frei sind, werden beim Erstellen der EPROM-Datei mit $FF aufgefüllt. Dadurch können Sie später in diese Bereiche des EPROMs Programme brennen, ohne das EPROM vorher zu löschen.</li>
+            </ul>
+            <p><strong>Negativ:</strong></p>
+            <ul>
+                <li>Das Erzeugen der EPROM-Datei ist mit dem integrierten Modulmanager besonders bei größeren EPROM-Typen umständlich und zeitraubend (soll geändert werden).</li>
+                <li>Beim Erstellen der EPROM-Datei ist keine Kontrolle vorhanden, wieviel Speicherplatz noch frei ist (soll geändert werden).</li>
+                <li>Das Steuerprogramm wird im Computer ab $C000 abgelegt. Programme, die ebenfalls in diesem Bereich gespeichert werden, müssen daher in einen anderen Speicherbereich verschoben werden, bevor sie in ein EPROM gebrannt werden.</li>
+            </ul>
+            <figcaption>Tabelle. Die Merkmale der Goliath-Platine in Überblick</figcaption>
+        </figure>
+
+        <p>Bei der von uns getesteten Version erwies sich das Erzeugen der EPROM-Dateien als recht mühsam, besonders für größere EPROM-Typen. Durch den Modulmanager wird für jedes Programm, das in ein EPROM gebrannt werden soll, eine neue Datei mit der gesamten EPROM-Länge auf der Diskette gespeichert. Bei jedem weiteren Programm muß zusätzlich eine Verknüpfung mit der vorangegangenen EPROM-Datei erfolgen. Da eine Datei für 27256-EPROMs 130 Blöcke auf der Diskette belegt, wird das dauernde Laden und Speichern ohne einen Floppy-Beschleuniger eine zeitraubende Angelegenheit.</p>
+
+        <p>Ferner ist beim Erstellen der EPROM-Dateien keine Kontrolle vorhanden, wieviel Speicherplatz im EPROM noch frei ist. So etwas kann jedoch in einigen Fällen sehr hilfreich sein.</p>
+
+        <p>In der Bedienungsanleitung wird angedeutet, daß Verbesserungsvorschläge gern entgegengenommen werden. Auch für unsere Anmerkungen hatte Rex Datentechnik ein offenes Ohr. Laut Angabe des Herstellers soll bis Mitte Februar (zur Hobbytronic-Messe) die Steuer-Software überarbeitet sein.</p>
+
+        <p>Lobenswert ist der angebotene Update-Service. Wenn Sie Ihr altes Steuer-EPROM einschicken, erhalten Sie laut Rex Datentechnik gegen Berechnung der Portogebühren die neue EPROM-Version. Die Stromaufnahme der Platine ist übrigens auch bei voller Bestückung nicht zu hoch.</p>
+
+        <p>Alle positiven und negativen Merkmale der EPROM-Platine finden Sie in der nebenstehenden Tabelle zusammengefaßt. Insgesamt ist die Goliath-Karte ein nützliches Hilfsmittel, deren Speicherkapazität auch in der nächsten Zeit nicht zu klein sein wird. Der Preis für die EPROM-Platine beträgt 149 Mark.</p>
+
+        <address class="author">(kn)</address>
+
+        <p class="source">Info: Rex Datentechnik, Stresemannstr. 11, 58 Hagen 1, Tel. 02331/32734</p>
+    </article>
+</body>
+
+</html>

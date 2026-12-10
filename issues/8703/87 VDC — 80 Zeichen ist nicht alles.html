@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>VDC — 80 Zeichen ist nicht alles</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Florian Müller, dm">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="87-88">
+    <meta name="64er.head1" content="Tips &amp; Tricks">
+    <meta name="64er.head2" content="C 128">
+    <meta name="64er.toc_category" content="Tips &amp; Tricks">
+    <meta name="64er.toc_title" content="Enthüllungen über den C 128-Superchip: VDC — 80 Zeichen ist nicht alles">
+    <meta name="64er.index_title" content="VDC — 80 Zeichen ist nicht alles">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 128">
+    <meta name="64er.id" content="vdc">
+</head>
+
+<body>
+    <article>
+        <h1>VDC — 80 Zeichen ist nicht alles</h1>
+        <p class="intro">Während die meisten Bestandteile des C 128 schon vom C 64 her bekannt und daher ausreichend dokumentiert sind, wirkt der VDC, der 80-Zeichen-Chip, ein wenig geheimnisvoll. Diese, in loser Folge erscheinenden Artikel werden Ihnen viele Fragen zur Handhabung dieses Chips beantworten.</p>
+
+        <p>Für die 80-Zeichen-Betriebsart ist der »Video Display Controller« (kurz VDC) verantwortlich, ähnlich dem »Video Interface Controller« (VIC) im 40-Zeichen-Modus.</p>
+
+        <p>Wir werden uns in diesem und folgenden Beiträgen mit den Möglichkeiten des VDC und deren Ausnutzung befassen. Um es gleich zu sagen: Der VDC ist noch lange nicht ausgereizt, und Sie werden staunen, was wir aus diesem noch alles herausholen können. Am Ende dieser Artikelreihe kennen Sie alle Steuerzeichen, VDC-Register und deren Anwendung sowie die Funktionsweise des 80-Zeichen-Bildschirms. Wir werden unter anderem Möglichkeiten kennenlernen, um mehr als 80 Zeichen pro Zeile darzustellen, zusätzliche Bildschirmzeilen zu erzeugen und den Bildschirmspeicher anzusprechen. In diesem Artikel befassen wir uns mit der einfachsten Art der Textausgabe: dem PRINT-Befehl.</p>
+
+        <p>Fast alle Bildschirmausgaben wickelt man über den PRINT-Befehl oder die Anweisung CHAR des Basic 7.0 ab. Falls Sie CHAR noch nicht für Text im Textmodus, sondern nur für Text in der Grafik verwendet haben, dann geben Sie doch einmal folgenden Befehl ein:</p>
+
+        <pre><code>CHAR,5,10,"SPALTE 5/ZEILE 10"
+</code></pre>
+
+        <p>Dieser positioniert den Cursor in Spalte 5 und Zeile 10 (wobei jedesmal die Zählung mit 0 in der linken oberen Window-Ecke beginnt) und gibt den in Anführungszeichen stehenden Text aus. Durch Anhängen von »,1« wird die reverse Ausgabe des Textes bewirkt:</p>
+
+        <pre><code>CHAR,5,10,"REVERSER TEXT",1
+</code></pre>
+
+        <p>Wenn man den 80-Zeichen-Modus von einem Programm aus anwählen will, so schreibt man:</p>
+
+        <pre><code>GRAPHIC 5
+</code></pre>
+
+        <p>Durch Anhängen von »,1« wird der 80-Zeichen-Bildschirm gleichzeitig gelöscht:</p>
+
+        <pre><code>GRAPHIC 5,1
+</code></pre>
+
+        <p>Mit der Funktion RWINDOW(2) kann man prüfen, in welchem Modus sich der C 128 befindet (40- oder 80-Zeichen-Modus):</p>
+
+        <pre><code>PRINT RWINDOW(2)
+</code></pre>
+
+        <p>Der Befehl COLOR dient zur Einstellung der Bildschirmfarben:</p>
+
+        <table class="plain mono">
+            <tbody>
+                <tr>
+                    <td>COLOR 5,Farbcode</td>
+                    <td>Zeichenfarbe</td>
+                </tr>
+                <tr>
+                    <td>COLOR 6,Farbcode</td>
+                    <td>Hintergrundfarbe</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>Die Farbcodes entnehmen Sie bitte Tabelle 1.</p>
+
+        <figure>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Farbcode</th>
+                        <th>Farbe</th>
+                        <th>Farbcode</th>
+                        <th>Farbe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>0</td>
+                        <td>schwarz</td>
+                        <td>8</td>
+                        <td>hellbraun</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>weiß</td>
+                        <td>9</td>
+                        <td>braun</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>rot</td>
+                        <td>10</td>
+                        <td>rosa</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>grün</td>
+                        <td>11</td>
+                        <td>dunkelgrau</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>violett</td>
+                        <td>12</td>
+                        <td>grau</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>dunkelgrün</td>
+                        <td>13</td>
+                        <td>hellgrün</td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>blau</td>
+                        <td>14</td>
+                        <td>hellblau</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>gelb</td>
+                        <td>15</td>
+                        <td>hellgrau</td>
+                    </tr>
+                </tbody>
+            </table>
+            <figcaption>Tabelle 1. Die Farbcodes des C 128 und die dazugehörigen Farben</figcaption>
+        </figure>
+
+        <p>Es sei schließlich noch folgende Anweisung erwähnt, die den aktuellen Bildschirm initialisiert, was in manchen Fällen nützlich sein kann:</p>
+
+        <pre><code>BANK 15:SYS DEC("C000")
+</code></pre>
+
+        <p>Steuerzeichen (zum Beispiel »RVS ON«) dienen dazu, das Aussehen des Textes zu bestimmen. Hier lernen Sie diejenigen Steuerzeichen kennen, die spezielle Fähigkeiten des 80-Zeichen-Bildschirms nutzen und im 40-Zeichen-Modus keine (oder eine etwas andere) Wirkung haben. Steuerzeichen werden über PRINT ausgegeben. »PRINT CHR$(147)« löscht beispielsweise den Bildschirm.</p>
+
+        <p>Das Steuerzeichen CHR$(2), das im Eingabemodus über &lt;CTRL B&gt; ausgelöst werden kann, schaltet das Unterstreichen ein. CHR$(130) schaltet es wieder aus.</p>
+
+        <p>Während man im 40-Zeichen-Modus den Zeichensatz (Klein/Großschrift und Großschrift/Grafik) nur für den gesamten Bildschirm bestimmt, kann im 80-Zeichen-Modus für jedes Zeichen einzeln eingestellt werden, welchem der beiden Zeichensätze es entnommen werden soll. Am besten probieren wir dies am Bildschirm aus. Stellen Sie den Einschaltzustand her (Reset-Knopf drücken) und geben dann einige Grafikzeichen ein, die Sie über &lt;SHIFT&gt; und eine Buchstabentaste erreichen. Drücken Sie nun &lt;SHIFT CBM&gt;. Rührt sich nichts? Das ist auch richtig so, denn durch das Wechseln des Zeichensatzes werden die bereits am Bildschirm stehenden Zeichen nicht betroffen. Geben Sie jetzt weitere Zeichen ein. Sie merken, daß es sich um Zeichen aus dem Klein/Groß-Zeichensatz handelt. Mit CHR$(14) schaltet man in den Klein/Groß-Modus (auch Text-Zeichensatz genannt) und mit CHR$(142) in die Groß/Grafik-Schriftart, die so heißt, weil alle Grafikzeichen zur Verfügung stehen, aber nur Großbuchstaben möglich sind.</p>
+
+        <h2>Attribut-Steuerzeichen</h2>
+
+        <p>Durch CHR$(15) wird bewirkt, daß alle folgenden Zeichen blinkend ausgegeben werden. Dies ist recht nützlich, wenn wichtige Meldungen auf diese Weise hervorgehoben werden sollen (kann auch durch &lt;CTRL O&gt; ausgelöst werden). CHR$(143) hebt den Blinkmodus wieder auf.</p>
+
+        <p>Der Vollständigkeit halber sei noch erwähnt, daß alle Steuerzeichen miteinander kombiniert werden können. Es sind also auch blinkende Zeichen möglich, die gleichzeitig unterstrichen sind.</p>
+
+        <p>ESC-Sequenzen werden, wie im Handbuch beschrieben, mit »CHR$(27)"ESC-Kommando"« über PRINT ausgegeben. Beispiel:</p>
+
+        <pre><code>PRINT CHR$(27)"V"
+</code></pre>
+
+        <p>bewirkt ein Scrolling (Rollen) des Bildschirms nach oben. Hier lernen wir diejenigen ESC-Sequenzen kennen, die sich vor allem oder ausschließlich auf den 80-Zeichen-Modus beziehen.</p>
+
+        <p>ESC R: In diesem Zustand wird der gesamte Bildschirm invertiert. Dies steht technisch gesehen in keinerlei Zusammenhang mit den Steuerzeichen CHR$(18) und CHR$(146) zum Ein- beziehungsweise Ausschalten des Reversdrucks für einzelne Zeichen, auch wenn es ähnliche Wirkung hat. Bei der späteren Besprechung der VDC-Register erfahren wir alles über die Funktionsweise.</p>
+
+        <p>ESC N: Durch diese Sequenz hebt man ESC R wieder auf.</p>
+
+        <p>ESC O: Hebt alle Modi (Blinken, Unterstreichen und Revers-Darstellung) auf.</p>
+
+        <p>ESC U: Der Cursor kann am 80-Zeichen-Bildschirm als Unterstreich-Cursor verwendet werden, was ziemlich professionell wirkt. Dieser Strich-Cursor kann in gewissen Grenzen umdefiniert werden, wie wir in einem späteren Artikel noch sehen werden.</p>
+
+        <p>ESC S: Dadurch wird ESC U aufgehoben und wieder der herkömmliche Block-Cursor eingestellt.</p>
+
+        <p>Das Programm »Demo 80« (Listing 1) zeigt die wichtigsten Möglichkeiten der Programmierung des VDC über Basic. Alle eingesetzten Steuerzeichen wurden hier im Text erklärt und noch einmal in Tabelle 2 aufgeführt. Zu erläutern sind nur die Zeilen 900 bis 960, die alle 20 Sekunden von Normal- auf Revers-Darstellung und umgekehrt schalten. Die Variable I wird zwischen den Werten 0 und -1 umgeschaltet, bei einem Wert von 0 gibt Zeile 940 die Sequenz ESC N aus, bei -1 wird ESC R aufgerufen. Nach dem Moduswechsel wird das Klingelzeichen CHR$(7) erzeugt, das aber kein Privileg des VDC ist, da es vom Sound-Chip »SID« (Sound Interface Device) erzeugt wird.</p>
+
+        <figure>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Steuerzeichen/ESC-Sequenz</th>
+                        <th>Wirkung</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>CHR$(2)</td>
+                        <td>Unterstreichen ein</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(14)</td>
+                        <td>Umschalten auf Klein/Groß-Schrift</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(15)</td>
+                        <td>Blinken ein</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(27)"N"</td>
+                        <td>Normal-Darstellung (Revers aus)</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(27)"O"</td>
+                        <td>Blinken, Unterstreichen und Revers aus</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(27)"R"</td>
+                        <td>Revers-Darstellung</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(27)"S"</td>
+                        <td>Block-Darstellung des Cursors</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(27)"U"</td>
+                        <td>Strich-Darstellung des Cursors</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(130)</td>
+                        <td>Unterstreichen aus</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(142)</td>
+                        <td>Umschalten auf Groß/Grafik-Schrift</td>
+                    </tr>
+                    <tr>
+                        <td>CHR$(143)</td>
+                        <td>Blinken aus</td>
+                    </tr>
+                </tbody>
+            </table>
+            <figcaption>Tabelle 2. ESC-Sequenzen und ihre Wirkung. Dabei sind auch die Attribut-Steuerzeichen berücksichtigt</figcaption>
+        </figure>
+
+        <p>Das soll uns für den ersten Teil dieser Reihe genügen. Bevor wir abschließen, wollen wir aber noch einmal zusammenfassen, was sich der VDC zu jedem der 2000 am Bildschirm stehenden Zeichen merken muß:</p>
+
+        <ol>
+            <li>Welches Zeichen ist es (Bildschirmcode)?</li>
+            <li>Welche Farbe hat es (Bildschirmfarbe)?</li>
+            <li>Ist es revers?</li>
+            <li>Ist es unterstrichen?</li>
+            <li>Blinkt es?</li>
+            <li>Stammt es aus dem Groß/Grafik- oder Klein/Großschrift-Zeichensatz?</li>
+        </ol>
+
+        <p>Die Informationen 3 bis 6 bezeichnet man als Attribute eines Zeichens; merken Sie sich diesen Begriff, wir werden ihn bald wieder verwenden.</p>
+
+        <p>Der 40-Zeichen-Modus kennt nur die Informationen 1 und 2; die Information 3 ist im Bildschirmcode enthalten (Code > 127: revers), Punkt 6 wird nur für den gesamten Bildschirm festgelegt. Die Attribute sind also eine Spezialität des 80-Zeichen-Modus.</p>
+
+        <p>Bald lernen wir die Register des VDC kennen. Im Literaturverzeichnis sind Bücher aufgeführt, die zum Thema »80-Zeichen-Modus« und zum C 128 allgemein interessante Informationen bieten.</p>
+        <address class="author">(Florian Müller/dm)</address>
+
+        <p class="source">Literaturverzeichnis:<br>
+            (1) Larry Greenly u.a.: Das C 128 Buch, Sybex-Verlag<br>
+            (2) Gerd Möllmann: C 128 Programmieren in Maschinensprache, Markt &amp; Technik Verlag<br>
+            (3) Heimo Ponnath: Grafikprogrammierung C 128, Markt &amp; Technik Verlag<br>
+            (4) Schieb, Thrun, Wrobel: Commodore 128 Intern, Data Becker Verlag<br>
+            (5) Rudolf Schineis, U.M. Braun, Norbert Demgensky: C 128 ROM-Listing: Operating System, Markt &amp; Technik Verlag<br>
+            (6) Peter Rosenbeck: Das Commodore 128-Handbuch, Markt &amp; Technik Verlag<br>
+            (7) 64'er-Sonderheft 10/86 »128'er«</p>
+
+        <figure>
+            <pre data-filename="demo 80" data-name="Demo 80"></pre>
+            <figcaption>Listing 1. »Demo 80« zeigt die wichtigsten Möglichkeiten der VDC-Programmierung</figcaption>
+        </figure>
+    </article>
+</body>
+
+</html>

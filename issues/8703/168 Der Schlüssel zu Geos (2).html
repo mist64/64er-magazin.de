@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Der Schlüssel zu Geos (2)</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Thorsten Petrowski, sk">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="168,170">
+    <meta name="64er.head1" content="Software-Hilfe">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Software-Hilfen">
+    <meta name="64er.index_title" content="Der Schlüssel zu Geos (Teil 2)">
+    <meta name="64er.index_category" content="Software-Hilfen|Geos">
+    <meta name="64er.id" content="geos">
+</head>
+
+<body>
+    <article>
+        <h1>Der Schlüssel zu Geos (2)</h1>
+        <p class="intro">Wie versprochen, wird diesmal der Ungenauigkeit der Geos-Uhr zu Leibe gerückt. Außerdem geben wir Ihnen mit dem »Geos File Linker« ein weiteres Werkzeug zur Programmierung von Geos an die Hand.</p>
+
+        <p>Warum geht die Geos-Uhr eigentlich nach? Die Echtzeituhren in der CIAs (Complex Interface Adapter) des C 64 werden von der Netzfrequenz getaktet. In Deutschland und in den meisten europäischen Ländern beträgt die Netzfrequenz 50 Hz (50 Schwingungen pro Sekunde). In den USA, wo Geos programmiert wurde, ist dieser Netztakt 60 Hz. Deswegen läuft die Geos-Uhr (Alarm Clock) um 1/10 zu langsam. Beim Studium des Geos-Listings fällt eine Speicherstelle im Geos-Kernel auf, die den Grundwert der Trigger-Speicherstelle der CIA-Echtzeituhr beinhaltet. Wird dort das siebte Bit gesetzt, so stellt die CIA auf 50 Hz um. Das hier vorgestellte Programm (Listing 1) macht nun nichts anderes, als den korrekten Wert in das Geos-Kernel zu schreiben.</p>
+
+        <p>Wie alle Programme des Geos-Kurses benutzt auch das 50-Hz-Programm die Maschinenroutine »GDM.OBJ« des Geos-Disk-Monitors, der in der letzten Ausgabe vorgestellt wurde. Diese muß sich also auf jeden Fall auf der gleichen Diskette befinden, auf der Sie das 50-Hz-Programm speichern.</p>
+
+        <p>Um das Programm auf seine Funktionstüchtigkeit zu überprüfen, kopiert man das Geos-Kernel auf die gleiche Diskette. Nach dem Starten von »50 Hz Geos« werden Sie aufgefordert, eine Diskette mit dem Geos-Kernel einzulegen und eine Taste zu drücken. Der betreffende Block des Kernel wird geladen, korrigiert und wieder gespeichert. Wenn das Programm dabei keine Fehlermeldung ausgibt und auch die Floppystation nicht blinkt, ist alles in Ordnung. Um nach erfolgreichem Test die Änderung auf der Original-Diskette vorzunehmen, muß ein eventuell angebrachter Schreibschutz entfernt und die Geos-Diskette ins Laufwerk gelegt werden. Nach nochmaligem Ablaufen der oben beschriebenen Prozedur haben Sie ein auf deutsche Verhältnisse angepaßtes Geos.</p>
+
+        <p>Das zweite Tool, das wir Ihnen an die Hand geben wollen, ist der »Geos File Linker« (Listing 2), welcher der Kürze halber im folgenden »GFL« genannt wird. Verbunden wird in diesem Fall ein unter CBM-DOS geschriebenes Programm mit einem Geos-Fileheader (Infoblock), dessen Aufbau in der letzten Ausgabe der 64'er analysiert wurde. Nach dem Starten mit RUN fragt der GFL nach dem Namen des zu linkenden Programmes. Zuerst werden Sie sicher Ihre Basic-Programme mit einem eigenen Icon versehen wollen. Das geht sehr einfach, indem man als Programmtyp 1 (Basic-Programm) angibt. Danach fragt der GFL nach dem Datum und der Zeit, die als Erstellungsdatum vermerkt werden soll. Danach wird der Fileeintrag wieder auf die Diskette zurückgeschrieben (Bildschirmflackern) und der betreffende Info-Block wird gesucht.</p>
+
+        <p>Sollte noch kein Info-Block vorhanden sein, was bei eigenen Programmen wohl meistens der Fall ist, wird ein freier Block auf der Diskette gesucht und per »B-A«-Befehl (Block Allocate) als belegt gekennzeichnet. Der GFL meldet »Info-Schirm« und der im GFL integrierte »Icon-Editor« erscheint. Auf der rechten Bildschirmseite wird im Spriteformat das aktuelle Aussehen des Icons angezeigt, während es links stark vergrößert dargestellt wird. Im Editorfeld links befindet sich ein Cursor, der auf gewohnte Weise zu steuern ist. Mit &lt;SPACE&gt; werden Punkte gesetzt beziehungsweise gelöscht. Da die Byte-Werte im neu geschaffenen Info-Block zufällig besetzt sind, erscheint zunächst ein wirres Muster im Editorfeld. Dieses kann nach Druck auf &lt;CLR/HOME&gt; gelöscht werden. Ist das Icon fertig entworfen, wird der Editor mit &lt;Q&gt; verlassen. Im folgenden fragt der GFL noch die Start-, End- und Einsprungsadresse des bearbeiteten Programms, sowie »Class. . .;Author. . .« und den Infotext ab. Bei einem Basic-Programm geben Sie bei den Adressen jeweils »0« ein. Im Anschluß daran wird der Info-Block auf Diskette geschrieben, und der GFL gibt die Meldung «FERTIG!« aus. Bei Eingabe von &lt;N&gt; (nochmal) kann ein weiteres Programm bearbeitet werden. Mit &lt;E&gt; verlassen Sie das Programm.</p>
+
+        <p>Mit dem GFL haben Sie jetzt alle benötigten Tools für unsere Reise in das Innere von Geos. In der nächsten Ausgabe geht es richtig los. Bis dahin sollten Sie Ihre Kentnisse in Assembler etwas auffrischen und sich den »Hypra-Ass« (64'er, Ausgabe 7/85, Seite 66 ff.) noch einmal zu Gemüte führen, denn mit ihm wollen wir demnächst Geos zu Leibe rücken.</p>
+
+        <address class="author">(Thorsten Petrowski/sk)</address>
+
+        <p class="source">Literatur: »Alles über GEOS« — Anwendungs und Programmierhandbuch; Florian Müller u. Thorsten Petrowski, Markt &amp; Technik Verlag, DM 49,—<br>Das große Geos Buch; Kerkloh u. Tornsdorf, Data Becker, DM 49,—</p>
+
+        <figure>
+            <pre data-filename="geos auf 50hz" data-name="50 Hz Geos" data-checksummer="3"></pre>
+            <figcaption>Listing 1. Mit »50 Hz Geos« wird die Uhr in Geos ganggenau</figcaption>
+        </figure>
+        <figure>
+            <pre data-filename="gfl" data-name="Geos File Linker" data-checksummer="3"></pre>
+            <figcaption>Listing 2. Den »Geos File Linker« bitte mit dem Checksummer V3 eingeben</figcaption>
+        </figure>
+    </article>
+</body>
+
+</html>

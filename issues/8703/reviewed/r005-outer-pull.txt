@@ -1,0 +1,51 @@
+# r005: scanner backing kept INSIDE the master on full-bleed pages -- the declared repair.
+#
+# WHY A DECLARATION AND NOT A DETECTOR. cut_page paints only what the edge trace called
+# `unknown`. On a full-bleed page the trace finds no paper body and falls back to the SCAN
+# FRAME, so nothing beyond the paper is unknown and nothing is painted; the code knows it and
+# writes "BED in the window ... LOOK AT" rather than filling, because a black full-bleed ad at
+# the trim looks the same to it. Those notes are reviewed/r005-look-at.txt's OPEN 049B-191B.
+# The standing fix is a texture test over all 16 full-bleed pages (fibrous / smooth / ink),
+# which must paint on the 9 and not on the 7 with a null test on the other 179. That is a
+# build's work and it stays open. This file is the page-limited correction, in the shape of
+# reviewed/r005-relevel.txt and 8702's reviewed/r005-gutter-pull.txt.
+#
+# THE ENVELOPE IS A MAXIMUM, NOT A PAINT. Inside the declared depth r005 paints ONLY pixels
+# that pass the bed test -- smooth dark connected to the master's edge, mean < 60 and sd along
+# the edge < 6, the same test that measured these widths -- so printed matter inside the
+# envelope is never painted, and bed outside it is never reached. Declare the envelope wide;
+# the test does the shaping. A constant envelope with a per-pixel test is reviewable, which a
+# 145-band profile is not.
+#
+# Measured 2026-12-07 on the masters (census/bed_pull_measure.json), every 2 mm of each edge,
+# and checked on 3x raw-beside-master panels at each edge's median and widest band
+# (census/edgekinds/c_bed.png). The paper's edge is skewed against the master's on all four, so
+# the envelope is the WIDEST band + 0.15 mm; the bed test, not this number, decides each pixel.
+#
+# NOT IN THIS FILE, deliberately:
+#   - printed ink running to the paper's cut (005/029/065/153 top, 029 outer): the plate, stays.
+#   - the sheet's own fibrous cut edge (049 051 065 103 181): this copy, not the plate and not
+#     ours; the owner's to rule, untouched until he does.
+#   - 153's unfilled punch 838: fill_punches, a different mechanism, recorded separately.
+# No crop in crops.txt has its origin on any page below (0 of 102 rows), and the punch notches
+# of 153/175/191 are on the gutter edge, which no entry here touches.
+#
+# page  edge    envelope_px  (600 dpi; 23.62 px = 1 mm)   reason
+189     outer   37    # bed 1.23 median, 1.44 widest; paper edge runs 1.38 -> 1.05 mm, skewed
+153     outer   34    # bed 0.80 median, 1.27 widest; 0.58 -> 1.10 mm, skewed the other way
+191     outer   18    # bed 0.38 median, 0.59 widest; 0.29 -> 0.46 mm; order card
+175     outer   29    # bed 0.38 median, 1.06 widest; 0.97 -> 0 mm: the paper reaches the master
+                      # edge near the foot, so a constant PAINT would eat ~1 mm of its photo.
+                      # The envelope is safe only because the bed test shapes it; if the test is
+                      # ever removed, this line must become a taper or be withdrawn.
+#
+# 003 IS WITHDRAWN, 2026-12-07. It was declared here as a corner box (0 0 33 3.3 mm) and the
+# measurement then showed the box cannot do the job: the bed proper is only x 0-30.56,
+# y 2.67-3.39 mm, 4.49 mm2, and the grey tail below it is ON THE PAPER -- a crease in the card,
+# joined to a 137 mm2 component of corner wear, which the bed test rightly refuses (mean >= 60).
+# Inside the box the test leaves 1,435 of 2,545 dark pixels: most fail the along-edge smoothness
+# where the skew straddles paper and bed, and the 306 that pass are cut off from the border. A
+# deeper box changes none of that. The result would be a corner that LOOKS repaired and is not,
+# which is worse than an honest record, so 003 stays OURS-AND-RECORDED, unrepaired, with this
+# measurement, and is struck from the census queue with that reason. The line is removed rather
+# than commented out because a line left in this file is applied by any later full re-cut.

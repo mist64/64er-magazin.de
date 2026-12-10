@@ -1,0 +1,49 @@
+# r005 supplied fold (a page takes its conjugate's certified hole fold) -- the issue-data results behind
+# tools/img/scan2ocr/tests/test_r005_supplied_fold.py, which tests only the mechanism. 8703, 2026-12-03/04.
+# Every figure below is copied from the build's own outputs, not restated from memory; source given per line.
+# Harness: <tmp>/conjfold/test_supplied_fold.py, final run on the final geometry: 271 PASS / 12 FAIL
+#   (<tmp>/conjfold/tests_final.out; the FAILs were left in the file unedited).
+
+T2 PIXEL TRUTH (the transform lands the same picture; PASS = every patch's NCC peak within 1 px of (0,0);
+   criterion fixed before the run; NCC is a diagnostic; patches stratified, never excluded):
+   86 PASS / 10 FAIL of 96 pairs.                                                 [tests_final.out]
+   - 2 FAIL are CROSS-COPY (009/184 max offset 4 px, 010/183 4 px): 183/184 are scans of a second copy,
+     outside the 999 px constant's domain. Not evidence either way.
+   - 8 FAIL are same-copy pairs at max offset 3-4 px: 015/178, 032/161, 035/158, 044/149, 045/148,
+     047/146, 056/137, 088/105. Every outlier patch is AMBIGUOUS (best/second-best NCC ratio 1.005-1.063);
+     the images are halftone screens. A periodicity classifier was tried and NOT admitted (its constants are
+     load-bearing; its periods do not explain the offsets). UNRESOLVED.                      [LOG 22:3x-23:50]
+   NOT TO BE CONFUSED WITH the step-6a PAIR TEST on the folds used (fold distances sum to 42.291 mm within
+   0.30 mm): 96/96 computable, 93 PASS, 3 FAIL, all held pages (001/192, 009/184, 094/099). A different test.
+
+T2b (pairs whose deskew angles differ by >= 0.1 deg -- the real test of the POINT-MAPPING sign DESKEW_SIGN):
+   under the final criterion: 24 PASS / 9 FAIL.  The 9 = the 2 cross-copy pairs + 7 of the 8 ambiguous
+   same-copy pairs above.                                                          [tests_final.out]
+   A wrong sign would displace a patch by about 2 x (deskew difference) x (distance from the centre): tens
+   of px at 0.1-0.3 deg, not 1. So the 24 passes at <= 1 px support DESKEW_SIGN = +1.
+   AN EARLIER STATEMENT, under the pre-final criterion, read "12 pairs, residual <= 0.33 px, NCC >= 0.981"
+   (LOG 23:0x); 3 of those 12 (032/161, 056/137, 088/105) FAIL the final criterion.  [LOG 742, 761]
+   THIS IS THE POINT-MAPPING SIGN ONLY. The TILT-CORRECTION sign in tilt_B = tilt_A +- (skew_B - skew_A)
+   is NOT tested by anything here.
+
+T3 LEAVE-ONE-OUT (both-certified pairs; the taken fold vs the page's own fitted fold, |diff| <= FOLD_TOL/2):
+   all PASS except 009 <-> 184 (diff +5.64 / +5.62 mm, cross-copy, out of domain).   [tests_final.out]
+
+THE OPEN LARGE-DESKEW FINDING, CLOSED ON A BOUND, not a null: edge-excluded dy x sign = -0.152 +- 0.103 px
+   (n 79 patches, 17 pairs); with the pair as the unit (SE x 2.16), |effect| <= 0.596 px = 0.025 mm.
+   It does NOT extend to 183/010 (deskew difference 1.44 deg, 4.5x the largest tested).  [LOG 821, 830, 877]
+
+THE SIX RESCUES (a fold TAKEN; supplied fold against the page's own located punch column, as each log line states it):
+   097 <- 096   +0.21 / +0.27 (median / mean), ~0.25 mm                            [LOG 667]
+   098 <- 095   +0.31 mm                                                           [LOG 694]
+   036 <- 157   +0.36 mm (T2 036->157: 18 patches, max |offset| 1 px)               [LOG 817]
+   076 <- 117   -0.08 mm (supplied minus located)                                  [LOG 676]
+   086 <- 107   0.03 mm (accuracy against the pair constant)                       [LOG 870]
+   129 <- 064   0.03 mm                                                            [LOG 765, 870]
+   Population for comparison (median signed residual of each certified fold's own inliers, 117 folds):
+   median 0.041, p90 0.213, max 0.505.                                             [LOG 678]
+   CAVEAT (instance 24): the fold is anchored at h/2, the point of minimum error when a fit's slope is wrong,
+   so every offset above is the most flattering figure available on its page.
+
+094/099 (the index spread): held. Both halves' fits took print columns; neither is certified, so neither can
+   be a source and the patch cannot rescue either.                                  [LOG 619, 626]

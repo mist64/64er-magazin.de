@@ -1,0 +1,92 @@
+# Measured by the 8703 build 2026-12-08 from census/rawedge/{NNN.json, fit.json, fit_light.json} and the look sheets
+# census/rawedge/look_*.png; every number here is copied from those files.  Ruled and committed by control.
+# r005's reader for this grammar is written AFTER this file, so that the declaration is what the code answers to.
+#
+# r005: SCANNER BACKING BEYOND THE PAPER, painted as UNKNOWN -- the owner's ruling (2026-12-08): "the black pixels
+# are not part of the sheet. we dont have them. using what happens to be in the file means blessing unknown pixels."
+# Anything in the master beyond the paper's own edge is unknown: white, and counted in the page's unknown %.
+#
+# THIS IS A DECLARATION BECAUSE "IS THIS DARK BAND BACKING OR THE SHEET'S OWN DARK EDGE?" IS A JUDGEMENT.  (Pixels with
+# NO SCAN under them are a different claim, handled by r005's no-source invariant, not by this file.)
+#
+# THE INSTRUMENT (census/rawedge.py): along each edge every 1 mm, a 1 mm strip on the edge's normal, resampled from the
+# 2400 dpi scan through r005's own transform; per 0.085 mm row: OFF (outside the scan), BACKING (smooth: sd < 2.2, and
+# dark: mean < 60), else PAPER.  The paper's edge = the last paper row before >= 0.2 mm of non-paper.
+# ITS LIMIT, SHOWN BY LOOKING: it is reliable where the paper side is LIGHT (paper against bed is a brightness cliff as
+# well as a texture change).  Where the paper side is DARK it erred BOTH ways: twice toward painting sheet (065 outer at
+# 1.4 mm with a 0.25 mm strip; 103 outer at 215 mm, printed black called backing) and once toward KEEPING bed (181 outer,
+# the black band beyond the end of the halftone called paper).  An instrument that errs both ways cannot be made safe by
+# biasing it; where it is blind it is REPLACED, by the straight-edge fit or by a look.
+#
+# THE STRAIGHT-EDGE FIT (census/rawedge_fit.py, declared before the run): the paper's edge is a straight cut, so a line
+# is fitted to the heights where the paper's edge is DIRECTLY VISIBLE against backing (paper side raw mean >= 80) --
+# it is a PAPER-EDGE fit, NOT an end-of-ink fit.  That on 181 outer it then coincides with the end of the halftone at
+# the dark heights is CORROBORATION (a full-bleed advert's ink is meant to bleed to the cut), not the thing assumed.
+# TIGHT = residual sd <= 0.05 mm and max <= 0.15 mm over the fitted heights.
+#
+# GRAMMAR (proposed):
+#   NNN  side  line    a_mm  b_mm_per_mm  from_mm  to_mm     -- paint beyond the line: the paper's edge lies
+#                                                              cross(pos) = a + b * pos mm INSIDE the master's edge
+#                                                              (pos = mm along the edge from its start), from..to only
+#   NNN  side  depths  pos_mm:depth_mm,...                    -- paint beyond per-height depths (linear between them)
+# side: top | foot | outer.  kind is the third column; the reason is the comment.
+#
+# --- DECLARED (control's rulings 2026-12-08) -------------------------------------------------------------------------
+# kind: INSTRUMENT / FIT on light paper -- 185 foot (instrument, the fit is NOT tight), 185 outer, 189 outer, 191 outer
+# 185 foot is DEPTHS, not a line, because the foot is NOT straight to 0.15 mm: the line fit on its 183 light heights has
+# residual sd 0.069 / max 0.173 mm (measured, census/rawedge/fit_light.json). The 67 depths are the instrument's, on a LIGHT edge.
+185  foot   depths  138.3:0.085,140.3:0.085,141.2:0.085,142.2:0.085,143.2:0.085,144.1:0.085,145.1:0.169,146.1:0.169,147.1:0.169,148.0:0.169,149.0:0.169,150.0:0.169,151.0:0.169,151.9:0.169,152.9:0.169,153.9:0.254,154.9:0.254,155.8:0.254,156.8:0.254,157.8:0.254,158.8:0.254,160.7:0.254,161.7:0.254,162.6:0.339,163.6:0.254,164.6:0.254,165.6:0.339,166.5:0.339,167.5:0.339,168.5:0.339,169.5:0.339,170.4:0.339,171.4:0.339,172.4:0.339,173.4:0.339,174.3:0.254,175.3:0.423,176.3:0.423,177.2:0.423,178.2:0.423,179.2:0.423,180.2:0.423,181.1:0.423,182.1:0.423,183.1:0.423,184.1:0.423,185.0:0.423,186.0:0.423,187.0:0.423,188.0:0.508,188.9:0.169,189.9:0.508,190.9:0.508,191.9:0.508,192.8:0.508,193.8:0.254,194.8:0.508,195.7:0.508,196.7:0.508,197.7:0.508,198.7:0.508,199.6:0.508,200.6:0.508,201.6:0.593,202.6:0.593,203.5:0.593,204.5:0.423
+                               # 67 heights crossing 138-205 mm, max 0.59 mm, new paint 21.45 mm2; paper side median 116 (LIGHT);
+                               # look_185_foot.png: white paper, then a black strip in the master -- true bed.
+185  outer  line    0.4918  -0.003157  74.0  274.6   # fit on 109 light heights, sd 0.043 / max 0.121 mm, TIGHT;
+                               # instrument new paint 3.17 mm2 (30 heights, max 0.25 mm); paper side median 119 (LIGHT)
+189  outer  line    1.4063  -0.001366  37.0  292.1   # fit on 175 light heights, sd 0.047 / max 0.120, TIGHT; crossing
+                               # 1.00-1.40 mm; the outer pull already painted most of it -- new paint 1.89 mm2 (its residual line)
+191  outer  line    0.2488   0.000504  80.9  288.2   # fit on 110 light heights, sd 0.043 / max 0.119, TIGHT; crossing
+                               # 0.25-0.40 mm; new paint 0.17 mm2 (the outer pull's residual line); order card
+# kind: FIT on a dark edge -- its trusted span, plus an extension corroborated by eye (control 2026-12-08)
+181  outer  line    0.8642  -0.004063  0.0  284.4    # fit on 80 light heights (96.4-284.4 mm), sd 0.043 / max 0.123 mm, TIGHT.
+                               # TRUSTED SPAN 96.4-284.4 mm (27.47 mm2 new paint): look_181_outer_fit.png at 118/157 mm, the line
+                               # meets the end of print; at 263 mm (light) a clean paper cliff at the line.
+                               # EXTENSION 0-96.4 mm (64.42 mm2): an extrapolation CORROBORATED BY EYE at 10, 40, 70 and 90 mm
+                               # (look_181_outer_extrap.png): the line falls at the end of the halftone with the black band beyond
+                               # at all four; the texture instrument called that band paper (-0.42, +0.03, -0.34, -0.17). The span
+                               # was extended on that evidence, not on the tidiness of a straight line.
+                               # A PAPER-EDGE fit (anchored only where the paper's edge is seen against backing); its meeting the
+                               # end of ink is corroboration -- a full-bleed advert's ink bleeds to the cut -- not the assumption.
+# kind: FIT on a dark edge, trusted span only -- control 2026-12-08, REVISING an earlier ruling of mine
+153  outer  line    0.1541   0.003425  209.4  273.6   # fit on 35 light heights, sd 0.038 / max 0.094 mm, TIGHT.
+                               # I had ruled LEAVE AS RECORDED on 153 outer, and that ruling was about the TEXTURE
+                               # instrument, whose unreliable range this paper side (median 24, dark) sits in.  The FIT is a
+                               # different instrument: it is anchored only where the paper's edge is SEEN against backing, so a
+                               # dark paper side does not blind it, which is the whole reason 181 outer was declared.  35 light
+                               # heights with sd 0.038 is tight, so the boundary IS established here and the rule says paint it.
+                               # 0.61 mm2 inside the span.  The 2.73 mm2 it would paint OUTSIDE the span stays refused: no look
+                               # sheet corroborates it, and 181's extension was declared only because four heights were looked at.
+# kind: LOOK
+187  outer  depths  286.5:0.55,287.0:0.80,287.5:1.06,288.0:1.35,288.5:1.57,289.0:1.82,289.5:2.03,290.0:2.29,290.5:2.50,291.0:2.71,291.5:3.13,292.0:3.39,292.5:3.60,293.0:3.73,293.5:3.56,294.0:3.56,294.5:3.43,295.0:3.68,295.5:3.81,295.7:4.06
+                               # the TORN lower corner, declared by LOOK (look_187_corner.png: raw beside master, 5x): the tear
+                               # leaves the straight edge at 286.5 mm and cuts in to 4.06 mm at 295.7 mm (the last point listed); backing is visible to
+                               # the corner. Depths measured per row on the LIGHT paper's brightness cliff in the raw (raw > 100,
+                               # runs >= 4 px so torn fibres are not paper), every 0.5 mm. The master keeps dark backing in this
+                               # wedge to 295.78 mm and is already white below it, so the declaration stops there: nothing is
+                               # carried to the foot (control 2026-12-08: look, do not extend). The straight fit (99 heights,
+                               # sd 0.045) paints NOTHING on the rest of the edge -- the tear is not on the line.
+#
+# --- CONSIDERED AND REFUSED: WE CANNOT TELL ---------------------------------------------------------------------------
+# 103  outer  -- NOT ONE height where the paper's edge is visible: the whole outer edge is printed black.  Texture
+#                instrument wanted 53.26 mm2 and was FALSE at 215 mm (printed black band called backing).  Fit: 0 trusted
+#                heights.  Left as it is.  (Also the owner's Table B page: the sheet's own fibrous cut edge.)
+# 065  outer  -- 0 trusted heights (paper side median 28).  Texture wanted 8.30 mm2: a fibrous band then a smooth dark
+#                strip, ambiguous on the look sheet.  Left.  (Table B page.)
+# 175  outer  -- 1 trusted height.  Texture new paint 0.39 mm2 (the outer pull's residual).  Left as recorded.
+# 153  outer EXTRAPOLATED (outside 209.4-273.6 mm) -- 2.73 mm2.  The fit is tight, but an extension is declared only
+#                when it has been looked at, as 181 outer's was.  No look sheet exists for this stretch.  Left.
+# 103  top    -- fit TIGHT on only 10 heights (88-186 mm); EVERYTHING it would paint (11.76 mm2) lies outside that span.
+#                An extrapolation over ~40 % of the edge from 10 points is not evidence.  Texture: 0.76 mm2.  Left.
+# 181  top    -- RULED SHEET, STAYS: the dark band runs into the scan's frame with paper texture and no backing anywhere;
+#                no evidence it is not sheet, and sheet is not painted.  0 trusted heights.
+#
+# THE BOUND THIS PUTS ON THE OWNER'S RULING, for the report in these words: on 065 outer, 103 outer and 175 outer we
+# cannot determine whether the dark band at the edge is scanner backing or his sheet, and we are leaving them rather
+# than guessing.  That is a bound on his ruling, not a refusal of it.

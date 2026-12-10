@@ -1,0 +1,60 @@
+# 8703 step 006 -- which pages ship BILEVEL (600 dpi JBIG2) and which CONTONE (150 dpi JPEG): the builder's PROPOSAL
+# from pageclass.tsv plus the r006 gates.  The assembly's FORCE lists are read from the two lines below and nowhere
+# else; the N/M gate checks the built PDF against them.
+#
+# RULING, control, 2026-12-09: FORCE_CONTONE="024 042 076 165 190", FORCE_BILEVEL="" -- all five accepted; 088 and 140
+#   stay bilevel; 031 stays contone.  088 and 140 VERIFIED AT 1:1 BY CONTROL from the masters: strict zebra striping
+#   (088's ESC table: CHR$(2) white, (14) tinted, (15) white, (27)"N" tinted, ... (143) white, plus a tinted header;
+#   140's two Steuerbefehle tables the same) -- it tells a row from its neighbour and nothing else, so losing it loses
+#   no information.  076's grey cells say WHICH rows are words; that is the difference.
+#   The trade accepted on all five: the whole page's text goes from 600 dpi JBIG2 to 150 dpi JPEG to keep one element,
+#   because an element reduced to an empty outline or flat black is a reproduction fault and 150 dpi text is legible
+#   (86 other pages ship so).  024 was the weakest (smallest gain, densest text) and was checked: CLOSED, STAYS CONTONE
+#   (control).  Reason: <tmp>/trial/look/p024_text.png, a text block at 1:1, bilevel 35 % beside the cached q90 JPEG at 4x
+#   -- same words in register, the JPEG softer and its edges blocky at 4x, every glyph intact and legible; q90 is the
+#   floor the search can pick, so the shipped page is at least that good.
+#   IF A FORCED PAGE IS EVER REVERTED: one JBIG2 encode and one assembly at the chosen q from the per-quality JPEG
+#   cache.  A revert only SHRINKS the file, so the chosen q still fits; a probe is needed only to re-optimise q upward.
+#
+# BASE: pageclass.tsv = make_issue_pdf_mixed.sh's own classify_one (function body extracted from the script, not
+#   retyped), run over masters600, JOBS=1 -> <tmp>/trial/pageclass.tsv, 192 rows: 86 contone (incl. 001, the cover,
+#   which is always contone) / 106 bilevel.  Against the census run of 2026-12-07 (<tmp>/census/pdfpath/pageclass.tsv,
+#   186 pages): 0 pages change class.
+# GATES (all figures EDGE-BAND-ONLY: 8703 has no stored paper mask; r006 recipe, 3x3 opening, 4 mm band):
+#   colour = largest blob >= 50.0 mm2 OR strong chroma (>= 60) >= 10 mm2  (<tmp>/trial/gates.py -> gates.tsv)
+#     bilevel pages it calls colour: 024 042 165 190 (lines below).  Strong chroma reads exactly 0.0 mm2 on 102 of
+#     the 106 bilevel pages, so the ~10 mm2 bar has no browning to calibrate against on this issue.
+#     contone pages it does NOT call colour: 031 only -- its Bild 2 colour diagram is one blob the edge band drops
+#     (10212 mm2 without the band, 0.4 with); it is colour by eye and stays contone, as pageclass has it.
+#   neutral screen (r006: 8x8 box mean 140..215, >= 3 mm both ways): fires on all 106 bilevel pages (dense type
+#     averages grey, as on SH10); every region READ on contact sheets (<tmp>/trial/look/screen_00..08.png), the
+#     screened tables/boxes then at 1:1 through the build's own -colorspace Gray -threshold 35% (look/one2one*.png).
+#     The screen SURVIVES as dots on 038 039 040 041 043 044 045 047 079 087 137 150 151 -> stay bilevel.
+#     It goes WHITE on 076, 088, 140: 076 carries meaning (line below); 088 and 140 are fully ruled tables whose
+#     alternating row tint only decorates -> stay bilevel.  Head bars (053 060 074 078 082 129 136 ...) and the
+#     halftone photos/drawings on bilevel pages (056 062 065 071 072 112 114 115 139 166 167 ...) stay bilevel:
+#     r006 classes B and C.
+#   dpi witness: all 192 raws are 2400 dpi (> 6000 px wide), none 600 -> it does not discriminate on 8703.
+#   hand marks: owner input 3, the marks census, CLOSED -- owner 2026-12-09: two hairs (095, 099, dirt, erased by
+#     him), "all others are just durt or printing defects".  No page is forced bilevel for a marking.
+#   NOT APPLIED field stamps: 0 of 192.
+#   punched holes on every page proposed contone: <tmp>/trial/holes.py (every interior 255 region >= 5 mm2 vs
+#     sheets600 at the stamp's sheet-box; control window chosen on printed page from the master alone; a region
+#     holding a point declared in r005-punch-fill.txt is named DECLARED FILL): 91 of 91 pass, EXIT 0, every control
+#     window 100.0000 % identical.  One named: 049, the declared punch fill (id 70) at x45-148 y3367-3444, 3.61 %
+#     identical -- white by declaration, the hole still in the sheet.  Plants red (079, 003 in its tint, 049), cleans green.
+#
+# PROPOSED (space-separated page numbers, no ranges):
+FORCE_CONTONE="024 042 076 165 190"
+FORCE_BILEVEL=""
+# => bilevel 101 pages @600dpi JBIG2, contone 91 pages @150dpi.
+#
+# DEPARTURES FROM pageclass.tsv (one line each: what was seen)
+024	bilevel -> CONTONE	the "Tips" monitor icon's screen is a printed PALE BLUE halftone (blob 118.0 mm2; strong chroma 0.0 -- too pale; classifier dot measure 0.00046, the SH10 p020 blind spot)
+042	bilevel -> CONTONE	the orange "64'er Test" badge, printed (blob 84.8 mm2, strong chroma 70.5 mm2)
+076	bilevel -> CONTONE	the crossword grid's GREY cells mark the word rows (owner put 76-0 in gray for that, "data, not ground"); at 35 % they go WHITE, so only contone keeps them
+165	bilevel -> CONTONE	the red "64'er Test" badge, printed (blob 86.3 mm2, strong chroma 71.0 mm2)
+190	bilevel -> CONTONE	the order card's blue italic "Ja," (the coupon's lead word), printed (blob 13.3 mm2 -- crumbs of type; strong chroma 39.1 mm2)
+#
+# NOT A DEPARTURE, RECORDED SO IT IS NOT ASKED A THIRD TIME
+065	bilevel (as pageclass)	a FULL-PAGE neutral halftone photograph (the "Spaß am eigenen Dreh / DRUM" ad); at 35 % every shadow's dots merge into solid black and the face stops reading as one (<tmp>/trial/look/p065_trade.png: JBIG2 600 dpi vs guetzli q94 150 dpi, same region, same scale). Put to the owner as a RE-RULE request on his SH8603 decision (r006: crushed halftones "a known, accepted cost"). OWNER, 2026-12-10, verbatim: "3/87 pdf is good!" and "are we done with it" -- read by control as: 065 SHIPS AS BUILT, standing on his SH8603 ruling (he was told that reading and can overturn it in one word).

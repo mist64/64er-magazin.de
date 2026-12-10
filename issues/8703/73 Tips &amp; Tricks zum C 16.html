@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Tips &amp; Tricks zum C 16</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="tr, Torsten Jenkner, tr, Stefan Goeller, tr, Stefan Janda, tr, Steffen Rauschenbusch, tr, Walter Zobel, tr, Axel Seemann-Kahne, tr">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="73,76">
+    <meta name="64er.head1" content="Tips &amp; Tricks">
+    <meta name="64er.head2" content="C 16, Plus/4">
+    <meta name="64er.toc_category" content="Tips &amp; Tricks">
+    <meta name="64er.toc_title" content="Tips &amp; Tricks zum C 16: PEEKs &amp; POKEs / Erstaunliche Grafik / Super-Hardcopy-Routine / Commodores Entwickler-Crew / Probleme mit 64-KByte-Erweiterung? / Grafik-Effekt">
+    <meta name="64er.index_title" content="Commodores Entwickler-Crew">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 16 &amp; Plus/4">
+    <meta name="64er.index_title" content="Erstaunliche Grafik">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 16 &amp; Plus/4">
+    <meta name="64er.index_title" content="PEEKs &amp; POKEs">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 16 &amp; Plus/4">
+    <meta name="64er.index_title" content="Super-Hardcopy-Routine">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 16 &amp; Plus/4">
+    <meta name="64er.index_title" content="Grafik-Effekt">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 16 &amp; Plus/4">
+    <meta name="64er.index_title" content="Probleme mit 64-KByte-Erweiterung?">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 16 &amp; Plus/4">
+    <meta name="64er.id" content="tips_c16">
+</head>
+
+<body>
+    <article>
+        <h1>Tips &amp; Tricks zum C 16</h1>
+        <p class="intro">Diesmal gibt's eine schnelle Hires-Hardcopy-Routine, zwei kleine Grafikprogramme, ein paar PEEKs &amp; POKEs und einen verblüffenden SYS-Befehl. Interessant und sehr nützlich ist auch eine geniale Methode zum Abschalten einer Speichererweiterung beim C 16.</p>
+
+        <p>Wie Sie vielleicht wissen, gibt es einige Programme, die zwar auf einem normalen C 16 wunderbar funktionieren, aber jegliche Zusammenarbeit mit einer Speichererweiterung verweigern. Dies äußerst sich meistens durch Abstürzen der Programme oder ähnliches. Uns interessiert nun, welche Programme dies genau sind. Man könnte diese dann untersuchen und vielleicht feststellen, was der Grund für den Absturz ist. Eventuell bringen wir auch eine Liste dieser Software.</p>
+
+        <p>Also: Wenn Sie ein Programm besitzen, das nur auf einem nichterweiterten C 16 oder C 116 richtig funktioniert, schreiben Sie uns, Stichwort »C 16 und Plus/4«.</p>
+
+        <address class="author">(tr)</address>
+
+        <h2>PEEKs &amp; POKEs</h2>
+
+        <p>Hier wieder eine kleine Tabelle von interessanten Speicherstellen im TED-Baustein des C 16 und Plus/4:</p>
+
+        <table class="plain mono">
+            <tbody>
+                <tr>
+                    <td>POKE 65290,0</td>
+                    <td>Tastatur wird blockiert</td>
+                </tr>
+                <tr>
+                    <td>POKE 65286,X</td>
+                    <td>X kann den Wert 16 bis 23 annehmen. Dabei verschiebt sich der Bildschirm um jeweils ein Pixel nach oben. Normalwert: X=27</td>
+                </tr>
+                <tr>
+                    <td>POKE 65287,Y</td>
+                    <td>Für Y Werte zwischen 0 und 7. Bildschirm verschiebt sich um jeweils ein Pixel nach rechts. Normalwert: Y=8</td>
+                </tr>
+                <tr>
+                    <td>POKE 65297,150</td>
+                    <td>Sound ausschalten</td>
+                </tr>
+                <tr>
+                    <td>POKE 65297,8</td>
+                    <td>Sound einschalten</td>
+                </tr>
+                <tr>
+                    <td>POKE 65287,24</td>
+                    <td>Cursor unsichtbar</td>
+                </tr>
+                <tr>
+                    <td>POKE 65287,8</td>
+                    <td>Cursor wieder sichtbar</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <pre><code>Beispielprogramm zu den Adressen 65286 und 65287:
+10 SCNCLR
+20 TRAP 80
+30 CHAR 1,15,10,"XXXX"
+40 FOR A=0 TO 7
+50 POKE 65287,A
+60 FOR T=1 TO 5:NEXT T,A
+70 RUN 20
+80 POKE 65287,8
+90 END
+</code></pre>
+
+        <p>Wenn Sie die Anzahl der »X« in Zeile 30 ändern, oder dafür ein anderes Zeichen einsetzen, können Sie den Effekt noch verstärken.</p>
+
+        <address class="author">(Torsten Jenkner/tr)</address>
+
+
+        <h2>Erstaunliche Grafik</h2>
+
+        <p>Probieren Sie einmal folgendes kleine Grafikprogramm. Sie werden erstaunt sein!</p>
+
+        <pre><code>10 GRAPHIC 1,1
+20 FOR Y=1 TO 255:FOR X=1 TO 255
+30 DRAW 1,X,X AND Y
+40 NEXT X,Y
+</code></pre>
+
+        <address class="author">(Stefan Goeller/tr)</address>
+
+        <h2>Super-Hardcopy-Routine</h2>
+
+        <p>Endlich können Sie Ihre Grafiken zu Papier bringen! »Euprint 16« ist ein kurzes Maschinenprogramm (siehe Listing 1), das den Grafikbildschirm auf einem Commodore MPS 801- oder MPS 803-Drucker ausgibt. In der Redaktion funktionierte das Programm auch mit einem Epson-FX-80-Drucker mit Wiesemann-Interface einwandfrei.</p>
+
+        <p>Das Besondere an Euprint 16 ist die niedrige Ausführungszeit: Lediglich 1¼ Minuten werden für eine komplette Hires-Grafik benötigt! Ein weiterer Vorteil: Das Programm steht an einer geschützten Stelle im Speicher und kann daher immer aufgerufen werden. Geladen wird es mit »LOAD" EUPRINT 16", 8,1« und gestartet mit RUN und SYS 16192.</p>
+
+        <p>Beachten Sie bitte, daß das Programm durch Löschen der Grafik (GRAPHIC1,1 oder GRAPHIC CLR) zerstört wird! In so einem Fall müssen Sie es neu laden. Um den Grafikbildschirm zu löschen, verwenden Sie bitte eine andere Methode:</p>
+
+        <pre><code>FOR I=0 TO 24:CHAR1,0,I,"{ 40SPACE} ":NEXT
+</code></pre>
+
+        <p>Dies ist zwar etwas umständlich, aber doch fast genauso schnell wie ein GRAPHIC1,1-Befehl.</p>
+
+        <address class="author">(Stefan Janda/tr)</address>
+
+        <figure>
+            <pre data-filename="euprint 16" data-name="Euprint 16"></pre>
+            <figcaption>Listing 1. Die Hires-Hardcopy-Routine »EUPRINT 16«</figcaption>
+        </figure>
+
+        <h2>Commodores Entwickler-Crew</h2>
+
+        <p>Was würden Sie tun, wenn Sie einen sehr guten Computer gebaut haben und sich darin verewigen möchten? Sie versuchen, Ihren Namen irgendwo versteckt unterzubringen. Genau dasselbe haben die Soft- und Hardware-Entwickler bei Commodore auch getan. Wenn Sie wissen möchten, wer alles an Ihrem C 16 oder Plus/4 mitgearbeitet hat, genügt ein SYS-Befehl:<br>SYS 52651</p>
+
+        <p>Auch beim C 128 haben sich die Designer, wenn auch etwas aufwendiger, verewigt. Auf einem C 128 lautet der Befehl zum Abruf der Namensliste:<br>SYS 32800,123,45,6<br>Erstaunlich, nicht?</p>
+
+        <address class="author">(Steffen Rauschenbusch/tr)</address>
+
+        <h2>Probleme mit 64-KByte-Erweiterung?</h2>
+
+        <p>Es gibt immer noch Programme, die auf einem auf 64 KByte RAM erweiterten C 16 oder auf einem Plus/4 nicht funktionieren. Wenn Sie in der glücklichen Lage sind, eine steckbare Erweiterung zu besitzen, ziehen Sie diese einfach aus dem Expansion-Port heraus.</p>
+
+        <p>Schwieriger wird es, wenn die Erweiterung fest eingebaut ist, oder wenn Sie einen Plus/4 besitzen. Es gibt zwar zwei POKEs und einen SYS-Befehl, mit dem die 16-KByte-Version simuliert werden kann, aber dies hilft auch nicht immer.</p>
+
+        <p>Es soll nun eine Methode vorgestellt werden, die sogar »Reset-fest« ist, solange nicht mit der Hires-Grafik gearbeitet wird. Gehen Sie wie folgt vor:</p>
+
+        <ol>
+            <li>Starten Sie den eingebauten Maschinensprache-Monitor mit dem MONITOR-Befehl.</li>
+            <li>Geben Sie »&gt;FFF6« ein und drücken Sie die RETURN-Taste.</li>
+            <li>Fahren Sie nun mit dem Cursor eine Zeile nach oben und ein Zeichen nach rechts. Er muß auf dem ersten »F« von »FFF6« stehen.</li>
+            <li>Ändern Sie dieses »F« durch Überschreiben in eine »3« und drücken Sie wieder die RETURN-Taste.</li>
+            <li>Drücken Sie den Reset-Knopf rechts am Gehäuse.</li>
+        </ol>
+
+        <p>Ihr C 16 oder Plus/4 meldet sich daraufhin mit dem normalen Einschaltbild. Lediglich die Anzahl an freien Byte ist auf 12277 reduziert.</p>
+
+        <p>Das Funktionsprinzip ist schnell erklärt: An der Adresse $FFF6 steht bei der 64-KByte-Version unter anderem der Reset-Vektor. Für die Bestimmung der jeweiligen Speichergröße ist die Routine »Ramtas« im Betriebssystem zuständig. Diese durchsucht den Speicher nach eben diesen Vektoren an den Adressen $3FF6 (16 KByte RAM), $7FF6 (32 KByte RAM) und $FFF6 (64 KByte RAM). Abhängig davon wird dann die aktuelle Speichergröße festgelegt.</p>
+
+        <address class="author">(Walter Zobel/tr)</address>
+
+        <h2>Grafik-Effekt</h2>
+
+        <p>Wieder einmal bringen wir ein kleines Grafik-Listing zum Ausprobieren und Experimentieren:</p>
+
+        <pre><code>10 GRAPHIC 1,1
+20 FOR X=1 TO 180
+30 BOX 1,X,X,X*2,X*2,X*4
+40 NEXT
+50 SYS 65529
+</code></pre>
+
+        <p>Diese fünf Zeilen erzeugen über den Bildschirm rotierende Quadrate. Der Algorithmus ist zwar nicht neu, aber doch ganz hübsch anzusehen. Wenn das Programm durchgelaufen ist, wird automatisch ein Reset erzeugt. Danach geben Sie bitte ein:</p>
+
+        <pre><code>10 GRAPHIC 1:GRAPHIC 1:GRAPHIC 1
+20 GRAPHIC 3:GRAPHIC 3
+30 GOTO 10
+</code></pre>
+
+        <p>Das Ergebnis ist ein roter Bildschirmausschnitt, der stufenlos über den Bildschirm wandert. Er kommt dadurch zustande, daß unser langsames Auge den Umschaltvorgang zwischen Hires- und Mehrfarbgrafik nicht sauber mitbekommt. Experimentieren Sie ruhig ein wenig mit der Anzahl an GRAPHIC-Befehlen in Zeile 10 und 20.</p>
+
+        <address class="author">(Axel Seemann-Kahne/tr)</address>
+    </article>
+</body>
+
+</html>

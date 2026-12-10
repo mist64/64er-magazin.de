@@ -1,0 +1,40 @@
+
+
+;boot-generator.prg ==0801==
+  100 rem *********************
+  110 rem *                   *
+  120 rem *  boot-generator   *
+  130 rem *                   *
+  140 rem *                   *
+  150 rem *  thomas nellessen *
+  160 rem *                   *
+  170 rem *                   *
+  180 rem *  april '86        *
+  190 rem *                   *
+  200 rem *********************
+  210 :
+  220 print"{clr}     boot-generator eingabedaten"
+  230 print"     ***************************":print
+  240 input" name des 1. progs.";a$:print
+  250 a$=left$(a$,16)
+  260 input" name des 2. progs.";b$:print
+  270 ifa$=b$thenprint"keine gleichen namen":fori=1to500:next:run
+  280 b$=left$(b$,16):lb=len(b$)
+  290 print" gib startadresse des masch.progs ein    "
+  300 printlb+48"bytes ab startadresse erforderlich  "
+  310 input" startadresse";ad
+  320 ad$=mid$(str$(ad+lb),2):la=len(ad$)
+  330 print"{clr}{down}{down}{down}new{down}{down}"
+  340 print"10 fori="ad"to"ad+47+lb":reada:pokei,a:next"
+  350 print"15 fori=631to"634+la":reada:pokei,a:next"
+  360 print"20 poke198,"4+la":load"chr$(34)a$chr$(34)",8,1
+  370 print"25 data";
+  380 fori=1tolb:print(asc(mid$(b$,i,1)))"{left},";:next:print"{left} "
+  390 print"30 data162,8,160,1,32,186,255,169,"lb",162,0,160,192,32"
+  400 print"35 data189,255,169,0,32,213,255,134,45,132,46,32,94"
+  410 print"40 data166,169,82,162,213,160,13,141,119,2,142,120"
+  420 print"45 data2,140,121,2,169,4,133,198,96,83,89,83,";
+  430 fori=1tola:printasc(mid$(ad$,i,1))"{left},";:next:print"13"
+  440 print:print"save"chr$(34)left$(b$,11)".boot"chr$(34)",8{home}"
+  450 fori=631to640:pokei,13:next:poke198,10
+

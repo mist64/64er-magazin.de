@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Alles unter Kontrolle mit »MECODIS«</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Peter Engels, sk">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="146-147">
+    <meta name="64er.head1" content="Hardware">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Hardware">
+    <meta name="64er.toc_title" content="Selbstbau: Anzeige der Speicherkonfiguration">
+    <meta name="64er.index_title" content="Alles unter Kontrolle mit »MECODIS«">
+    <meta name="64er.index_category" content="Bauanleitungen|Betriebssysteme">
+    <meta name="64er.id" content="mecodis">
+</head>
+
+<body>
+    <article>
+        <h1>Alles unter Kontrolle mit »MECODIS«</h1>
+        <p class="intro">Mit dieser Schaltung erkennen Sie sofort die Speicherkonfiguration Ihres C 64. Eine große Hilfe bei der Analyse unbekannter Programme oder Module.</p>
+
+        <figure>
+        <img src="146-0.png" alt="Platine mit Siebensegmentanzeige, Leuchtdioden und ICs, über Flachbandkabel mit einem Sockel verbunden">
+        </figure>
+
+        <p>Wenn Sie sich in der Zero-Page Ihres C 64 auskennen, ist Ihnen die Bedeutung der Speicherstelle 1 sicher bekannt. Mit deren ersten drei Bits steuert das Betriebssystem die Auswahl von Speicherbereichen. Hier wird festgelegt, ob ROM oder RAM in den einzelnen Speicherbereichen aktiviert ist. Des weiteren gibt es noch die Leitungen GAME und EXROM am Expansion-Port, welche durch Spiel- und Programm-Module beeinflußt werden.</p>
+
+        <p>»MECODIS« (Memory Configuration Display) zeigt auf einer 7-Segment-Anzeige den Zustand der drei niederwertigen Bits in Speicherstelle 1 dezimal an — auch in laufenden Programmen! Zusätzlich werden die Bits noch über drei Leuchtdioden sichtbar gemacht. Diese leuchten, wenn das entsprechende Bit auf Null gesetzt ist. Zudem wird noch der Zustand der Leitungen GAME und EXROM am Expansion-Port mit zwei weiteren LEDs angezeigt.</p>
+
+        <p>Somit kann anhand dieser Anzeigen jederzeit Auskunft darüber gegeben werden, ob zum Beispiel das Character-ROM gelesen wird, oder ob der I/O-Bereich ausgeblendet ist. Bei Modulen kann beobachtet werden, in welchem Bereich sie liegen, oder ob sich diese eventuell selbst ausblenden.</p>
+
+        <p>In der Tabelle 1 finden Sie eine Übersicht über die am häufigsten vorzufindenden Anzeigekombinationen mit ihrer Bedeutung.</p>
+
+        <p>Der Schaltplan (Bild 1) gibt die Funktionsweise der Karte wieder. Die Ausgänge der PLA (Programable Logic Array) gehen über die Inverter N1 bis N3 (SN 7404) auf die LEDs D1 bis D3. Das gleiche geschieht mit den Expansion-Port-Leitungen GAME und EXROM. Sie steuern über N4 und N5 die Dioden D4 und D5 an. Durch die Inverter werden die Eingangssignale invertiert. Das heißt wenn die Eingangssignale auf Low-Pegel sind, leuchten die LEDs. Da Low allerdings der aktive Pegel ist, sind die LEDs alle dunkel, wenn der C 64 im Normalzustand und kein Modul angeschlossen ist.</p>
+
+        <figure>
+        <img src="146-1.png" alt="Schaltplan von MECODIS'64 mit PLA-Pins, Invertern N1 bis N5, Leuchtdioden D1 bis D5, dem 7448 und der Siebensegmentanzeige TIL702">
+        <figcaption>Bild 1. Der Schaltplan von »MECODIS«: Einfach und effektiv</figcaption>
+        </figure>
+
+        <h2>Einfach, aber genial</h2>
+
+        <p>Das Display wird über den BCD-Decoder SN7448 angesteuert. Der binäre Zustand der Eingänge wird also dezimal angezeigt. Da nur drei Eingänge angeschlossen sind, wird der vierte Eingang auf Masse gelegt, um eine Anzeige von 0 bis 7 zu erhalten. Die 330-Ohm-Widerstände dienen zur Begrenzung des LED-Stromes, um die IC-Ausgänge nicht zu überlasten.</p>
+
+        <p>Der Preis der Schaltung liegt unter 20 Mark. Der Aufbau gestaltet sich am einfachsten mit einer geätzten Platine. Das Layout hierzu finden Sie in Bild 2. Die fertig gebohrte Platine kann auch für 10 Mark, das Fertiggerät für 35 Mark bei der Adresse im Anschluß an den Artikel bezogen werden. Der Bestückungsplan wird in Bild 3 wiedergegeben. In Tabelle 2 finden Sie die Stückliste.</p>
+
+        <figure>
+        <img src="146-2.png" alt="Platinenlayout: schwarze Leiterbahnen mit den Anschlüssen +V, GA, EX, CH, HI und LO">
+        <figcaption>Bild 2. Das Layout der Schaltung in Originalgröße muß für die Herstellung der Platine spiegelverkehrt abgenommen werden</figcaption>
+        </figure>
+
+        <figure>
+        <img src="146-3.png" alt="Bestückungsplan mit den ICs 7448 und 7404, der Anzeige TIL-702, fünf Leuchtdioden und Widerständen">
+        <figcaption>Bild 3. Bestückungsplan der fertig gebohrten Platine</figcaption>
+        </figure>
+
+        <figure>
+            <table class="plain">
+                <tr>
+                    <th>Display</th>
+                    <th>D1</th>
+                    <th>D2</th>
+                    <th>D3</th>
+                    <th>D4</th>
+                    <th>D5</th>
+                    <th>$8/9</th>
+                    <th>$A/B</th>
+                    <th>$D</th>
+                    <th>$E/F</th>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>RAM</td>
+                    <td>BAS</td>
+                    <td>I/O</td>
+                    <td>KER</td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>*</td>
+                    <td>.</td>
+                    <td>EXP</td>
+                    <td>BAS</td>
+                    <td>I/O</td>
+                    <td>KER</td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>*</td>
+                    <td>*</td>
+                    <td>EXP</td>
+                    <td>EXP</td>
+                    <td>I/O</td>
+                    <td>KER</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>*</td>
+                    <td>*</td>
+                    <td>*</td>
+                    <td>RAM</td>
+                    <td>EXP</td>
+                    <td>I/O</td>
+                    <td>KER</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>*</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>RAM</td>
+                    <td>RAM</td>
+                    <td>I/O</td>
+                    <td>KER</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td>.</td>
+                    <td>*</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>RAM</td>
+                    <td>RAM</td>
+                    <td>I/O</td>
+                    <td>KER</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td>.</td>
+                    <td>*</td>
+                    <td>*</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>RAM</td>
+                    <td>RAM</td>
+                    <td>RAM</td>
+                    <td>RAM</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td>*</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>.</td>
+                    <td>RAM</td>
+                    <td>BAS</td>
+                    <td>CHR</td>
+                    <td>KER</td>
+                </tr>
+            </table>
+            <p>EXP: ROM am Expansion-Port<br>BAS: Basic-ROM<br>I/O: I/O-Bereich<br>KER: Kernal-ROM<br>CHR: Character-ROM</p>
+            <figcaption>Tabelle 1. Die häufigsten Speicherkonfigurationen beim C 64 und wie »MECODIS« sie anzeigt</figcaption>
+        </figure>
+
+        <figure>
+            <table class="plain">
+                <tr>
+                    <th>Halbleiter:</th>
+                </tr>
+                <tr>
+                    <td>1 IC SN 74(LS)04</td>
+                </tr>
+                <tr>
+                    <td>1 IC SN 74(LS)48</td>
+                </tr>
+                <tr>
+                    <td>1 Display TIL 702</td>
+                </tr>
+                <tr>
+                    <td>5 LED 3/5 mm (farbig)</td>
+                </tr>
+                <tr>
+                    <th>Widerstände</th>
+                </tr>
+                <tr>
+                    <td>zwölf 330 Ω, 0,25 Watt</td>
+                </tr>
+                <tr>
+                    <th>Sonstiges</th>
+                </tr>
+                <tr>
+                    <td>1 Platine</td>
+                </tr>
+                <tr>
+                    <td>1 IC-Sockel 14polig</td>
+                </tr>
+                <tr>
+                    <td>1 IC-Sockel 16polig</td>
+                </tr>
+                <tr>
+                    <td>1 IC-Sockel 28polig</td>
+                </tr>
+                <tr>
+                    <td>20 cm 7adriges Flachkabel</td>
+                </tr>
+            </table>
+            <figcaption>Tabelle 2. Stückliste der zum Aufbau von »MECODIS« notwendigen Teile</figcaption>
+        </figure>
+
+        <figure>
+            <table class="plain">
+                <tr>
+                    <th>PLA-Pin</th>
+                    <th>MECODIS</th>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td>CHR</td>
+                </tr>
+                <tr>
+                    <td>7</td>
+                    <td>HI</td>
+                </tr>
+                <tr>
+                    <td>8</td>
+                    <td>LO</td>
+                </tr>
+                <tr>
+                    <td>14</td>
+                    <td>GND-Masse</td>
+                </tr>
+                <tr>
+                    <td>22</td>
+                    <td>GAME</td>
+                </tr>
+                <tr>
+                    <td>23</td>
+                    <td>EXR</td>
+                </tr>
+                <tr>
+                    <td>28</td>
+                    <td>+5 Volt</td>
+                </tr>
+            </table>
+            <figcaption>Tabelle 3. Diese Anschlüsse der PLA müssen mit der Platine verbunden werden</figcaption>
+        </figure>
+
+        <p>Beim Aufbau gehen Sie am besten so vor: Zuerst die sieben Drahtbrücken, die zwölf Widerstände, dann die beiden IC-Sockel einlöten. Zum Schluß das Display und die LEDs. Bei den aktiven Bauteilen ist auf die richtige Polung zu achten. Der Dezimalpunkt des Displays muß zur Seite der Dioden hin zeigen, die Kerben der ICs wie im Bestückungsplan gezeigt.</p>
+
+        <p>Die Signale, die »MECODIS« benötigt, werden direkt an der PLA abgenommen, die auf der Computer-Platine als Baustein U 17 gekennzeichnet ist. Da die PLA in 95 Prozent der Fälle gesockelt ist, empfiehlt sich der Anschluß über einen zusätzlichen Sockel, an den das Kabel angelötet wird. Der Sockel kommt dann zwischen die PLA und den Sockel auf der Platine. Auf richtige Polung ist zu achten.</p>
+
+        <h2>Der Einbau</h2>
+
+        <p>Sollte die PLA in Ihrem Computer ohne Sockel eingelötet sein, so gibt es drei verschiedene Möglichkeiten:</p>
+
+        <ol>
+            <li>PLA sockeln und wie beschrieben fortfahren.</li>
+            <li>Die Adern des Kabels vorsichtig an den Pins der PLA selbst anlöten.</li>
+            <li>Falls Sie sich den Einbau nicht zutrauen, diesen von einer Spezialfirma ausführen lassen.</li>
+        </ol>
+
+
+        <p>Die Anschlüsse der Platine sind auf der Lötseite beschriftet. In Tabelle 3 finden Sie die Liste der Pins der PLA, die mit »MECODIS« verbunden werden müssen.</p>
+
+        <address class="author">(Peter Engels/sk)</address>
+
+        <p class="source">Bezugsquelle für Platine und Fertiggerät: Peter Engels, Kreisstraße 29, 5308 Rheinbach 14</p>
+    </article>
+</body>
+
+</html>

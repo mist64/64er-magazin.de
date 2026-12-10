@@ -1,0 +1,38 @@
+;80-z.mandel.prg ==4001==
+;version=70
+;inkl. Fehlerteufelchen 6/1987 (Zeile 210; Disk-Version bereits korrigiert)
+    1 trap1000:fast
+    5 bank0:sysdec("b00"):sysdec("1303")
+  110 graphic5
+  115 print"       * * * grafische darstellung von mandelbrotmengen * * *"
+  120 print:print
+  130 input"ru,ro,iu,io=";ru,ro,iu,io
+  131 print
+  135 input"x,y=";xr,yi
+  136 print
+  140 input"nmax=";nm%
+  141 print
+  145 ha%=640:input"horizontale aufloesung (max.640)=";ha%
+  150 sysdec("b03")
+  170 graphic6,1
+  180 da=(ro-ru)/(ha%-1):db=(io-iu)/199
+  190 a=usr(ru)+usr(iu)+usr(da)+usr(db)
+  200 a=usr(xr)+usr(yi)+usr(nm%)+usr(ha%)
+  210 foru=0to199:locate0,u:forv=0to639 step640/ha%
+  220 drawusr(0)tov,u
+  230 nextv,u
+  250 sysdec("b03")
+  260 print:print:print"bild abspeichern";tab(20);"(s)"
+  265 print"bild zeigen";tab(20);"(z)"
+  267 print"neustart";tab(20);"(n)"
+  270 print"programmende";tab(20);"(e)"
+  275 getkey a$:if a$="e"then end
+  280 if a$="s"then300
+  285 if a$="z"thengosub340
+  290 if a$="n"then run
+  295 goto275
+  300 input"bildname";b$
+  310 bsave(b$),b0,p32768 to p49152
+  320 print:print:goto265
+  340 sysdec("b03"):getkey a$:sysdec("b03"):return
+ 1000 graphic5

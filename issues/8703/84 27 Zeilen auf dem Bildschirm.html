@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>27 Zeilen auf dem Bildschirm</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="R.Baronner, og">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="84,86">
+    <meta name="64er.head1" content="Tips &amp; Tricks">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Listings zum Abtippen">
+    <meta name="64er.toc_title" content="Neue Hypra-Basic-Module">
+    <meta name="64er.index_title" content="27 Zeilen auf dem Bildschirm">
+    <meta name="64er.index_category" content="Listings zum Abtippen|Grafik">
+    <meta name="64er.id" content="hypra-basic">
+</head>
+
+<body>
+    <article>
+        <h1>27 Zeilen auf dem Bildschirm</h1>
+        <p class="intro">Reichen Ihnen die 25 Zeilen des C 64 nicht mehr, um alles darzustellen, was Sie wollen? Dann schreiben Sie es doch einfach in den Rahmen. Zu den vielen Tools und Utilities nun ein paar Module, die Ihnen mehr Platz und sogar die Möglichkeiten der Laufschrift auf dem Bildschirm bieten.</p>
+
+        <p>Viele Programme verlangen die Bestätigung verschiedener Tasten, um in das nächste Menü zu kommen oder das Programm fortzusetzen. In vielen Bildschirmmasken ist jedoch nur wenig Platz, diese Aufforderungen unterzubringen. Ebenso geht es mit Überschriften oder Kommentarzeilen. Oft erscheint der Bildschirm einfach zu klein. Hypra-Basic bietet nun eine Hilfe für diese Fälle: schreiben Sie doch Ihre Kommentare in den Rand des Bildschirms. Die Module 57 bis 62 enthalten die diversen Befehle dieser Erweiterung.</p>
+
+        <p>In seinen Grundzügen sollte ein Programm, das die Zusatzzeilen nutzt, folgende Reihenfolge einhalten:<br>1) ROOM (Platz für die Sprites)<br>2) TALL (Erweiterung aktivieren)<br>3) SPRTEXT/SETTEXT (Sprite-Text bearbeiten)</p>
+
+        <address class="author">(R.Baronner/og)</address>
+
+        <aside>
+            <pre><code>Listing 1. Modulnummer: 57
+Anzahl der Befehle: 1
+1) TALL 49152 bis 49164, 0
+Syntax: TALL
+Funktion: Den 27-Zeilen-Bildschirm vorbereiten. Dieses
+Modul ist eine etwas veränderte Form des Programms
+»Riesenbildschirm« aus Ausgabe 12/86. Wegen der
+Interrupt-Steuerung wird das Maschinenprogramm nach
+$033C bis $0380 verschoben. Die darauf folgenden
+Speicherstellen $0381 und $0382 werden ebenfalls noch
+gebraucht.</code></pre>
+        </aside>
+        <figure>
+            <pre data-filename="57erw .ass.prg" data-name="TALL" data-mse=mse1></pre>
+            <figcaption><a href="#fehlerteufelchen" class="fehlerteufelchen_link">Listing 1. Modulnummer: 57</a></figcaption>
+        </figure>
+        <div class="binary_download" data-filename="57erw .ass.prg" data-name="TALL"></div>
+        <div class="binary_download" data-filename="57modul.prg" data-name="Modul 57"></div>
+        <aside>
+            <pre><code>Listing 2. Modulnummer: 58
+Anzahl der Befehle: 1
+1) SPRTEXT 49152 bis 49357, 2
+Syntax: SPRTEXT "mitteilung",Zeile
+  oder: SPRTEXT A$,Zeile
+Funktion: Projektion des Textes auf die Sprites ab
+$0800. Zeile kann nur die Werte 0 und 1 annehmen: 0
+für die obere, 1 für die untere Zeile. Pro String sind
+maximal 24 Zeichen erlaubt, bei Überschreitung erfolgt
+eine Fehlermeldung (ein Sprite ist drei Zeichen breit,
+acht Sprites nehmen also 24 Zeichen auf). Farbe und
+Steuerzeichen werden in Leerzeichen übersetzt.
+Beispiel: SPRTEXT "TASTE DRUECKEN", 1 setzt die
+Aufforderung in die untere Zeile</code></pre>
+        </aside>
+        <figure>
+            <pre data-filename="58erw .ass.prg" data-name="SPRTEXT" data-mse=mse1></pre>
+            <figcaption>Listing 2. Modulnummer: 58</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="58erw .ass.prg" data-name="SPRTEXT"></div>
+        <div class="binary_download" data-filename="58modul.prg" data-name="Modul 58"></div>
+        <aside>
+            <pre><code>Listing 3. Modulnummer: 59
+Anzahl der Befehle: 1
+1) ROOM 49152 bis 49296, 0
+Syntax: ROOM
+Funktion: Initialisierung: Vorbereitung und Platz
+schaffen für weitere Operationen mit den Bildschirm-
+Sprites. Das ist nötig, da die Sprites Platz im
+Bereich von $800 bis $A00 benötigen. Dazu muß das
+Basic-Programm verschoben, dessen Zeilennummern neu ge-
+bunden und die Verbindungen zwischen den Zeilen korri-
+giert werden.
+Folgende Operationen sind dazu nötig:
+- Spritepointer auf Bereich $0800 bis $0A00 richten
+- Basic-Anfang nach $0A00 setzen
+- Ein eventuell vorhandenes Basic-Programm nach $0A01
+verschieben und Link-Pointer neu binden
+- Löschen des Bereiches von $0800 bis $0A00
+- CHRGET-Pointer neu setzen, daß das Programm weiter-
+laufen kann</code></pre>
+        </aside>
+        <figure>
+            <pre data-filename="59erw .ass.prg" data-name="ROOM" data-mse=mse1></pre>
+            <figcaption><a href="#fehlerteufelchen" class="fehlerteufelchen_link">Listing 3. Modulnummer: 59</a></figcaption>
+        </figure>
+        <div class="binary_download" data-filename="59erw .ass.prg" data-name="ROOM"></div>
+        <div class="binary_download" data-filename="59modul.prg" data-name="Modul 59"></div>
+        <aside>
+            <pre><code>Listing 4. Modulnummer: 60
+Anzahl der Befehle: 1
+1) SETTEXT 49152 bis 49258, 8
+Syntax :SETTEXT x,y,Farbe,Mode
+Funktion: Die auf die Sprites projizierten Texte auf
+den Bildschirm bringen.
+x und y sind die Sprite-Koordinaten. Beide Werte
+können größer als 255 sein. Die sichtbaren Bereiche
+schwanken je nach Computer und Monitor leicht. Im
+Durchschnitt liegen die Werte der sichtbaren Sprites
+von 24 bis 152 für x und 24 bis 275 für y. Mode
+schaltet zwischen normaler (0) und doppelter Höhe
+(1) um. Der Parameter Farbe entspricht den C 64-Werten
+von 1 bis 15.
+Mit diesem Befehl läßt sich auch das Softscrolling
+einer Zeile leicht verwirklichen:
+10 SPRTEXT"TEXT SCROLLEN KEIN PROBLEM",0
+20 CLTEXT 1
+30 FORX=1TO342:SETTEXT,X,110,5,0:FORY=1TO10:NEXTY,X</code></pre>
+        </aside>
+        <figure>
+            <pre data-filename="60erw .ass.prg" data-name="SETTEXT" data-mse=mse1></pre>
+            <figcaption><a href="#fehlerteufelchen" class="fehlerteufelchen_link">Listing 4. Modulnummer: 60</a></figcaption>
+        </figure>
+        <div class="binary_download" data-filename="60erw .ass.prg" data-name="SETTEXT"></div>
+        <div class="binary_download" data-filename="60modul.prg" data-name="Modul 60"></div>
+        <aside>
+            <pre><code>Listing 5. Modulnummer: 61
+Anzahl der Befehle: 1
+1) REVTEXT 49152 bis 49188, 0
+Syntax: REVTEXT
+Funktion: Die auf die Sprites projizierten Texte
+invertieren (revers darstellen).</code></pre>
+        </aside>
+        <figure>
+            <pre data-filename="61erw .ass.prg" data-name="REVTEXT" data-mse=mse1></pre>
+            <figcaption>Listing 5. Modulnummer: 61</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="61erw .ass.prg" data-name="REVTEXT"></div>
+        <div class="binary_download" data-filename="61modul.prg" data-name="Modul 61"></div>
+        <aside>
+            <pre><code>Listing 6. Modulnummer: 62
+Anzahl der Befehle: 1
+1) CLTEXT 49152 bis 49197, 0
+Syntax: CLTEXT Zeile
+Funktion: Löschen des auf Sprites projizierten Textes.
+ Zeile = 0 löscht die obere Zeile, Zeile = 1 löscht
+die untere. Zu große Werte werden mit einer
+Fehlermeldung beantwortet.</code></pre>
+        </aside>
+        <figure>
+            <pre data-filename="62erw .ass.prg" data-name="CLTEXT" data-mse=mse1></pre>
+            <figcaption>Listing 6. Modulnummer: 62</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="62erw .ass.prg" data-name="CLTEXT"></div>
+        <div class="binary_download" data-filename="62modul.prg" data-name="Modul 62"></div>
+
+        <aside class="fehlerteufelchen" id="fehlerteufelchen">
+            <h2>Fehlerteufelchen</h2>
+
+            <p>Bei den Hypra-Basic-Modulen TALL, ROOM, SETTEXT stimmen im Text die Endadressen nicht. Daher ist folgendes zu korrigieren:<br>
+            TALL geht bis 49264.<br>
+            ROOM geht bis 49253.<br>
+            SETTEXT endet bei 49285.<br>
+            (Berichtigung aus Ausgabe 5/1987, Seite 74)</p>
+
+            <!-- Disk-Version bereits korrigiert -->
+            <!-- 64'er 5/1987 -->
+        </aside>
+    </article>
+</body>
+
+</html>

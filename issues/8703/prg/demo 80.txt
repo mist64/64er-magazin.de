@@ -1,0 +1,72 @@
+;demo 80.prg ==1c01==
+;version=70
+  100 rem ******************************
+  110 rem *                            *
+  120 rem *   demonstrationsprogramm   *
+  130 rem *                            *
+  140 rem *  fuer die faehigkeiten des *
+  150 rem *                            *
+  160 rem * 80-zeichen-video-chips vdc *
+  170 rem *                            *
+  180 rem *   mittels print & chr$()   *
+  190 rem *                            *
+  200 rem ******************************
+  210 rem *                            *
+  220 rem * (w) '86 by florian mueller *
+  230 rem *                            *
+  240 rem ******************************
+  250 :
+  260 :
+  300 bank 15:sys dec("c000"):rem *** bildschirm initialisieren
+  310 if rwindow (2)=40 then print "programm laeuft am 80-zeichen-bildschirm":else fast
+  320 graphic 5,1:rem             *** 80-zeichen-modus ein, bildschirm loeschen
+  330 color 5,4:color 6,1:rem     *** zeichen "cyan", hintergrund schwarz
+  340 print chr$(11);:rem         *** shift+cbm abschalten
+  350 :
+  360 :
+  400 print chr$(142);"U{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}I":rem      *** chr$(142)=gross/grafik-schriftmodus
+  410 print chr$ (14);"{SHIFT--}                                                                              {SHIFT--}":rem      *** chr$ (14)=klein/gross-schriftmodus
+  420 print "{SHIFT--}    Dieser Text ist im Klein/Gross-Schriftmodus geschrieben worden,           {SHIFT--}"
+  430 print "{SHIFT--}                                                                              {SHIFT--}"
+  440 print"{SHIFT--}    die runden Kastensymbole der Umrahmung in der Gross/Grafik-Schriftart.    {SHIFT--}"
+  450 print "{SHIFT--}                                                                              {SHIFT--}"
+  460 print chr$(142);"J{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}{SHIFT-*}K":rem      *** chr$(142)=gross/grafik-schriftmodus
+  470 :
+  480 :
+  500 color 5,8:rem               *** schrift gelb
+  510 :
+  520 print:print chr$(14);"Die Zeichen im Klein/Gross-Schriftmodus:"
+  530 print
+  540 gosub 1020:rem              *** alle zeichen drucken
+  550 :
+  560 print:print:print "Die Zeichen im Gross/Grafik-Schriftmodus:"
+  570 print chr$(142)
+  580 gosub 1020:rem              *** alle zeichen drucken
+  590 :
+  600 :
+  700 color 5,14:rem              *** schrift hellgruen
+  710 :
+  720 print:print:print "blinkender text:";tab(40);chr$(15);"dieser text blinkt";chr$(143);tab(77)"***"
+  730 print:print "unterstrichener text:";tab(40);chr$(2);"dieser text ist unterstrichen";chr$(130);tab(77)"***"
+  740 :
+  750 :
+  800 color 5,16:rem              *** schrift hellgrau
+  810 :
+  820 char 1,0,24,"............... alle 20 sekunden wird der bildschirm invertiert ...............",1
+  830 :
+  840 :
+  900 print chr$(27);"n";:i=0:rem *** normaldarstellung, i initalisieren
+  910 do
+  920 :sleep 20:rem               *** 20 sekunden warten
+  930 :i=not i:rem                *** umschalten (von 0 auf -1 und von -1 auf 0)
+  940 :if i=0 then print chr$(27);"n";:else print chr$(27);"r";
+  950 :print chr$(7);:rem         *** klingelton
+  960 loop:rem                    *** endlos-schleife
+  970 :
+  980 :
+ 1000 rem *** unterprogramm zur ausgabe aller zeichen ***
+ 1010 :
+ 1020 for i= 32 to 127:print chr$(i);:next i
+ 1030 for i=160 to 255:print chr$(i);:next i
+ 1040 :
+ 1050 return

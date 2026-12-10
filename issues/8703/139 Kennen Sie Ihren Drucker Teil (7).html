@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Kennen Sie Ihren Drucker Teil (7)</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="aw">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="139-141">
+    <meta name="64er.head1" content="Drucker-Kurs">
+    <meta name="64er.head2" content="C 64/C 128">
+    <meta name="64er.toc_category" content="Kurse">
+    <meta name="64er.toc_title" content="Kennen Sie Ihren Drucker? (7)">
+    <meta name="64er.index_title" content="Kennen Sie Ihren Drucker? (Teil 7)">
+    <meta name="64er.index_category" content="Kurse/Grundlagen|Drucker">
+    <meta name="64er.id" content="druckergrafik">
+</head>
+
+<body>
+    <article>
+        <h1>Kennen Sie Ihren Drucker Teil (7)</h1>
+        <p class="intro">Heute geht es um Formatsteuerungen. Wir zeigen Ihnen, daß man damit nicht nur Rechnungen und Geschäftsbriefe drucken, sondern auch im privaten Bereich einiges Interessantes anfangen kann.</p>
+
+        <p>Bei den Befehlen für die Formatsteuerung handelt es sich um zwar wichtige, aber in ihrer Gesamtheit nur wenig benutzte Befehle. Es ist deshalb interessant, die Formatsteuerbefehle zunächst einmal in ihre zwei wesentlichsten Gruppen zu unterteilen. Man unterscheidet zwischen horizontalen Formatbefehlen und vertikalen Formatbefehlen. Allen horizontalen Formatbefehlen ist gemeinsam, daß sie auf den Druckkopf wirken, das heißt, daß sie die Position des Druckkopfes auf dem Papier in waagrechter Richtung bestimmen. Bei den vertikalen beziehungsweise senkrechten Befehlen wird die Position des Druckkopfes, ausgehend von seiner momentanen Position, errechnet und das Papier dementsprechend vor- oder zurückgespult. Das Papier kann man sich dabei wie ein großes Koordinatensystem vorstellen (Bild 1). Wir wollen Ihnen diese Befehle nun erklären, wobei wir uns bei den Befehlen an den ESC/P-Standard halten. Beginnen wir mit den beiden einfachsten Befehlen zur Formatsteuerung, dem CR (Carriage Return) oder auch Wagenrücklauf und dem LF (Linefeed) auch Zeilenvorschub genannt. Gerade diese beiden Befehle sind es, die immer wieder Schwierigkeiten machen. Man erkennt das dann daran, daß zu viele (Lücken) oder zu wenig (Druck auf einer Zeile) Zeilenvorschübe da sind. Zu diesem Problem kommt es, weil manche Drucker immer dann, wenn sie einen Wagenrücklauf (CR) bekommen, auch gleichzeitig einen Zeilenvorschub (LF) machen, und manche Drucker nicht. Bei den meisten Druckern kann man diese Funktion über einen DIL-Schalter einstellen. Wer seinen Drucker allerdings neu hat, staunt nicht schlecht, wenn sein Drucker den gesamten Text auf einer Zeile druckt. Programmtechnisch gesehen stellen natürlich auch diese beiden Befehle einen CHR$-Wert dar. Beim Wagenrücklauf, der zu den horizontalen Steuerbefehlen gehört, ist dies der CHR$(13), beim Zeilenvorschub (vertikaler Steuerbefehl) der CHR$(12). Sendet man diese CHR$-Werte an den Drucker, so wird ein Wagenrücklauf und ein Zeilenvorschub durchgeführt. Wenn Sie das jetzt ausprobiert haben, so werden Sie wahrscheinlich feststellen, daß der CR nicht ausgeführt wird. Dies hängt mit der Druckwegoptimierung moderner Drucker zusammen, die immer auf das nächste zu druckende Zeichen warten und erst dann den CR ausführen. Doch trennen wir uns von diesen einfachen Befehlen und wenden uns den etwas umfangreicheren horizontalen Steuerbefehlen zu. Wie aus der Zusammenfassung in Tabelle 1 ersichtlich, sind dies insgesamt neun Befehle. Fangen wir mit dem Festsetzen des linken und rechten Randes an. Diese Funktion benötigt man, wenn man bestimmtes Papier, zum Beispiel Etiketten, bedrucken möchte, das schmaler als das normale Papier ist. Auch bei der Textverarbeitung benötigt man diese Befehle, denn sie bestimmen, wie breit der Text ausgedruckt wird. Die Befehle dafür lauten:<br>Linken Rand festlegen:<br>ESC "i" n<br>Rechten Rand festlegen:<br>ESC "Q" n</p>
+
+        <figure>
+        <img src="139-1.png" alt="Zeichnung eines Druckers mit Endlospapier, Pfeile für horizontale und vertikale Steuerbefehle">
+        <figcaption>Bild 1. Der Drucker als Koordinatensystem</figcaption>
+        </figure>
+
+        <p>Mit dieser Form kann man allerdings noch wenig anfangen, denn der Commodore-Zeichensatz (PET-ASCII) unterscheidet sich vom normalen ASCII-Zeichensatz. Deshalb ist es empfehlenswert, mit einem kleinen Trick zu arbeiten und keine Buchstaben in den Befehlen zu verwenden, sondern nur die entsprechenden CHR$-Werte (Dies gilt übrigens für alle ESC-Steuerbefehle). Die beiden Befehle lauten dann:</p>
+
+        <pre><code>Linken Rand festlegen:
+CHR$(27);CHR$(108);CHR$(n)
+Rechten Rand festlegen:
+CHR$(27);CHR$(81);CHR$(n)</code></pre>
+
+        <p>Der Parameter »n« bestimmt dabei, bei welcher Punktspalte der Rand gesetzt werden soll. Dieser Wert ist wiederum von der verwendeten Schriftart abhängig. Im Normalfall kann n in der Pica-Schrift bis zu 78 Zeichen, bei der Elite-Schrift bis zu 93, bei der Schmalschrift bis zu 133 und im Elite-Schmaldruck bis zu 156 Zeichen umfassen. Wenn Sie zum Beispiel den linken Rand in Pica-Schrift bei Spalte 20 und den rechten Rand bei Spalte 60 festlegen wollen, sieht das Beispielprogramm folgendermaßen aus:</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(27);CHR$(108);CHR$(20)
+30 PRINT#1,CHR$(27);CHR$(81);CHR$(60)
+40 CLOSE 1</code></pre>
+
+        <p>Ein weiteres wichtiges Kapitel der Formatsteuerungen sind die Tabulatoren. Mit den Tabulatoren kann man Einrückungen in Schriftstücken oder Tabellen und Listen darstellen. Einen Sprung des Druckkopfes von einem »Tab« zum anderen erreicht man mit einem einzigen Befehl. Er lautet:<br>Tabulatorstopp: CHR$(9)</p>
+
+        <p>Mit folgendem Beispielprogramm können Sie sich die Tabulatorstopps Ihres Druckers anzeigen lassen:</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(9);"T";
+30 GOTO 20</code></pre>
+
+        <p>Es wird dann an jedem Tabulatorstopp ein großes »T« gedruckt. Natürlich ist das nicht für jeden Anwendungsbereich ausreichend, deshalb ist es möglich, Tabulatorstopps nach den eigenen Wünschen zu definieren. Insgesamt können bis zu 32 Horizontal-Tabulatoren definiert werden. Der Befehl dazu lautet:<br>Tabulator definieren:<br>ESC "D" n1 n2 ... NUL</p>
+
+        <p>Die Parameter n1 bis n32 bestimmen dabei die Punktspalte, in der ein Tabulator gesetzt werden soll, das Zeichen NUL (entspricht CHR$(0)) beendet die Definition der Tabulatoren. Man muß also nicht immer gleich 32 Tabulatoren definieren. Sendet man das Zeichen NUL direkt hinter dem ESC "D"-Befehl ohne Angabe von neuen Tabulatoren (n1 bis n32), so werden alle Tabulatorstopps gelöscht. Das gleiche geschieht übrigens, wenn Sie eigene neue Tabulatoren definieren. Sie brauchen also nicht vorher den Befehl zum Löschen der Tabulatorstopps geben. Das folgende kleine Beispielprogramm setzt die Tabulatoren auf die Spalten 10, 20, 30, 40 und 50:</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(27);CHR$(68);CHR$(10);CHR$(20);CHR$(30);CHR$(40);CHR$(50);CHR$(0)
+30 CLOSE 1</code></pre>
+
+        <p>Diese Definition kann leider nur durch Neudefinition oder Initialisierung des Druckers wiederhergestellt werden. Dies gilt auch für die Rückstellung der Standard-Tabulatorenwerte.</p>
+
+        <figure>
+            <table>
+                <tr>
+                    <th colspan="3">Horizontale Steuerbefehle:</th>
+                </tr>
+                <tr>
+                    <th>Name</th>
+                    <th>Befehl</th>
+                    <th>Dezimalform</th>
+                </tr>
+                <tr>
+                    <td>Carriage Return (Wagenrücklauf)</td>
+                    <td>CR</td>
+                    <td>CHR$(13)</td>
+                </tr>
+                <tr>
+                    <td>Linken Rand festlegen</td>
+                    <td>ESC "I" n</td>
+                    <td>CHR$(27)CHR$(108)CHR$(N)</td>
+                </tr>
+                <tr>
+                    <td>Rechten Rand festlegen</td>
+                    <td>ESC "Q" n</td>
+                    <td>CHR$(27)CHR$(81)CHR$(N)</td>
+                </tr>
+                <tr>
+                    <td>Tabulatorstop</td>
+                    <td>TAB</td>
+                    <td>CHR$(9)</td>
+                </tr>
+                <tr>
+                    <td>Tabs setzen</td>
+                    <td>ESC "D" n1 n2 NUL</td>
+                    <td>CHR$(27)CHR$(68)CHR$(n1)CHR$(n2)CHR$(0)</td>
+                </tr>
+                <tr>
+                    <td>Rückwärtsschritt</td>
+                    <td>BS</td>
+                    <td>CHR$(9)</td>
+                </tr>
+                <tr>
+                    <th colspan="3">Vertikale Steuerbefehle:</th>
+                </tr>
+                <tr>
+                    <td>Line Feed (Zeilenvorschub)</td>
+                    <td>LF</td>
+                    <td>CHR$(12)</td>
+                </tr>
+                <tr>
+                    <td>Seitenvorschub</td>
+                    <td>FF</td>
+                    <td>CHR$(12)</td>
+                </tr>
+                <tr>
+                    <td>Zeilen pro Seite</td>
+                    <td>ESC "C" n</td>
+                    <td>CHR$(27)CHR$(67)CHR$(n)</td>
+                </tr>
+                <tr>
+                    <td>Zoll pro Seite</td>
+                    <td>ESC "C" NUL n</td>
+                    <td>CHR$(27)CHR$(67)CHR$(0)CHR$(n)</td>
+                </tr>
+                <tr>
+                    <td>8 Zeilen pro Zoll</td>
+                    <td>ESC "0"</td>
+                    <td>CHR$(27)CHR$(48)</td>
+                </tr>
+                <tr>
+                    <td>6 Zeilen pro Zoll</td>
+                    <td>ESC "2"</td>
+                    <td>CHR$(27)CHR$(50)</td>
+                </tr>
+                <tr>
+                    <td>Variabler Zeilenabstand</td>
+                    <td>ESC "3" n</td>
+                    <td>CHR$(27)CHR$(51)CHR$(n)</td>
+                </tr>
+                <tr>
+                    <td>Rückwärtstransport</td>
+                    <td>ESC "j" n</td>
+                    <td>CHR$(27)CHR$(106)CHR$(n)</td>
+                </tr>
+                <tr>
+                    <td>Vertikaltabulator</td>
+                    <td>VT</td>
+                    <td>CHR$(11)</td>
+                </tr>
+                <tr>
+                    <td>Vertikaltabulator festlegen</td>
+                    <td>ESC "B" n1 — n16 NUL</td>
+                    <td>CHR$(27)CHR$(66)CHR$(n1)CHR$(n16)CHR$(0)</td>
+                </tr>
+                <tr>
+                    <td>VFU-Kanal</td>
+                    <td>ESC "B" m1 — m16 NUL</td>
+                    <td>CHR$(27)CHR$(66)CHR$(n)CHR$(m1)CHR$(m17)CHR$(0)</td>
+                </tr>
+                <tr>
+                    <td>VFU-Kanal wählen</td>
+                    <td>ESC "/"</td>
+                    <td>CHR$(27)CHR$(47)CHR$(n)</td>
+                </tr>
+            </table>
+            <figcaption>Tabelle 1. Zusammenfassung der Formatsteuerbefehle</figcaption>
+        </figure>
+
+        <h2>Rückschritt vorwärts</h2>
+
+        <p>Ein kleiner, aber wichtiger Befehl wird oft in seiner Leistungsfähigkeit unterschätzt. Es ist der »Rückschritt« oder auch BS (CHR$(8)), mit dem wir uns nun beschäftigen werden. Zugegeben, früher, als es noch kaum Matrixdrucker mit ihren umfangreichen Grafikmöglichkeiten gab, war es wichtiger, aus bestehenden Zeichen neue Zeichen zusammenzusetzen. Aber auch heute noch kann man sich damit schnell behelfen — zum Beispiel bei den französischen Sonderzeichen. Der Rückschritt bewegt den Druckkopf um eine Position zurück und ermöglicht so das Drucken auf den eben gedruckten Buchstaben. Auch bei Tabellen und Formularen kann man diesen Befehl gut gebrauchen. Folgendes Beispielprogramm druckt ein französisches Sonderzeichen korrekt aus, schreibt das Wort »Durchstrichen« und streicht es dann wieder aus:</p>
+
+        <pre><code>10 OPEN 1,4,7
+20 PRINT#1,"A";CHR$(8);"'"
+30 PRINT#1,"DURCHSTRICHEN";
+40 FOR A=1 TO 13
+50 PRINT#1,CHR$(8);
+60 NEXT A
+70 PRINT#1,"------------"
+80 CLOSE 1</code></pre>
+
+        <p>Damit schließen wir die horizontalen Steuerbefehle ab und wenden uns den vertikalen Steuerbefehlen zu.</p>
+
+        <h2>Vertikal geht's rund</h2>
+
+        <p>Prinzipiell spiegeln sich die Funktionen der horizontalen Steuerbefehle in den vertikalen Steuerbefehlen wider, nur, daß dabei nicht der Druckkopf bewegt, sondern das Papier entweder vor- oder zurücktransportiert wird. Beginnen wir mit einigen einfachen Befehlen, wie sie zum Beispiel für das Festlegen der Formularlänge verwendet werden. Dabei werden zwei Befehle verwendet, die die Seitenlänge entweder in Zeilen pro Seite oder aber auch in Inch pro Seite bestimmen.<br>Zeilen pro Seite: ESC "C" n</p>
+
+        <p>Dabei gibt der Parameter n die Anzahl der Zeilen an, ein Festlegen auf 55 Zeilen würde beispielsweise so aussehen:</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(27);CHR$(67);CHR$(55)
+30 CLOSE 1</code></pre>
+
+        <p>Der zweite Befehl zum Einstellen der Seitenlänge sieht wie folgt aus:<br>Seitenlänge in Zoll:<br>ESC "C" NUL n</p>
+
+        <p>Auch hier hat der Parameter n wieder eine Funktion. Er gibt an, wieviele Zoll pro Seite verwendet werden. Ein Einstellen auf den deutschen Standardwert von 12 Zoll sieht wie folgt aus:</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(27);CHR$(67);CHR$(0);CHR$(12)
+30 CLOSE 1</code></pre>
+
+        <p>Und wenn Sie jetzt ausprobieren wollen, ob der Seitenabstand auch stimmt, dann geben Sie doch einfach den Befehl für einen Seitenvorschub ein. Er hat den Namen Formfeed, besitzt den Wert 12 und sorgt dafür, daß das Papier von der beim Einschalten festgelegten, beziehungsweise definierten Position um eine Seitenlänge vorgeschoben wird.<br>Seitenvorschub:</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(12)
+30 CLOSE1</code></pre>
+
+        <h2>Allerlei Zeilenabstände</h2>
+
+        <p>Bei den Befehlen zum Abstand der Druckzeilen untereinander hat man die große Auswahl. Insgesamt gibt es vier Möglichkeiten, den Zeilenabstand zu beeinflussen. Leider beziehen sich alle Befehle auf das Zoll als Maßstab, so daß man zumindest umdenken muß, wenn man es gewöhnt ist, in Zentimetern zu rechnen. Mit dem ersten Befehl läßt sich der Zeilenabstand auf acht Zeilen pro Zoll fest einstellen. Der Befehl lautet:<br>Zeilenabstand 1/8 Zoll: ESC "0" oder in Programmform:</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(27);CHR$(48)
+30 CLOSE 1</code></pre>
+
+        <p>Fast gleich, nur mit dem Unterschied, daß der Zeilenabstand auf 1/6 Zoll festgelegt wird, ist der nächste Befehl:<br>Zeilenabstand 1/6 Zoll: ESC "2" oder in Programmform:</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(27);CHR$(50)
+30 CLOSE 1</code></pre>
+
+        <p>Wer besonders platzsparend seine Texte oder Grafiken in Blockgrafik ausgeben möchte, benötigt den nächsten Befehl. Er stellt den Zeilenabstand auf 7/72 ein, das heißt die Zeilen liegen unmittelbar untereinander.<br>Zeilenabstand 7/72: ESC "1"</p>
+
+        <p>Insgesamt sind diese Befehle nicht so leistungsfähig, wie der Befehl, den wir Ihnen jetzt vorstellen. Er wird von allen Hardcopy-Programmen verwendet, denn nur mit ihm ist es möglich, ein korrektes Übereinanderliegen der einzelnen Zeilen bei der Grafikausgabe zu gewährleisten. Um die Wirkungsweise dieses Befehls zu zeigen, haben wir ein kleines Programm (Listing) geschrieben. Mit diesem Programm können Sie anhand eines selbstdefinierten Zeichens sehen, wie sich Zeilen mit dem gedruckten Sonderzeichen in Abhängigkeit vom Parameter n voneinander entfernen. Das Interessante ist aber, daß man das Prinzip dieses Befehls auch dazu verwenden kann, den Drucker rückwärts drucken zu lassen. In diesem Fall wird das Papier nicht wie gewohnt vorwärts transportiert, sondern rückwärts geschoben. Das ist besonders dann wichtig, wenn man die Plot-Funktion des Druckers verwenden möchte. Man kann dann zum Beispiel einen Kreis so wie mit einem Zirkel drucken, und nicht, wie sonst üblich, immer zeilenweise.</p>
+
+        <figure>
+            <pre data-filename="listing" data-name="Variabler Zeilenabstand" data-checksummer="3"></pre>
+            <figcaption>Listing. Mit diesem Programm wird der Befehl für den variablen Zeilenabstand verdeutlicht.</figcaption>
+        </figure>
+
+        <p>Wenn Sie einen Epson-kompatiblen Drucker mit Schubtraktor besitzen, dann sollten Sie sich also für diesen Befehl interessieren:<br>Rückwärtstransport: ESC "j" n</p>
+
+        <p>Mit dem folgenden kleinen Programm schiebt Ihr Drucker das Papier selbsttätig nach hinten heraus, bis die Meldung kommt »Papier zu Ende«:</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(27);CHR$(106);CHR$(255)
+30 GOTO 20</code></pre>
+
+        <p>Sie erkennen sicher schon, wie ausbaufähig dieser Befehl ist. Experimentieren Sie ruhig etwas herum, auch in Verbindung mit Grafik und Zeichendefinition ergeben sich reizvolle Anwendungen.</p>
+
+        <h2>Vertikal tabulieren</h2>
+
+        <p>Vertikaltabulator-Stopps sind besonders für die Erstellung von Listen wichtig. Dem hat man bei der Programmierung der Drucker auch Rechnung getragen, indem man für umfangreiche Tabulatorfunktionen gesorgt hat. Sehen wir uns diese Funktionen einmal etwas genauer an. Da ist zunächst der adäquate Befehl zum Horizontal-Tabulator, der Vertikal-Tabulator. Er hat die Kurzbezeichnung VT und wird durch den CHR$(11)-Wert aufgerufen. Im Gegensatz zum horizontalen Tabulator sind bei ihm keine Standardwerte vorprogrammiert. Man braucht also einen Befehl, um die Tabulatorstopps festzulegen. Dieser Befehl lautet:<br>Vertikaltabulator:<br>ESC "B" n1 ... n16 NUL</p>
+
+        <p>Dabei können bis zu sechzehn Tabulatorstopps in den Parametern n1 bis n16 festgelegt werden. NUL (entspricht CHR$(0)) beendet die Definition der Tabulatorstopps. Im folgenden Beispielprogramm werden die Tabulatoren in den Zeilen 1, 10, 20, 30 und 40 festgelegt.</p>
+
+        <pre><code>10 OPEN 1,4
+20 PRINT#1,CHR$(27);CHR$(66);CHR$(10);CHR$(20);CHR$(30);CHR$(40);CHR$(0)
+30 FOR A=1 TO 4
+40 PRINT#1,CHR$(11);"VERTIKALTABULATOR ";A
+50 NEXT A</code></pre>
+
+        <p>Damit sind die Tabulatorstopps für eine Seite festgelegt. Nun kommt es aber in der Praxis öfter vor, daß man Formulare mit mehreren Seiten ausfüllen muß. Für diesen Fall gibt es einen Befehl, der es ermöglicht, die Vertikalformatierung für bis zu acht Seiten festzulegen. Diesen Befehl nennt man VFU-Kanal (Vertikal Format Unit). Jedem dieser Kanäle kann man die Vertikaltabulatoren einer Formularseite zuordnen. Der Befehl für die Definition einer VFU-Seite lautet:<br>VFU-Kanal:<br>ESC "b" n m1 ... m16 NUL</p>
+
+        <p>Der Befehl für die Definition wurde beim VFU-Kanal-Befehl also lediglich um den Parameter »n« zum Festlegen des jeweiligen VFU-Kanals erweitert. Da es insgesamt acht VFU-Kanäle oder Seiten gibt, kann »n« Werte von 1 bis 8 annehmen. Damit man beim Ausdrucken die jeweiligen VFU-Kanäle auch in beliebiger Reihenfolge auswählen kann, gibt es einen weiteren Befehl, der den jeweiligen VFU-Kanal anwählt:<br>VFU-Kanal anwählen:ESC "/" n</p>
+
+        <p>Der Parameter »n« stellt dabei den jeweiligen VFU-Kanal dar. Das folgende kleine Programm definiert die VFU-Kanäle 1 bis 3, und druckt die Werte anschließend aus.</p>
+
+        <pre><code>10 OPEN 1,4
+20 FOR A=1 TO 3
+30 PRINT#1,CHR$(27);CHR$(98);CHR$(A);CHR$(A*5);CHR$(A*10);CHR$(A*20);CHR$(0)
+40 NEXT A
+50 FOR A=1 TO 3
+60 PRINT#1,CHR$(27);CHR$(47);CHR$(A)
+70 FOR B=1 TO 3
+80 PRINT#1,CHR$(11);"VERTIKALTABULATOR ";B;" KANAL ";A;CHR$(12)
+90 NEXT B
+100 NEXT A</code></pre>
+
+        <p>Falls Ihr Drucker noch einige andere Befehle für die Tabulierung besitzt, so werden Sie mit dem hier Gezeigten sicherlich in der Lage sein, auch diese Befehle sinnvoll einzusetzen.</p>
+
+        <h2>Aussichten</h2>
+
+        <p>Mit der siebten Folge des Druckerkurses ist der Kurs nun in dieser Form beendet. Wir hoffen, Ihnen Interessantes aus der Welt der Drucker gezeigt zu haben. Selbstverständlich sind die Drucker auch weiterhin ein wichtiges Thema für uns, und wir werden Ihnen auch zukünftig, neben unseren Drucker-Tests, auch viele nützliche Programme vorstellen. Wenn Sie noch zu weiteren Themen rund um Drucker Fragen, aber auch Antworten haben, dann schreiben Sie uns. Wir werden uns bemühen, das, was Sie interessiert, in informative Artikel umzusetzen.</p>
+
+        <address class="author">(aw)</address>
+    </article>
+</body>
+
+</html>

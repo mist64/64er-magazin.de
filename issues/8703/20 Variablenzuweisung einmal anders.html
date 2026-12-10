@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Variablenzuweisung einmal anders</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Michael Thomas, rf">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="20-21,141">
+    <meta name="64er.head1" content="Einsteiger">
+    <meta name="64er.head2" content="C 64/C 128">
+    <meta name="64er.toc_category" content="Einsteiger-Teil">
+    <meta name="64er.toc_title" content="Hilfe für Einsteiger: Variablenzuweisung einmal anders">
+    <meta name="64er.index_title" content="Variablenzuweisung einmal anders">
+    <meta name="64er.index_category" content="Kurse/Grundlagen|Basic">
+    <meta name="64er.id" content="basic-grundkurs">
+</head>
+
+<body>
+    <article>
+        <h1>Variablenzuweisung einmal anders</h1>
+        <p class="intro">Diesmal wagen wir uns auf unserer Basic-Exkursion in die Nähe des Betriebssystems Ihres C 64. Sie erfahren nicht nur alles zu den wichtigsten Befehlen, sondern erhalten gleich einige nützliche Tricks mitgeliefert.</p>
+
+        <p>Bevor Sie sich nun wieder an die Arbeit machen, lesen Sie bitte die Seiten 94 bis 97 und 60 bis 66 des Handbuches durch, in denen Sie einführende Informationen zu den diesmal behandelten Befehlen und Anweisungen finden.</p>
+
+        <p>Wenn Sie die vorangegangenen Teile unserer Einsteigerreihe aufmerksam studiert haben, wissen Sie bereits wie man Variablen Werte zuweist. Am einfachsten ist die Methode, direkt im Programm anzugeben, welchen Wert die Variable erhalten soll (Konstante). Dies geschieht mit dem »=« Zeichen:</p>
+
+        <pre><code>A=10
+B$="HALLO"</code></pre>
+
+        <p>Außerdem haben Sie die Möglichkeit kennengelernt, mit den Basic-Befehlen INPUT und GET durch Eingabe über die Tastatur Werte einzugeben. In den meisten Fällen ist dies die praktikabelste Lösung. Wenn Sie allerdings ein Programm schreiben, das sehr viele feste Werte (zum Beispiel Konstante) zum Ablauf benötigt, ist eine Eingabe über die Tastatur weniger sinnvoll, da Sie jedesmal, wenn Sie das Programm neu starten, die gleichen Werte umständlich eingeben müßten. Die direkte Zuweisung mit »=« bietet sich in diesem Fall schon eher an. So können wir, wie Sie oben gesehen haben, den Variablen zu Beginn des Programms feste Werte geben. Soll die Konstante »A« den Anfangswert 256 und »X« den Wert -45 erhalten, können wir am Anfang unseres Programms schreiben:</p>
+
+        <pre><code>10 A=256:X=-45</code></pre>
+
+        <p>Diese Methode ist angenehm, solange es sich um wenige Konstante handelt. Sobald aber große Datenmengen, insbesondere auch Variablenfelder, immer wieder die gleichen konstanten Werte enthalten, hätten Sie nur unnötige Tipparbeit. Unnötig deshalb, weil das Basic Ihres C 64 eine Gruppe von Befehlen versteht, die es erlauben, Wertelisten im Basic-Programm zu erstellen, die dann der Reihe nach in Variable gelesen werden können. Um die Arbeitsweise solcher Datenlisten zu verstehen, wählen wir ein kleines Beispiel. Die Variablen »A«, »B« und »C« sollen die Werte 5, 10 und 15 erhalten. Auf die bekannte Art und Weise würden Sie jetzt folgendermaßen vorgehen:</p>
+
+        <pre><code>10 A=5
+20 B=10
+30 C=15</code></pre>
+
+        <p>Geben Sie nun RUN ein, wird jede Variable mit ihrem entsprechenden Wert belegt. Sie können dies überprüfen, indem Sie tippen:</p>
+
+        <pre><code>PRINT A;B;C</code></pre>
+
+        <p>worauf die Werte der drei Variablen auf den Bildschirm gebracht werden.</p>
+
+        <p>Wir können aber auch eine Liste der drei Werte erstellen. Dazu verwenden wir den Basic-Befehl DATA, der als Kennzeichnung für eine Liste dient. Nachdem Sie das vorherige kleine Programm mit NEW wieder gelöscht haben, geben Sie ein:</p>
+
+        <pre><code>10 DATA 5,10,15</code></pre>
+
+        <p>Trifft der Computer auf den Befehl DATA, weiß er sofort, daß es sich um eine Datenliste handelt und springt gleich in die nächste Basic-Zeile. Deshalb werden Befehle, die in einer mit einem DATA-Befehl eingeleiteten Zeile stehen, nicht mehr ausgeführt.</p>
+
+        <p>Sie können nun die Werte der Reihe nach aus der Liste lesen, und Variablen damit belegen. Dies erfolgt mit dem Befehl READ. Lesen wir einmal den ersten Wert (5) in die Variable »A«. Wir geben dazu zum Befehl READ lediglich den Variablennamen »A« hinzu:</p>
+
+        <pre><code>20 READ A</code></pre>
+
+        <p>Nach Ablauf der beiden Basic-Zeilen hat die Variable »A« den Wert 5 angenommen, was uns bestätigt wird, wenn wir »PRINT A« ausführen. Jetzt soll »B« den zweiten Wert der Liste erhalten. Fügen wir einen weiteren READ-Befehl in unserem kleinen Programm hinzu:</p>
+
+        <pre><code>30 READ B</code></pre>
+
+        <p>Tippen Sie nun RUN, erhält »B« den Wert 10. Daß mit dem zweiten READ der zweite Listenwert gelesen wird, liegt daran, daß sich der Computer immer den zuletzt gelesenen Wert merkt, und somit immer weiß, welcher Wert der Liste als nächstes an der Reihe ist. Wollen wir schließlich der Variable »C« den letzten Wert geben, hängen wir an das Programm noch einen dritten READ-Befehl an:</p>
+
+        <pre><code>40 READ C</code></pre>
+
+        <p>Womit wir das gleiche erreicht haben, wie in unserem ersten Programm. Alle drei Variablen sind jetzt mit den gewünschten Werten belegt.</p>
+
+        <p>Der Computer hat damit das letzte Element der Liste gelesen. Möchte man durch einen weiteren READ-Befehl einen vierten Wert aus der Liste abrufen, wird sich Ihr C 64 beschweren, da er ja schon am Ende der Liste angelangt ist, und kein weiteres Element mehr vorfindet. Wollen Sie also noch eine Variable »D« mit einem Wert belegen, meldet sich der Computer mit einem »OUT OF DATA ERROR«.</p>
+
+        <p>Für die Variable »D« ist kein Wert mehr übrig. Sobald Sie die Liste um einen Wert erweitern, arbeitet das Programm wieder korrekt.</p>
+
+        <p>Um nicht für jede Variable einen READ-Befehl schreiben zu müssen, dürfen Sie wie bei PRINT die Variablennamen durch Kommata getrennt hinter einen READ-Befehl setzen. Dadurch wird unser Programm kürzer:</p>
+
+        <pre><code>10 DATA 5,10,15,20
+20 READ A,B,C,D</code></pre>
+
+        <p>Viele Leser werden nun sagen, daß diese Methode eigentlich komplizierter ist, als die direkte Zuweisung mit »=«. Bei größeren Listen werden Sie jedoch bald den Vorteil der geringeren Tipparbeit bemerken. Ebenso interessant ist, daß Sie Ihre Liste nach Bedarf immer wieder lesen können. Dazu müssen Sie dem Computer lediglich mitteilen, daß er die Liste wieder von Anfang an bearbeiten soll. Sie erreichen das mit dem Befehl RESTORE. Sobald der Computer im Programm auf diesen Befehl trifft, kehrt er wieder an den Anfang der Liste zurück. Wollen Sie beispielsweise den Variablen »E«, »F«, »G« und »H« die gleichen Werte zuweisen, wie den vorherigen Variablen, können Sie das obige Programm sehr einfach erweitern:</p>
+
+        <pre><code>10 DATA 5,10,15,20
+20 READ A,B,C,D
+30 RESTORE
+40 READ E,F,G,H</code></pre>
+
+        <p>RESTORE bewirkt, daß in Zeile 40 die Liste wieder von vorne gelesen wird, wobei nun auch die vier neuen Variablen diese Werte erhalten.</p>
+
+        <h2>Felder und Listen</h2>
+
+        <p>Arbeiten Sie mit Variablenfeldern sind die Befehle DATA, READ und RESTORE besonders wertvoll. Wollen Sie zum Beispiel ein Variablenfeld von 50 Elementen mit festen Werten belegen, wäre es ein Unding, dies mit »=« zu tun. In Verbindung mit der FOR...NEXT-Schleife, deren Funktion Sie auch schon kennen, wird eine solche Aufgabe zum Kinderspiel.</p>
+
+        <pre><code>5 DIM A(50)
+10 FOR INDEX=1 TO 50
+20 READ A(INDEX)
+30 NEXT INDEX
+40 END
+50 DATA 5,10,20,40,...
+90 DATA 120,990,1000</code></pre>
+
+        <p>Wenn Sie das obige Programm aufmerksam verfolgen, können Sie erkennen, daß die Zählvariable »INDEX« gleichzeitig als Index für das Variablenfeld benutzt wird. Ein kleiner Trick, der es erlaubt, eine Liste auf einfache Weise in Variablen zu übertragen.</p>
+
+        <p>Selbstverständlich ist es auch möglich, Datenlisten aus Strings aufzubauen. Sie sehen, daß Sie mit Ihrem jetzigen Wissen schon einiges anfangen können. Doch sollte Ihr Ehrgeiz damit noch nicht erschöpft sein, denn mit den nächsten Befehlen, die Sie kennenlernen werden, eröffnen sich Ihnen Möglichkeiten, die Sie mit den bisherigen Kenntnissen vielleicht nicht für möglich gehalten hätten.</p>
+
+        <h2>Speichermanipulation in Basic</h2>
+
+        <p>Wie Sie vielleicht schon gelesen haben, besitzt der C 64 einen Speicher von 64 KByte. Jedes Byte ist dabei eine Speicherstelle, die einen Wert von 0 bis 255 aufnehmen kann. Der Computer kann nur solche Werte verstehen. Geben Sie zum Beispiel ein Basic-Programm ein, so stehen dann keine Buchstaben im Speicher, sondern den Befehlen und Zeichen entsprechende Werte. Damit Sie das Programm mit Hilfe von LIST wieder anzeigen können, sorgt ein im Computer fest installiertes Programm für eine Übersetzung in verständliche Buchstaben. Dieses sehr komplexe Programm (Betriebssystem und Basic-Interpreter) ermöglicht es Ihnen, daß Sie mit dem Computer auf recht einfache Weise kommunizieren können. Es startet automatisch, wenn Sie den C 64 einschalten.</p>
+
+        <p>Alle Speicherstellen sind von Null bis 65535 numeriert. Die Nummer einer Speicherstelle nennt man ihre Adresse, da sie damit direkt erreicht werden kann. Um einen geordneten Ablauf im Computer zu gewährleisten, haben bestimmte Bereiche des Speichers besondere Aufgaben erhalten. Der unterste Bereich ab Adresse 0 bis 1023 ist der Arbeitsspeicher des bereits erwähnten Betriebssystems. Dort sind für die Arbeit wichtige Werte gespeichert. Man nennt sie auch »Zeropage«. Im Anschluß daran befindet sich ab Adresse 1024 der Bildschirmspeicher, der die Werte aller Zeichen zwischenspeichert, die Sie im Moment auf dem Bildschirm sehen können.</p>
+
+        <p>Danach stehen schließlich die Basic-Programme, die Sie in Ihren C 64 eingeben. Der Basic-Speicher, wie er auch genannt wird, ist mit der größte Speicherbereich und steht dem Programmierer frei zur Verfügung. Er ist etwa 38000 Byte groß und reicht von Adresse 2048 bis 40959. Der Rest wird vom Betriebssystem und dem Basic-Interpreter belegt.</p>
+
+        <p>Durch besondere Basic-Befehle ist es möglich, jeden einzelnen Speicherplatz gezielt anzusprechen und zu verändern. Im letzten Teil unseres Kurses wurden Sie schon damit konfrontiert. Der erste Befehl heißt POKE und dient dem direkten Zuweisen beliebiger Werte zwischen 0 und 255 an bestimmte Speicherstellen. Dazu genügt die Angabe der betreffenden Adresse und des Wertes (0 bis 255), den diese Speicherstelle erhalten soll:</p>
+
+        <pre><code>POKE (Adresse),(Wert)</code></pre>
+
+        <p>Soll beispielsweise die Speicherstelle mit der Adresse 20000 den Wert 45 annehmen, muß folgender Befehl eingegeben werden:</p>
+
+        <pre><code>POKE 20000,45</code></pre>
+
+        <p>Augenscheinlich geschieht nichts. Jedenfalls können Sie nichts Sichtbares erkennen. Der Befehl hat lediglich die Adresse 20000 mit dem Wert 45 belegt. Daß dies auch wirklich geschehen ist, kann mit einem weiteren Befehl bewiesen werden. Mit PEEK kann der augenblickliche Wert einer Speicherstelle gelesen werden. Wollen Sie den Wert unserer eben veränderten Adresse (Speicherstelle) 20000 erfahren, können Sie folgendes eingeben:</p>
+
+        <pre><code>PRINT PEEK(20000)</code></pre>
+
+        <p>worauf der Computer die Zahl »45« ausgibt, da wir diese vorher an diese Stelle gePOKEt haben. Sie können diesen Wert auch einer Variablen zuweisen.</p>
+
+        <p>Das POKEn der Zahl 45 in die Speicherstelle 20000 hatte noch keine Wirkung. Die Veränderung von Speicherstellen wird für den Basic-Programmierer erst</p>
+
+        <h2>POKEs mit Wirkung</h2>
+
+        <p>interessant, wenn diese für den Computerbetrieb wichtige Werte enthalten. Vielleicht haben Sie schon einmal die Hintergrund- oder Rahmenfarbe des Bildschirms verändert und dabei unbewußt den POKE-Befehl benutzt. So können Sie mit</p>
+
+        <pre><code>POKE 53280,X</code></pre>
+
+        <p>die Rahmenfarbe ändern. Der Wert »X« ist der Wert der gewünschten Farbe. Die möglichen Farben und ihre entsprechenden Farbwerte sind in Ihrem Handbuch abgedruckt. Die Adresse 53281 dagegen enthält die Hintergrundfarbe. Auch hier können Sie durch POKEn der entsprechenden Werte Farbveränderungen hervorrufen.</p>
+
+        <pre><code>POKE 53281,2</code></pre>
+
+        <p>färbt beispielsweise den Hintergrund rot.</p>
+
+        <p>Wir haben zuvor von der Zeropage gesprochen, deren Veränderung mitunter verheerende Wirkungen hervorrufen kann. Im Handbuch zum C 64 befindet sich in Anhang Q eine Tabelle der Zeropage-Adressen und ihre Bedeutungen. Die meisten davon sollten allerdings nicht mit POKE bearbeitet werden, da Sie dadurch die Arbeit des C 64 so durcheinanderbringen können, daß er nicht mehr einsatzfähig ist. Dann hilft nur noch das Aus- und wieder Einschalten Ihres Computers, um den ursprünglichen Zustand herzustellen. Einige Adressen können aber auch recht nützlich sein.</p>
+
+        <p>So haben Sie sicherlich schon bemerkt und vielleicht manchmal bedauert, daß bei Ablauf eines Basic-Programms der Cursor nicht mehr blinkt. Sie können ihn jedoch wieder aktivieren, indem Sie zu Beginn Ihres Basic-Programms folgenden POKE-Befehl eingeben:</p>
+
+        <pre><code>POKE 204,0</code></pre>
+
+        <p>Damit schalten Sie den Cursor wieder ein. Wenn Sie das folgende, sehr einfache Basic-Programm eingeben, können Sie während des Programmablaufs den Cursor blinken sehen:</p>
+
+        <pre><code>10 POKE 204,0
+20 GOTO 20</code></pre>
+
+        <p>Nach Eingabe von RUN befindet sich das Programm in Zeile 20 in einer Endlosschleife, der Cursor blinkt aber wie im Eingabemodus. Mit</p>
+
+        <pre><code>POKE 204,1</code></pre>
+
+        <p>läßt sich der Cursor im Programm wieder abschalten. Ebenso interessant ist auch die Speicherstelle 650. Sie steuert die Wiederholungs-Funktion der Tasten. Im Normalfall haben nur die Cursortasten eine derartige Funktion. Nach Eingabe von</p>
+
+        <pre><code>POKE 650,128</code></pre>
+
+        <p>sind alle Tasten Ihres Computers im Repeat-Modus. Wollen Sie schließlich noch die Ausgabegeschwindigkeit der Zeichen erhöhen, müssen Sie eine nicht mehr in der Zeropage befindliche, aber dennoch wichtige Speicherstelle verändern:</p>
+
+        <pre><code>POKE 56325,1</code></pre>
+
+        <p>In Verbindung mit dem obigen POKE-Befehl werden Sie nun einige Schwierigkeiten haben, vernünftig auf dem Bildschirm zu arbeiten. Der Wert 1 repräsentiert die größte Geschwindigkeit. Je größer der Wert in Adresse 56325 ist, desto langsamer werden die Zeichen ausgegeben.</p>
+
+        <p>Neben Basic versteht Ihr C 64 auch eine andere Sprache, von der wohl jeder schon einmal etwas gehört hat. Es ist die Maschinensprache, die viel schneller arbeitet als Basic. Dabei handelt es sich um eine Sprache, die der Computer direkt versteht und nicht erst übersetzen muß. Zum Programmieren in Maschinensprache ist aber einige Erfahrung nötig, weshalb sie für Einsteiger weniger sinnvoll ist. Doch wenn wir auch keine Maschinenprogramme schreiben, so können wir im Computer vorhandene Maschinenroutinen durchaus nutzen. Das Steuerprogramm (Betriebssystem) des C 64 ist beispielsweise vollständig in Maschinensprache abgefaßt. Mit etwas Übung kann sich der Basic-Programmierer einzelne Routinen zunutze machen. Doch wie startet man ein Maschinenprogramm?</p>
+
+        <p>Während wir für Basic-Programme den Befehl RUN benutzen, gibt es für Maschinenprogramme einen anderen Startbefehl. Gemeint ist die SYS-Anweisung. Doch der Befehl alleine genügt nicht. Anders als ein Basic-Programm, das normalerweise immer an der gleichen Stelle im Speicher beginnt (Adresse 0801), können Maschinenprogramme in verschiedenen Bereichen des Speichers stehen. Wir benötigen also zusätzlich zu SYS noch die Speicheradresse, ab der ein Maschinenprogramm starten soll.</p>
+
+        <pre><code>SYS (Startadresse)</code></pre>
+
+        <p>Wenn wir die entsprechenden Startadressen wissen, können wir bestimmte Unterprogramme des Betriebssystems direkt starten. In der letzten Ausgabe wurde bei der Erklärung des PRINT-Befehls bereits eine solche Betriebssystemroutine angesprungen. Wir erinnern uns:</p>
+
+        <pre><code>10 POKE 781,ZEILE
+20 POKE 782,SPALTE
+30 SYS 65520
+40 PRINT "TEST"</code></pre>
+
+        <p>Indem wir in die Speicherstellen 781 und 782 die Zeilen- und Spaltennummer POKEn, können wir einen Ausdruck mit PRINT an die entsprechende Bildschirmposition lenken. Der SYS-Befehl in Zeile 30 ruft dabei eine Betriebssystemroutine auf (Startadresse 65520), die den Cursor an die angegebene Position bringt. So gibt es eine Reihe nützlicher Adressen, die mit SYS besondere Maschinenprogramme aufrufen. Wollen Sie Ihren Computer in den Einschaltzustand bringen, dann tippen Sie einfach</p>
+
+        <pre><code>SYS 64738</code></pre>
+
+        <p>Sie sollten mit SYS sehr vorsichtig umgehen, da eine wahllose Adresse Programmteile starten kann, die Ihren Computer durcheinanderbringen.</p>
+
+        <p>Mit dem heutigen Teil unserer Basic-Reihe sind wir schon einen großen Schritt weiter gekommen. Wenn Sie sich weiter intensiv mit Basic beschäftigen, werden Sie im Laufe der Zeit Ihren C 64 immer besser verstehen und nutzen lernen.</p>
+
+        <address class="author">(Michael Thomas/rf)</address>
+    </article>
+</body>
+
+</html>

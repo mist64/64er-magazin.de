@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>C 64 — Und er wird doch noch ein Rechengenie</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="M. Olbrich, tr, Markus Olbrich, tr">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="50,53-55">
+    <meta name="64er.head1" content="Anwendung des Monats">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Listings zum Abtippen|Anwendung des Monats">
+    <meta name="64er.toc_title" content="Anwendung des Monats: Höhere Rechengenauigkeit für den C 64: C 64 — Und er wird doch noch ein Rechengenie">
+    <meta name="64er.index_title" content="C 64 — Und er wird doch noch ein Rechengenie">
+    <meta name="64er.index_category" content="Listings zum Abtippen|Mathematik">
+    <meta name="64er.id" content="arith13">
+</head>
+
+<body>
+    <article>
+        <h1>C 64 — Und er wird doch noch ein Rechengenie</h1>
+        <p class="intro">»ARITH13« ist eine erstaunliche Erweiterung der Rechenfähigkeiten des C 64. Genauigkeitsfanatikern, denen die 9 Stellen Genauigkeit bei mathematischen Operationen bisher nicht genügten, können nun auf 13 Stellen zugreifen. Außerdem sind alle Rundungsfehler des CBM-Basic V2 beseitigt worden.</p>
+
+        <figure>
+        <img src="50-x.png" alt="Aufgeschlagenes kariertes Heft mit handgeschriebenen Formeln, darauf ein roter Stift">
+        <figcaption>Komplizierte Berechnungen mit dem C 64? Unsere Anwendung des Monats macht's möglich.</figcaption>
+        </figure>
+
+        <p>Wer sich länger mit dem Basic des C 64 beschäftigt, wird sehr bald bemerken, daß einige Rechnungen sehr seltsame Ergebnisse zutage fördern. Klassische Beispiele hierfür:</p>
+
+        <pre><code>PRINT 9↑2
+</code></pre>
+
+        <p>Was ergibt 9 im Quadrat, also 9 mal 9? Eigentlich müßte das Ergebnis ja 81 lauten, aber probieren Sie selbst, welchen Wert Ihr C 64 errechnet. Wem das noch nicht genügt, der versuche folgendes:</p>
+
+        <pre><code>FOR I=0 TO 1 STEP 0.1: PRINT I:NEXT
+</code></pre>
+
+
+        <p>Rein theoretisch müßten nach Eingabe dieser Zeile nacheinander die Zahlen 0, 0.1, 0.2, ..., 0.9, 1 erscheinen. Der C 64 »vergißt« jedoch die letzte Zahl, nämlich die »1«! Noch fataler sind die Auswirkungen, wenn Sie »TO 0.1« anstatt »TO 1« und »STEP 0.01« anstatt »STEP 0.1« einsetzen. Doch sehen Sie selbst.<br>Noch ein Beispiel gefällig?</p>
+
+        <pre><code>10 X=X+0.05:IF X&lt;&gt; 1 THEN 10
+</code></pre>
+
+
+        <p>Wenn Sie diesen Einzeiler mit RUN starten, wird die Variable X vom C 64 automatisch auf Null gesetzt. Dann erhöht sich der Wert von X solange um 0.05, bis das Ergebnis eine »1« ist. Daß dies aber (beim C 64) leider nie der Fall ist, sehen Sie daran, daß selbst nach 10 Minuten immer noch keine Ready-Meldung erscheint. Drücken Sie die RUN/STOP-Taste und lassen Sie sich den Inhalt von »X« anzeigen. Sie werden staunen!</p>
+
+        <p>Autoren von kaufmännischen oder Finanz-Programmen mußten bisher auf alle diese Sonderfälle Rücksicht nehmen. Häufig wird nämlich eine bestimmte Zahl aus verschiedenen Gründen in einen String umgewandelt. Wie vor allem das erste Beispiel gezeigt hat, können dadurch ohne weiteres Strings mit einer Länge von 10 oder 11 Zeichen entstehen. Und dies, obwohl zur Eingabe zum Beispiel nur DM-Beträge vorgesehen waren.</p>
+
+        <p>Der Autor von »ARITH13« stand vor denselben Problemen. Also begann er, die mathematischen Routinen des C 64-Basic zu untersuchen und zu verbessern. Das Ergebnis sind nicht nur vollständig neue und korrigierte Routinen, sondern auch eine Erweiterung der Rechengenauigkeit. Mit »ARITH13« können Sie alle Ergebnisse von mathematischen Operationen mit 13 Stellen Genauigkeit anzeigen lassen! Damit können Sie sogar schwierige astronomische Berechnungen ausführen lassen, für die bisher ein Großcomputer notwendig war.</p>
+
+        <p>Die Bedienung von ARITH13 gestaltet sich sehr einfach: Die verbesserten Rundungsroutinen sind fortwährend aktiv, und die erweiterte Rechengenauigkeit erhalten Sie über einen zusätzlichen PRINT-Befehl. Der »alte« PRINT-Befehl zeigt wie bisher 9 Rechenstellen an, damit der Bildschirmaufbau bei bereits vorhandenen Programmen nicht durcheinandergerät. Das Listing finden Sie ab Seite 53.</p>
+
+        <address class="author">(M. Olbrich/tr)</address>
+
+        <aside>
+            <h2>Lebenslauf</h2>
+
+            <img class="inline" src="50-0.png" alt="Porträt eines jungen Mannes mit Brille, Bart und blauem Pullover">
+
+            <p>Geboren bin ich, Markus Olbrich, als jüngstes von vier Geschwistern am 10.11.1968 in Hannover, wo ich noch heute mit meinen Eltern und meiner Schwester wohne. Zur Zeit besuche ich die 12. Klasse der gymnasialen Oberstufe an der Goetheschule Hannover. Meine beiden Leistungskursfächer sind Mathe und Physik. Weitere Prüfungsfächer sind Kunst und Religion, womit auch meine Interessengebiete angedeutet sind. Außerdem spiele ich seit zehn Jahren Geige, davon sieben Jahre im Schulorchester.</p>
+
+            <p>Den größten Teil meiner Freizeit verbringe ich allerdings am Computer der mir leider nicht gehört. Auf den Tick, meine Zeit auf das Programmieren zu ver(sch)wenden, kam ich durch meinen großen Bruder. Seit vor zwei Jahren unerwarteterweise ein C 64 auf meinem Schreibtisch auftauchte, sind meine sozialen Kontakte leider radikal weniger geworden. Dafür bringt er mir viel Spaß, aber auch intensive Konzentration auf zahlreiche Problemstellungen und -lösungen, die ich mir ausdenke. Als Genauigkeitsfanatiker, als der ich mich schon immer fühlte, reichten mir die neun Stellen des CBM-Basic nicht aus. Also suchte ich nach einem Ausweg. Das Ergebnis liegt in Form von »ARITH13« vor.</p>
+        </aside>
+
+        <h2>C 64 — Das Rechengenie</h2>
+
+        <p class="intro">Vollständig neue Rechenroutinen machen aus dem C 64 doch noch ein Rechengenie. Auch wurde die Rechengenauigkeit von 9 auf 13 Stellen erweitert.</p>
+
+        <p>Wenn Sie sich von den überragenden Rechenqualitäten Ihres C 64 überzeugen wollen, probieren Sie doch einmal folgendes aus:</p>
+
+        <pre><code>PRINT SQR(10)↑2 - 10
+</code></pre>
+
+        <p>Das Quadrat der Wurzel (SQR) aus 10 müßte logischerweise 10 ergeben. Und 10 minus 10 ergibt bekanntlich 0. Doch weit gefehlt! Unser Computer errechnet ein Ergebnis von sage und schreibe</p>
+
+        <pre><code>1.11758709E-08
+</code></pre>
+
+        <p>(sprich: »Eins Komma eins... mal zehn hoch minus acht«). Soviel zum Thema »Rechengenie C 64«.</p>
+
+        <h2>Das Problem</h2>
+
+        <p>Warum das so ist, hängt mit der internen Zahlenverarbeitung des Betriebssystems zusammen. Eine genauere Erklärung würde viele langweilige Seiten füllen und soll Ihnen an dieser Stelle erspart bleiben.</p>
+
+        <p>Besonders fatale Auswirkungen können solche »kleinen Ungenauigkeiten« zum Beispiel in Buchhaltungsprogrammen haben. Wenn Sie das obenstehende Rechenergebnis nämlich mit der STR$-Funktion in einer String-Variablen ablegen, hat diese Variable dann eine Länge von 15 Zeichen. Und wenn das Programm dann noch erwartet, daß die beiden rechten Stellen der Zahl normalerweise Pfennig-Beträge darstellen sollen...</p>
+
+        <h2>Die Lösung</h2>
+
+        <p>Um den genannten Problemen abzuhelfen, wurde »ARITH13« entwickelt. Es ist kein Programm im herkömmlichen Sinne, sondern eine Betriebssystem-Erweiterung. Sämtliche Rechenroutinen des C 64 werden korrigiert beziehungsweise ergänzt. Aber »ARITH13« kann noch mehr, als nur Rechenungenauigkeiten ausgleichen: Wurde das Programm initialisiert, rechnet der C 64 nicht mehr mit 10 Nachkommastellen, sondern mit 14, von denen dann 13 angezeigt werden!</p>
+
+        <p>Damit Sie verstehen, was damit gemeint ist, sollten Sie als erstes das Listing 1 mit Hilfe unserer Eingabehilfe MSE abtippen. Hinweise dazu finden Sie auf Seite 79. Wenn Sie damit fertig sind und das Programm gespeichert haben, laden Sie es wie ein normales Basic-Programm und starten es mit RUN. Kurz darauf erscheint die Einschaltmeldung des C 64 mit dem Hinweis, daß »ARITH13« nun initialisiert ist. Sie haben nun alle neuen Routinen zur Verfügung.</p>
+
+        <h2>Wie arbeitet man mit »ARITH13«?</h2>
+
+        <p>Um sich etwas mit der Arbeitsweise der neuen Routinen vertraut zu machen, sollten Sie nun Listing 2 eintippen. Achtung: Wenn Sie unseren Checksummer (siehe Seite 79) zum Eingeben verwenden möchten, darf »ARITH13« nicht eingeschaltet sein! Dazu müssen Sie erst den Computer aus- und wieder einschalten, den Checksummer laden und starten, Listing 2 abtippen und speichern, »ARITH13« laden und starten und erst jetzt das Listing 2 ebenfalls laden und starten.</p>
+
+        <p>Um den Bildschirmaufbau von älteren Programmen, die nur neun Nachkommastellen verwenden, nicht durcheinanderzubringen, gibt es einen neuen Print-Befehl: »PRINT&amp;«</p>
+
+        <p>Wenn Sie zum Beispiel »PRINT&amp; 1/3« eingeben, wird das Ergebnis mit 13 Nachkommastellen angezeigt (die vierzehnte Stelle wird nur intern für Rundungen verwendet). Der »alte« PRINT-Befehl arbeitet wie bisher. Mit PRINT#&amp; können Sie auch einen Drucker ansprechen oder die Daten in ein File auf Diskette oder Kassette schreiben. Alle weiteren Informationen zum Umgang mit »ARITH13« können Sie dem Demo-Programm in Listing 2 entnehmen.</p>
+
+        <h2>Was ist zu beachten?</h2>
+
+        <p>»ARITH13« kopiert als erstes das Betriebssystem und das Basic ins RAM. Dort werden diverse Routinen »nach außen« verlegt. Die neuen Routinen liegen nämlich im Bereich von $C100 bis $C9A7. Das bedeutet, daß keinesfalls Maschinenprogramme in diesen Bereich oder unter das Basic- oder Kernel-ROM geladen werden dürfen. Ein rettungsloser Absturz des C 64 wäre die Folge.</p>
+
+        <p>Weiterhin ist zu beachten, daß jede Variable im Speicher aufgrund der längeren Mantisse nun nicht mehr 32, sondern 48 Bit belegt. Es ist also durchaus denkbar, daß lange Basic-Programme, die vorher einwandfrei liefen, nun mit einem »out of memory error« aussteigen. In solchen Fällen hilft oft ein kleiner Trick: Ersetzen Sie alle Variablen, bei denen Sie nicht auf Nachkommastellen angewiesen sind (zum Beispiel Schleifenzähler) durch Integer-Variablen (also zum Beispiel A durch A % ersetzen). Diese benötigen nämlich weniger Speicherplatz als eine normale Variable.</p>
+
+        <h2>Technische Details</h2>
+
+        <p>Warum ARITH13 nach dem Start erst bei $C100 beginnt und nicht bei $C000, hat folgenden Grund: Jedes Register benötigt ja nun zwei Byte mehr als vorher. In der Speicherseite (page) ab $C000 liegen diese verlängerten zwei Byte der verschiedenen Fließkommaregister der Zeropage. Dieser Bereich darf deshalb nicht für eigene Programme genutzt werden, die gleichzeitig mit ARITH13 betrieben werden sollen. Die üblichen Register belegen nun folgende Adressen:</p>
+
+        <table class="plain right0 right1 right2 right3">
+            <thead>
+                <tr>
+                    <th>FAC</th>
+                    <th>ARG</th>
+                    <th>Akku3</th>
+                    <th>Akku4</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>$61</td>
+                    <td>$69</td>
+                    <td>$57</td>
+                    <td>$5C</td>
+                </tr>
+                <tr>
+                    <td>$62</td>
+                    <td>$6A</td>
+                    <td>$58</td>
+                    <td>$5D</td>
+                </tr>
+                <tr>
+                    <td>$63</td>
+                    <td>$6B</td>
+                    <td>$59</td>
+                    <td>$5E</td>
+                </tr>
+                <tr>
+                    <td>$64</td>
+                    <td>$6C</td>
+                    <td>$5A</td>
+                    <td>$5F</td>
+                </tr>
+                <tr>
+                    <td>$65</td>
+                    <td>$6D</td>
+                    <td>$5B</td>
+                    <td>$60</td>
+                </tr>
+                <tr>
+                    <td>$C066</td>
+                    <td>$C06E</td>
+                    <td>$C05C</td>
+                    <td>$C061</td>
+                </tr>
+                <tr>
+                    <td>$C067</td>
+                    <td>$C06F</td>
+                    <td>$C05D</td>
+                    <td>$C062</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>Neben einer Vielzahl kleinster Programmteile finden sich in ARITH13 ein paar unabhängig einsetzbare Routinen:</p>
+
+        <table class="plain">
+            <tbody>
+                <tr>
+                    <td>$C801</td>
+                    <td>KONFAC</td>
+                    <td>schreibt Konstante, auf die Akku (Low) und Y-Register (High) zeigen, in FAC</td>
+                </tr>
+                <tr>
+                    <td>$C5E9</td>
+                    <td>KONARG</td>
+                    <td>schreibt Konstante in ARG</td>
+                </tr>
+                <tr>
+                    <td>$C5A4</td>
+                    <td>SQR</td>
+                    <td>Wurzelfunktion</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>Nützlich können auch einige Fließkommakonstanten sein:</p>
+
+        <table class="plain">
+            <tbody>
+                <tr>
+                    <td>$C100</td>
+                    <td>0.5</td>
+                </tr>
+                <tr>
+                    <td>$C107</td>
+                    <td>10</td>
+                </tr>
+                <tr>
+                    <td>$C12A</td>
+                    <td>SQR(2)</td>
+                </tr>
+                <tr>
+                    <td>$C138</td>
+                    <td>SQR(2)/2 = 1/SQR(2)</td>
+                </tr>
+                <tr>
+                    <td>$C131</td>
+                    <td>LOG(2)</td>
+                </tr>
+                <tr>
+                    <td>$C1AA</td>
+                    <td>pi</td>
+                </tr>
+                <tr>
+                    <td>$C1A3</td>
+                    <td>pi/2</td>
+                </tr>
+                <tr>
+                    <td>$C1B1</td>
+                    <td>2*pi</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p>Wenn Sie Programme schreiben, die speziell auf die Möglichkeiten von ARITH13 zugeschnitten sind, sollten Sie immer im Programm darauf hinweisen. Denn ohne die zusätzlichen Routinen steigt Ihr Programm spätestens beim ersten »PRINT&amp;«-Befehl mit einem »syntax error« aus.</p>
+
+        <address class="author">(Markus Olbrich/tr)</address>
+
+        <figure>
+            <pre data-filename="arith13.prg" data-name="ARITH13" data-mse=mse1></pre>
+            <figcaption>Listing 1. »ARITH 13« erhöht die interne Rechengenauigkeit Ihres C 64 auf 13 Stellen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="arith13.prg" data-name="ARITH13"></div>
+        <figure>
+            <pre data-filename="demo" data-name="DEMO.ARITH13" data-checksummer="3"></pre>
+            <figcaption>Listing 2. »DEMO.ARITH13« demonstriert Ihnen die Leistungsfähigkeit von »ARITH13«</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="arith13.src.prg" data-name="ARITH13-Quelltext"></div>
+    </article>
+</body>
+
+</html>

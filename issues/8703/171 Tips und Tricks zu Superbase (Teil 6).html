@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Tips und Tricks zu Superbase (Teil 6)</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Ralf Behrenbruch, bj">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="171,173-174,176-177,179-180">
+    <meta name="64er.head1" content="Software-Hilfe">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Software-Hilfen">
+    <meta name="64er.index_title" content="Tips &amp; Tricks zu Superbase (Teil 6)">
+    <meta name="64er.index_category" content="Software-Hilfen|Dateiverwaltung">
+    <meta name="64er.id" content="superbase">
+</head>
+
+<body>
+    <article>
+        <h1>Tips und Tricks zu Superbase (Teil 6)</h1>
+        <p class="intro">In dieser Ausgabe kommen wieder die Superbase-Fans auf ihre Kosten. Mit dem Programm »Super-Manage«, haben Sie Ihre Rechnungen, Mahnungen, Außenstände und Artikel völlig unter Kontrolle.</p>
+
+        <p>Fakturierung und Mahnwesen sind zwei der Gebiete, auf denen der Computer gerne eingesetzt wird. Dies ist durchaus verständlich, wenn man sich vor Augen hält, wie lange ein Mensch damit beschäftigt ist, aus einer umfangreichen Liste Außenstände zu ermitteln, Rechnungen und Mahnungen zu schreiben, oder auch sein Verkaufsangebot (welcher Art auch immer) zu verwalten. Gute Programme, die sich dieser Materie widmen, sind oft recht teuer, da der Programmieraufwand entsprechend hoch ist. Das Programm »Super-Manage« (Listings 1 bis 15) wurde in Superbase 64 geschrieben und verfügt daher über einen sehr effizienten Befehlssatz zur Datenbankerstellung und -verwaltung.</p>
+
+        <h3>Allgemeine Hinweise</h3>
+
+        <p>Dieses überaus leistungsfähige Programmpaket wurde für Epson-Drucker und Kompatible mit Wiesemann-Interface geschrieben, läßt sich jedoch ohne größere Probleme auf andere Interfaces und Drucker anpassen. Dies ist bei eventuellen Anpassungen im Programm »start« (Listing 1, Zeile 220) zu berücksichtigen. Da die Speicherkapazität für eigene Programme in der Datenbank relativ gering ist, mußten mehrere kleinere Programme geschrieben werden. Das hat jedoch den Vorteil gebracht, die Benutzeroberfläche komfortabel gestalten zu können. Aus dem gleichen Grund wurde aber auch das Programm »rechnungdruck« sehr kompakt und damit sehr unübersichtlich geschrieben. Denn wäre nicht genug Platz für Variablen übriggeblieben, könnte das Programm nicht alle Berechnungen durchführen.</p>
+
+        <p>Beim Eingeben der Programme werden die eigenen Daten an bestimmten Stellen eingebunden. Diese Stellen sind wie folgt:</p>
+
+        <h3>rechnungdruck (Listing 6)</h3>
+
+        <p>Zeilen 1050,1060 (Mengenrabatt -mr- in % bei wieviel Stückzahlen)</p>
+
+        <p>Zeilen 2000,2010,2015,2020,2040 (eigene Adresse)</p>
+
+        <p>Zeile 4290 (Zahlungsbedingungen in xx Tagen)</p>
+
+        <p>Zeilen 4320,4330 (Bankverbindungen)</p>
+
+        <h3>mahnung (Listing 13)</h3>
+
+        <p>Zeile 1360 (Zahlungsbedingungen in xx Tagen)</p>
+
+        <p>Zeile 1440 (Vor- und Zuname)</p>
+
+        <p>Zeilen 1480,1490 (Bankverbindungen)</p>
+
+        <p>Zeilen 4000 bis 4040 und 4070 (Anschrift)</p>
+
+        <p>Zeile 4280 (Ihr Zeichen)</p>
+
+        <h3>aufkleber (Listing 14)</h3>
+
+        <p>Zeilen 5100 bis 5140 (Anschrift)</p>
+
+        <p>Zeilen 3090 und 5060 (linker Druckrand)</p>
+
+        <p>Nachdem die Datenbank mit dem Namen »SUPERMANAGE« mit den Dateien »rechnungen«, »artikel« und »kartei« fertiggestellt ist (Datensatzdefinitionen und -layouts können Sie den Bildern 1 bis 4 und den Tabellen 1 bis 3 entnehmen), laden Sie das Programm »start« (Listing 1) und starten dieses mit dem Befehl EXECUTE. Das geschieht bei den nächsten Programmstarts natürlich automatisch. Durch »start« wird das Auswahlmenü geladen. Mit &lt;RETURN&gt; wird zwischen zwei Menüs gewechselt. Alle Programmpunkte, die beim späteren Arbeiten mit »Super-Manage« am häufigsten benötigt werden, erscheinen im Menü »1«. Zuerst werden jedoch die Funktionen vom Menü »2« erklärt, so daß es bei der ersten Benutzung nötig ist, in dieser Reihenfolge zu beginnen.</p>
+
+        <figure>
+        <img src="171-1.png" alt="Ausdruck der Eingabemaske »SUPER-MANAGE RECHNUNGEN Bildschirm 1« mit Rechnungsnummer, Kundennummer, Datum, Kundenzeichen und Artikelnummern">
+        <figcaption>Bild 1. Datensatzlayout für die Datei »Rechnungen« (erste Bildschirmseite)</figcaption>
+        </figure>
+
+        <figure>
+        <img src="171-2.png" alt="Ausdruck der Eingabemaske »SUPER-MANAGE RECHNUNGEN Bildschirm 2« mit Zuschlag, Abschlag, Gesamtpreis, Datumsfeldern und Mahnung">
+        <figcaption>Bild 2. Zweite Bildschirmseite der Eingabemaske zu »Rechnungen«</figcaption>
+        </figure>
+
+        <figure>
+        <img src="171-3.png" alt="Ausdruck der Eingabemaske »SUPER-MANAGE ARTIKEL« mit Artikelnummer, Bezeichnung, Preisen und Mehrwertsteuersatz">
+        <figcaption>Bild 3. Eingabemaske der Datei »Artikel«. . .</figcaption>
+        </figure>
+
+        <figure>
+        <img src="171-4.png" alt="Ausdruck der Eingabemaske »SUPER-MANAGE KARTEI« mit Kundennummer, Firma, Name, Anschrift, Telefon und Beträgen">
+        <figcaption>Bild 4. . . .sowie »Kartei«</figcaption>
+        </figure>
+
+        <figure>
+        <img src="171-t1.png" alt="Ausdruck »Datei Definition : super-manage/rechnungen« mit 34 Feldern, ihren Typen und Formaten">
+        <figcaption>Tabelle 1. Datensatzdefinition der Datei »Rechnungen«</figcaption>
+        </figure>
+
+        <figure>
+        <img src="171-t2.png" alt="Ausdruck »Datei Definition : super-manage/artikel« mit neun Feldern, ihren Typen und Formaten">
+        <figcaption>Tabelle 2. Gleiches für »Artikel«. . .</figcaption>
+        </figure>
+
+        <figure>
+        <img src="171-t3.png" alt="Ausdruck »Datei Definition : super-manage/kartei« mit elf Feldern, ihren Typen und Formaten">
+        <figcaption>Tabelle 3. . . .und »Kartei«</figcaption>
+        </figure>
+
+        <p>Aus fast jedem Unterprogramm ist es möglich, in das Superbase-Menü zu gelangen. Um jedoch Änderungen in den Datensätzen vorzunehmen, ist es in jedem Fall besser, die Möglichkeiten des Programmpaketes zu nutzen.</p>
+
+        <h2>Bedienung der Programme</h2>
+
+        <h3>Artikel eingeben/ändern:</h3>
+
+        <p>Durch dieses Programm-Modul werden alle Artikel eingegeben oder geändert, die verkauft werden sollen. Beim ersten Eingeben eines Artikels erscheinen die Eingabefelder mit der Artikelnummer »001«. Es empfiehlt sich, die vom Programm vorgegebenen Artikelnummern auch mit &lt;RETURN&gt; zu übernehmen, denn es wird jedesmal die höchste bestehende Nummer gesucht und die darauffolgende freie ausgegeben.</p>
+
+        <p>Wenn Ihnen die angezeigte Artikelnummer aber wirklich nicht zusagt, vielleicht weil Sie Ihren Warenbestand in Hundertergruppen aufteilen, schreiben Sie die Nummern auf jeden Fall rechtsbündig mit vorgestellten Nullen. Dieses ist notwendig, da Superbase 64 die Artikel sonst nicht korrekt sortieren würde. Genauso müssen Sie später beim Eingeben von Kunden- und Rechnungsnummern verfahren.</p>
+
+        <p>Zwei Datenfelder sind für die Artikelbezeichnung vorhanden. Verwenden Sie — wenn möglich — nur das erste Feld, sonst wird eine Druckseite nicht für eine vollausgefüllte Rechnung mit zehn Artikeln ausreichen. Den Preis des Artikels können Sie exklusive Mehrwertsteuer in das dafür vorgesehene Feld eintragen. Durch die Mehrwertsteuervorgabe sehen Sie im »Resultatfeld inklusive« den entsprechenden Preis, den Sie dann auch eintragen müssen. Dies klappt natürlich auch, wenn Sie einen Inklusive-Preis kalkuliert haben. Im letzten Feld bestimmen Sie mit »ja« oder »nein«, ob der Artikel mengenrabattfähig ist und zwar gelten die Mengenrabatte, die Sie im Programm »rechnungdruck« vorbestimmt haben.</p>
+
+        <p>Nach Speichern des Artikels meldet sich sofort das Menü wieder.</p>
+
+        <h3>Artikelliste drucken:</h3>
+
+        <p>Nach Eingabe der Artikel stellen Sie den Drucker auf den Blattanfang und lassen sich durch dieses Unterprogramm einen Ausdruck der Artikel herstellen. Dieser ist notwendig, um später die Rechnungen einzugeben, in denen nur die Artikelnummern eingetragen werden.</p>
+
+        <h3>Kundenkartei eingeben/ändern:</h3>
+
+        <p>Beim Eintragen in das Feld »Firma« wird in diesem Programmteil entweder der Firmenname oder bei Einzelpersonen die Anrede wie »Herr« oder »Frau« eingegeben. In dem Feld »Wohnort« werden Postleitzahl und Ort zusammen eingetragen. Einen Kundenrabatt tragen Sie im Feld »Rabatt« ein. Dieser wird beim Drucken der Rechnungen berücksichtigt. Die vier anderen numerischen Felder werden vom Programm selbst verwaltet und bedürfen somit keiner Eintragsänderungen. So haben Sie zu jeder Zeit einen Überblick, wieviel der Kunde Ihnen schuldet, oder wie hoch der Umsatz bei jedem Kunden ist.</p>
+
+        <h3>Kundenliste drucken:</h3>
+
+        <p>Wie schon bei der Artikelliste lassen Sie sich auch hier einen Ausdruck herstellen, um nur anhand der Kundennummer die Rechnung eingeben zu können. Je nach Geschmack ist es möglich, die Liste nach verschiedenen Kriterien sortiert ausgeben zu lassen, um jeden Kunden auf der Liste schnell wiederzufinden.</p>
+
+        <h3>Adreßaufkleber drucken:</h3>
+
+        <p>Mit diesem Programm ist es möglich, ohne große Schwierigkeiten einbahnige Selbstklebe-Etiketten in zwei Größen zu bedrucken. Je nach Druckertyp variiert die Einstellung des linken Randes. Bitte beachten Sie dies schon bei der Eingabe des Programmes.</p>
+
+        <h3>Adressenausgabe für Textprogramme:</h3>
+
+        <p>Aus Ihrer Kundenkartei können Sie sich durch Listing 12 sequentielle Dateien erstellen lassen, um die Adressen in Textprogramme zu übernehmen. Wenn Sie sich Kundenkarteien unter anderen Namen, aber mit dem gleichen Datensatzformat auf derselben Diskette erstellen, können Sie auch von diesen Dateien erstellen. Dies ist zum Beispiel dann wichtig, wenn Sie sich Karteien von Kunden erstellen wollen, die noch nichts bestellt haben.</p>
+
+        <h3>Löschroutinen:</h3>
+
+        <p>Nur mit diesem Programmteil sollten Sie Datensätze löschen! Damit wird verhindert, daß Sie aus Versehen eine Rechnung löschen, die noch nicht bezahlt ist, oder einen Kunden aus der Kartei nehmen, bei dem noch Rechnungen offen sind. Bevor das Programm den von Ihnen gewählten Datensatz löscht, wird dieser angezeigt. In der Befehlszeile erfolgt die Sicherheitsabfrage.</p>
+
+        <h3>Rechnungen eingeben/ändern:</h3>
+
+        <p>Nach dem Ausdrucken der Artikel- und Kundenliste ist es nun sehr einfach, eine Rechnung einzugeben Übernehmen Sie bitte unbedingt die vorgegebene Rechnungsnummer. In das Feld »Kundennummer« tragen Sie die Nummer des Kunden ein, der die Rechnung erhalten soll. Das Datum muß in der Form »24. August 86« eingetragen werden. Es erscheint bei der gedruckten Rechnung als Rechnungsdatum. Falls Ihr Kunde schriftlich bei Ihnen bestellt hat, wird er eventuell in seinem Briefkopf ein Kürzel als sein Zeichen benutzt haben. Dieses geben Sie bitte in das nächste Feld ein. Im anderen Fall bleibt es leer. Nach Eingabe der Artikel und deren Anzahl können Sie die Rechnung, wie auf dem Bildschirm angegeben, speichern. Wenn Sie jedoch spezielle Zuschläge oder Abschläge mit eingeben wollen, so ist dieses auf dem zweiten Bildschirm möglich.</p>
+
+        <h3>Rechnungslisten drucken:</h3>
+
+        <p>Um einen Überblick über die geschriebenen Rechnungen eines bestimmten Zeitraumes zu bekommen, können Sie sich hiervon eine Liste ausdrucken lassen. Im ersten Menüpunkt bedeutet »alle«, daß bezahlte und unbezahlte Rechnungen gleichermaßen berücksichtigt werden. Die Suche nach den entsprechenden Rechnungen erfolgt inklusive der Tagesdaten, die Sie als Zeitraum angeben. Am Ende des Ausdrucks wird der Gesamtpreis der unbezahlten Rechnungen ausgegeben.</p>
+
+        <h3>Rechnungen drucken:</h3>
+
+        <p>Nachdem Sie den Blattanfang eingestellt und das Tagesdatum eingegeben haben, erhalten Sie von allen noch nicht gedruckten Rechnungen einen doppelten Ausdruck. Wenn viele Rechnungen zu drucken sind, haben Sie jetzt erstmal eine Tasse Kaffee verdient, denn alle nötigen Änderungen in der Rechnungs- und Kundenkartei nimmt das Programm »rechnungdruck« selbständig vor. Um Ihnen lästige Fehlerkorrekturen zu ersparen, ist es leider nicht zu vermeiden, daß das Programm die Rechnungsdatei von vorne durchsucht, welche Rechnung noch nicht geschrieben ist. Wenn Sie die Erstschrift der Rechnung direkt oberhalb des Wortes »ORIGINAL 1« falten, ist sie für einen Fensterumschlag zu benutzen. Die Zweitschrift ist für die eigene Ablage gedacht.</p>
+
+        <h3>Eingabe bezahlter Rechnungen:</h3>
+
+        <p>Es ist zweckmäßig, die Daten korrekt einzugeben, sonst versucht das Programm, die Datensätze herauszufinden, welche Sie wohl gemeint haben könnten und zeigt sie Ihnen zum Vergleich an. Unstimmigkeiten vergleichen Sie bitte mit der Ablage Ihrer Rechnungen. Diese Programmprozedur kann je nach Dateiumfang bis zu mehreren Minuten in Anspruch nehmen.</p>
+
+        <h3>Mahnentscheide/Außenstände:</h3>
+
+        <p>Auch hier können Sie sich durch die Programmautomatik »berieseln« lassen, denn es werden alle relevanten Daten der nichtbezahlten Rechnungen angezeigt. Sie entscheiden nur noch, ob der Kunde eine Mahnung erhalten soll. Durchsuchen Sie die gesamte Datei ohne Abbruch, so werden Ihnen zum Schluß die Außenstände angezeigt. Interessieren Sie sich nur für die Außenstände, so wählen Sie den zweiten Menüpunkt.</p>
+
+        <h3>Frei:</h3>
+
+        <p>Wenn Sie sich selber ein Programm schreiben wollen, haben Sie noch eine Funktionstaste für die Auswahl zur Verfügung.</p>
+
+        <h3>Mahnungen drucken:</h3>
+
+        <p>Nach Eingabe des Tagesdatums erhalten Sie je zwei Mahnungen für die Kunden, für die Sie sich beim vorhergehenden Programmodul entschieden haben. Die Erstschrift können Sie wieder so falten wie die Rechnungen. Die Zweitschrift ist für Ihre Ablage; eventuell ist es günstig, sie mit den entsprechenden Rechnungen abzuheften.</p>
+
+        <p>Achten Sie immer darauf, eine Kopie ohne Daten zurückzulegen, damit Sie die Disketten zum Beispiel jedes Jahr wechseln können. Der Speicherplatz einer Diskette ist ja nicht unbegrenzt.</p>
+
+        <address class="author">(Ralf Behrenbruch/bj)</address>
+
+        <figure>
+            <pre>100 display chr$(147)plus:rem start
+110 @8,3@+" S U P E R - M A N A G E "plus
+120 @14,5@+" praesentiert "plus
+130 @19,7"von"plus
+140 @13,11"Ralf Behrenbruch"plus
+150 @15,13"Oher Weg 12"plus
+160 @15,15"2056 Glinde"plus
+170 @7,19@+" Einen Moment Geduld bitte! "
+200 brkoff:rem start
+210 lmarg 1:rmarg 80:plen 72:tlen 65
+220 pdev 4,1,0:pdef 1:lfeed 0:cont 1
+230 space 0:across:screen 0
+240 database "super-manage",8,0
+250 file "artikel"
+260 file "kartei"
+270 file "rechnungen":load "auswahlmenue"</pre>
+            <figcaption>Listing 1. »start« übernimmt die Definition wichtiger Anfangsbedingungen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="start.p.prg" data-name="start"></div>
+        <figure>
+            <pre>100 lo$=chr$(147):rem auswahlmenue
+110 display lo$plus
+120 @3,3@+" F1 ";"  Rechnungen eingeben/aendern"plus
+130 @3,5@+" F2 ";"  Rechnungslisten drucken"plus
+140 @3,7@+" F3 ";"  Rechnungen ausdrucken"plus
+150 @3,9@+" F4 ";"  Eingabe bezahlter Rechnungen"plus
+160 @3,11@+" F5 ";"  Mahnentscheid/Aussenstaende"plus
+170 @3,13@+" F6 ";"  FREI"plus
+180 @3,15@+" F7 ";"  SUPERBASE-Menue"plus
+190 @3,17@+" F8 ";"  Mahnungen drucken"plus
+200 @2,19@+"RETURN";" Menue 2"
+210 wait p$:if asc(p$)=13then 1000
+220 if asc(p$)&lt;133or asc(p$)&gt;140then 210
+230 on asc(p$)-132goto 240,250,260,270,280,290,210,300
+240 load "rechn ein/aen":rem f1
+250 load "rechnungdruck":rem f3
+260 load "mahnentscheid":rem f5
+270 menu:rem f7
+280 load "rechnungsliste":rem f2
+290 load "bezahlterechn":rem f4
+300 load "mahnung":rem f8
+1000 display lo$plus
+1010 @3,3@+" F1 ";"  Artikel eingeben/aendern"plus
+1020 @3,5@+" F2 ";"  Artikelliste drucken"plus
+1030 @3,7@+" F3 ";"  Kundenkartei eingeben/aendern"plus
+1040 @3,9@+" F4 ";"  Kundenliste drucken"plus
+1050 @3,11@+" F5 ";"  Adressaufkleber drucken"plus
+1060 @3,13@+" F6 ";"  Adressenausgabe f. TEXTPROGR."plus
+1070 @3,15@+" F7 ";"  SUPERBASE-Menue"plus
+1080 @3,17@+" F8 ";"  Loeschroutinen"plus
+1090 @2,19@+"RETURN";" Menue 1"
+1100 wait p$:if asc(p$)=13then 100
+1110 if asc(p$)&lt;133or asc(p$)&gt;140then 1100
+1120 on asc(p$)-132goto 1130,1140,1150,1160,1170,1180,1190,1200
+1130 load "artik. ein/aen":rem f1
+1140 load "kunden ein/aen":rem f3
+1150 load "aufkleber":rem f5
+1160 menu:rem f7
+1170 load "artikelliste":rem f2
+1180 load "kundenliste":rem f4
+1190 load "textadressen":rem f6
+1200 load "loeschen":rem f8</pre>
+            <figcaption>Listing 2. Dieses Modul ist für die Menütechnik zuständig</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="auswahlmenue.p.prg" data-name="auswahlmenue"></div>
+        <figure>
+            <pre>100 lo$=chr$(147):rem artik. ein/aen
+110 display lo$plus
+120 @9,3@+" ARTIKEL EINGEBEN/AENDERN "plus
+130 @3,12@+" F1 ";" Artikel eingeben"plus
+140 @3,14@+" F3 ";" Artikel aendern"plus
+150 @3,16@+" F5 ";" Auswahlmenue"plus
+160 @3,18@+" F7 ";" SUPERBASE-Menue"
+170 get f$:if f$=""then 170
+180 if asc(f$)=(133)then 1000:rem f1
+190 if asc(f$)=(134)then 2000:rem f3
+200 if asc(f$)=(135)then load "auswahlmenue":rem f5
+210 if asc(f$)=(136)then menu:rem f7
+220 goto 170
+1000 file "artikel":select l:an$=[artikelnumme]:an=val(an$):an=an+1:clear
+1010 an$=str$(an)
+1020 on(len(an$)-1)goto 1030,1040,1050
+1030 an$="00"+right$(an$,1):goto 1060
+1040 an$="0"+right$(an$,2):goto 1060
+1050 an$=right$(an$,3)
+1060 [artikelnumme]=an$
+1070 [mehrwertsteu]=14
+1080 select a
+1090 goto 110
+2000 display lo$;@3,10"Zu aendernde Artikelnummer: &lt;000&gt;"plus
+2010 @9,12"Zurueck zum Menue mit &lt;000&gt;";@0
+2020 ask &amp;3@32,10;ae$:if ae$="000"then 110
+2030 select ae$:nmat goto 2050
+2040 select r:goto 110
+2050 display @3,20@+"Artikelnummer"@+ae$@+"nicht vorhanden!"@0:goto 2020</pre>
+            <figcaption>Listing 3. Segment zum Eingeben und Ändern von Artikeln</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="artik. ein_aen.p.prg" data-name="artik. ein/aen"></div>
+        <figure>
+            <pre>100 lo$=chr$(147):rem kunden ein/aen
+110 display lo$plus
+120 @6,3@+" KUNDENKARTEI EINGEBEN/AENDERN "plus
+130 @3,12@+" F1 ";" Karteikarte eingeben"plus
+140 @3,14@+" F3 ";" Karteikarte aendern"plus
+150 @3,16@+" F5 ";" Auswahlmenue"plus
+160 @3,18@+" F7 ";" SUPERBASE-Menue"
+170 get f$:if f$=""then 170
+180 if asc(f$)=(133)then 1000:rem f1
+190 if asc(f$)=(134)then 2000:renf3
+200 if asc(f$)=(135)then load "auswahlmenue":rem f5
+210 if asc(f$)=(136)then menu:rem f7
+220 goto 170
+1000 file "kartei":select l:an$=[kundennummer]:an=val(an$):an=an+1:clear
+1010 an$=str$(an)
+1020 on(len(an$)-1)goto 1030,1040,1050,1060,1070
+1030 an$="0000"+right$(an$,1):goto 1070
+1040 an$="000"+right$(an$,2):goto 1070
+1050 an$="00"+right$(an$,3):goto 1070
+1060 an$="0"+right$(an$,4):goto 1070
+1070 [kundennummer]=right$(an$,5)
+1080 select a
+1090 goto 110
+2000 display lo$;@3,10"Zu aendernde Kundennummer: &lt;00000&gt;"plus
+2010 @8,12"Zurueck zum Menue mit &lt;00000&gt;";@0
+2020 ask &amp;5@31,10;ae$:if ae$="00000"then 110
+2030 select ae$:nmat goto 2050
+2040 select r:goto 110
+2050 display @3,20@+"Kundennummer"@+ae$@+"nicht vorhanden!"@0:goto 2020</pre>
+            <figcaption>Listing 4. Wie Listing 3, nur hier auf die Kundenkartei bezogen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="kunden ein_aen.p.prg" data-name="kunden ein/aen"></div>
+        <figure>
+            <pre>100 lo$=chr$(147):rem rechn ein/aen
+110 display lo$plus
+120 @7,3@+" RECHNUNGEN EINGEBEN/AENDERN "plus
+130 @3,12@+" F1 ";" Rechnung eingeben"plus
+140 @3,14@+" F3 ";" Rechnung aendern"plus
+150 @3,16@+" F5 ";" Auswahlmenue"plus
+160 @3,18@+" F7 ";" SUPERBASE-Menue"
+170 get f$:if f$=""then 170
+180 if asc(f$)=(133)then 1000:rem f1
+190 if asc(f$)=(134)then 2000:rem f3
+200 if asc(f$)=(135)then load "auswahlmenue":rem f5
+210 if asc(f$)=(136)then menu:rem f7
+220 goto 170
+1000 file "rechnungen":select l:an$=[rechnungsnum]:an=val(an$):an=an+1:clear
+1010 an$=str$(an)
+1020 on(len(an$)-1)goto 1030,1040,1050,1060,1070
+1030 an$="0000"+right$(an$,1):goto 1070
+1040 an$="000"+right$(an$,2):goto 1070
+1050 an$="00"+right$(an$,3):goto 1070
+1060 an$="0"+right$(an$,4):goto 1070
+1070 [rechnungsnum]=right$(an$,5)
+1080 [geschrieben]="nein"
+1090 [beglichen]="nein"
+1100 [mahnung]="nein"
+1110 select a
+1120 ku$=[kundennummer]:file "kartei"
+1130 select ku$:nmat 1150
+1140 goto 110
+1150 display lo$@3,10@+"Kundennummer"@+ku$@+"nicht vorhanden!"plus
+1160 @6,15@+"Rechnung bitte neu eingeben!"
+1170 file "rechnungen":select l
+1180 select d
+1190 display @12,20@+" Taste druecken "@0:wait
+1200 goto 110
+2000 display lo$;@1,10@+"Zu aendernde Rechnungsnummer: ""&lt;menue&gt;"plus
+2010 @3,12@+" Zurueck zum Menue mit: ""    &lt;menue&gt;";@0
+2020 ask &amp;5@33,10;ae$:if ae$="menue"then 110
+2030 file "rechnungen":select ae$:nmat goto 2050
+2040 select r:goto 110
+2050 display @3,20@+"Rechnungs-Nr."@+ae$@+"nicht vorhanden!"@0:goto 2020</pre>
+            <figcaption>Listing 5. Hier werden Rechnungen eingegeben und geändert</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="rechn ein_aen.p.prg" data-name="rechn ein/aen"></div>
+        <figure>
+            <pre>100 lmarg 1:lo$=chr$(147):goto 6000:rem rechnungdruck
+1000 if ya$=""then return
+1010 setlink "artikel":link ya$:nmat rlink:goto 100
+1020 aa$=[bezeichnung]:ab$=[forts.]:ac=[exkl.-mwst]:ae=[mehrwertsteu]
+1030 af$=[mengenrabatt]:select l:rlink:mr=0
+1040 if af$="nein"then 1070
+1050 if za&gt;=25then mr=5:if za&gt;=50then mr=10
+1060 if za&gt;=75then mr=15:if za&gt;=100then mr=20
+1070 gp=(za*ac)-((za*ac/100)*mr):if af$="ja"then la=la+gp
+1080 su=su+gp:zs=su
+1090 print &amp;3ya$;"   ";&amp;20aa$;@32&amp;3,0za;" ";&amp;4,2ac;"DM";"   ";
+1100 print &amp;2,0mr;"%";"";&amp;5,2gp;"DM"
+1110 if ab$&lt;&gt;""then print @9ab$
+1120 return
+1200 [gesamtpreis]=gp:gp=[gesamtpreis]:return
+1210 [gesamtpreis]=s5:s5=[gesamtpreis]:return
+2000 print @:print "Firma -------------"
+2010 print "Name---------------"
+2015 print "Wohnort------------"
+2020 print "Tel.---------------":print @:print @
+2030 gosub 2400
+2040 print @9chr$(27)+"-"+chr$(1)"Name            Strasse      PLZ  Wohnort";
+2045 print chr$(27)+"-"+chr$(48)
+2050 gosub 2300:lmarg 8
+2060 print chr$(27)+"T"
+2070 print &amp;[firma]:print &amp;[name]
+2080 print &amp;[strasse]:print @:print &amp;[wohnort]
+2090 rlink
+2100 gosub 2400:gosub 2500:lmarg 6
+2110 print @1,8
+2130 if jj=1then print "   ORIGINAL 1":print ""
+2140 if jj=2then print "   ORIGINAL 2":print ""
+2150 print "   RECHNUNG/LIEFERSCH.-NR.:   ";
+2160 print "IHR ZEICHEN:          ";
+2170 print "DATUM:                       ";
+2180 print "KUNDENNUMMER:";
+2190 gosub 2300
+2200 print &amp;[rechnungsnum];
+2210 print @17&amp;10[kundenzeiche];
+2220 print @30&amp;[datum];
+2230 print @48&amp;[kundennummer]
+2240 print @
+2250 print "Nummer  Bezeichnung             Stk.   Einzelpreis";
+2260 print "M.-Rabatt  Gesamtpreis":print c$:return
+2300 display lo$
+2310 print chr$(18)
+2320 display lo$
+2330 return
+2400 display lo$
+2410 print chr$(15);:print chr$(27)+"S"+chr$(48);
+2420 display lo$
+2430 rmarg 136:return
+2500 display lo$
+2510 print chr$(27)+"T";
+2520 display lo$
+2530 return
+4000 print c$:print "Warenwert (netto)";@62&amp;5,2su;"DM"
+4010 print @63"-----------"
+4020 if [zuschlag]=0then 4050
+4030 s5=(su*([zuschlag]/100)):zs=zs+s5
+4040 print &amp;[grund1];&amp;2,2[zuschlag];"%";@62&amp;5,2s5;"DM"
+4050 if [abschlag]=0then 4090
+4060 s5=(su*([abschlag]/100))*(-1):zs=zs+s5
+4070 print &amp;[grund2];&amp;2,2[abschlag];"%";@62&amp;5,2s5;"DM"
+4090 if mx=0then 4130
+4100 s5=(su*(mx/100))*(-1):gosub 1210:zs=zs+s5
+4110 print "Kundenrabatt";&amp;2,2mx;"%";@62&amp;5,2s5;"DM":la=0
+4130 print "Endbetrag (netto)";@62&amp;5,2zs;"DM":print @63"-----------"
+4140 s5=(zs)*(14/100):gosub 1210:zs=zs+s5
+4150 print "MWSt.   14.00%";@62&amp;5,2s5;"DM":print c$
+4160 print "ENDBETRAG";@62&amp;5,2zs;"DM":print @63"==========="
+4170 if jj=1then 4290
+4180 calc [1.datum]=da$
+4190 calc [geschrieben]="ja"
+4200 calc [gesamtpreis]=zs
+4210 calc [1.datum]=k$
+4220 store
+4230 setlink "kartei"
+4240 link a$
+4250 calc [forderung]=zs
+4260 calc [schuld]=[schuld]+zs
+4270 store:rlink
+4290 print "Zahlbar innerhalb von xx Tagen."
+4300 print "Bitte bei Zahlung angeben:";[rechnungsnum]
+4310 print "Bankverbindungen:"
+4320 print "KrsSp --------   Kto.Nr. -----------    BLZ ----------"
+4330 print "Postgiroamt ---  Kto.Nr. -----------    BLZ ----------":print @
+4335 print "Vielen Dank fuer Ihren Auftrag!"
+4340 display lo$
+4350 print chr$(12);
+4360 display lo$:su=0:next jj
+4370 select n:eof goto 100
+4380 goto 6160
+4390 goto 6160
+6000 display lo$;@11,3@+" RECHNUNGEN DRUCKEN "plus
+6010 @3,11@+" F1 ";" Rechnungen drucken"plus
+6020 @3,13@+" F5 ";" Auswahlmenue"plus
+6030 @3,17@+" F7 ";" SUPERBASE Menue"
+6040 get p$:if p$=""then p$="0"
+6050 if asc(p$)=(133)then 6090
+6060 if asc(p$)=(136)then menu
+6070 if asc(p$)=(135)then load "auswahlmenue"
+6080 goto 6040
+6090 bb$="---------------------------------------"
+6100 b$="----------------------------------":c$=bb$+b$
+6110 display lo$@3,10"Heutiges Datum &lt;ttmmmjj&gt;?"plus
+6115 @3,12"Zum Menu mit   &lt;ttmmmjj&gt;!"
+6120 ask &amp;7@19,10;k$
+6125 if k$="ttmmmjj"then 100
+6130 date k$,n:if n=0then goto 6120
+6140 file "rechnungen":lmarg 6
+6150 select f:eof goto 100
+6160 if [geschrieben]="ja"then 4370
+6170 for jj=1to 2
+6180 a$=[kundennummer]
+6190 setlink "kartei"
+6200 link a$:eof goto 100
+6210 mx=[rabatt]:gosub 2000
+6220 ra=mx+[abschlag]-[zuschlag]
+6230 ya$=[1]:za=[a]:gosub 1000:ya$=[2]:za=[b]:gosub 1000
+6240 ya$=[3]:za=[c]:gosub 1000:ya$=[4]:za=[d]:gosub 1000
+6250 ya$=[5]:za=[e]:gosub 1000:ya$=[6]:za=[f]:gosub 1000
+6260 ya$=[7]:za=[g]:gosub 1000:ya$=[8]:za=[h]:gosub 1000
+6270 ya$=[9]:za=[i]:gosub 1000:ya$=[10]:za=[j]:gosub 1000: goto 4000</pre>
+            <figcaption>Listing 6. Hiermit wird der Ausdruck von Rechnungen gewährleistet</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="rechnungdruck.p.prg" data-name="rechnungdruck"></div>
+        <figure>
+            <pre>100 display chr$(147):sz=0:rem kundenliste
+110 display @9,3@+" KUNDENLISTE DRUCKEN "plus
+120 @3,12@+" F1 ";" Sortiert nach Kundennummer"plus
+130 @3,14@+" F2 ";" Sortiert nach Name"plus
+140 @3,16@+" F3 ";" Sortiert nach Wohnort"plus
+150 @3,18@+" F5 ";" Auswahlmenue"plus
+160 @3,20@+" F7 ";" SUPERBASE-Menue"
+170 get f$:if f$=""then 170
+180 if asc(f$)=(133)then z=1:goto 1000:rem f1
+190 if asc(f$)=(137)then z=2:goto 1000:rem f2
+200 if asc(f$)=(134)then z=3:goto 1000:rem f3
+210 if asc(f$)=(135)then load "auswahlmenue":rem f5
+220 if asc(f$)=(136)then menu:rem f7
+230 goto 170
+1000 file "kartei":gosub 5000:on zgoto 2000,3000,4000
+2000 select first:eof lmarg 1:goto 100
+2010 goto 2030
+2020 select next:eof lmarg 1:print @0:print chr$(12):goto 100
+2030 gosub 6000:goto 2020
+3000 sort all on [name]to "h.namenliste"
+3010 select from "h.namenliste":eol lmarg 1:print @0:printchr$(12):goto 100
+3020 goto 3040
+3030 select next:eol lmarg 1:print @0:print chr$(12):goto 100
+3040 gosub 6000:goto 3030
+4000 sort all on [wohnort]to "h.wohnliste"
+4010 select from "h.wohnliste":eol lmarg 1:print @0:print chr$(12):goto 100
+4020 goto 4040
+4030 select next:eol lmarg 1:print @0:print chr$(12):goto 100
+4040 gosub 6000:goto 4030
+5000 lmarg 10:aa$="K U N D E N L I S T E"
+5020 ab$="Kundennummer         "
+5030 ac$="Anschrift              "
+5040 ad$="Telefon"
+5050 ag$="---------------------------------------"
+5060 ah$="----------------------------"
+5070 print chr$(27)+"&lt;";aa$
+5080 print "   "
+5090 print ab$+ac$+ad$
+5100 print ag$+ah$
+5110 return
+6000 print [kundennummer];"          ";[firma]
+6010 print "                    ";[name];[telefon]
+6020 print "                    ";[strasse]
+6030 print "                    ";[wohnort]
+6040 print ag$+ah$
+6050 sz=sz+1:if sz=12then print chr$(12);:sz=0:gosub 5070
+6060 return</pre>
+            <figcaption>Listing 7. Mit diesem Programmteil werden Kundenlisten gedruckt</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="kundenliste.p.prg" data-name="kundenliste"></div>
+        <figure>
+            <pre>100 lmarg 1:lo$=chr$(147):xp=0:tlen 66:rem rechnungslisten
+110 display lo$plus
+120 @8,3@+" RECHNUNGSLISTEN DRUCKEN "plus
+130 @3,11@+" F1 ";" Liste drucken (alle)"plus
+140 @3,13@+" F2 ";" Bezahlte Rechnungen"plus
+150 @3,15@+" F3 ";" Unbezahlte Rechnungen"plus
+160 @3,17@+" F5 ";" Auswahlmenue"plus
+170 @3,19@+" F7 ";" SUPERBASE-Menue"
+180 get f$:if f$=""then 180
+190 if asc(f$)=(133)then z=1:goto 1000:rem f1
+200 if asc(f$)=(137)then z=2:goto 1000:rem f2
+210 if asc(f$)=(134)then z=3:goto 1000:rem f3
+220 if asc(f$)=(135)then load "auswahlmenue":rem f5
+230 if asc(f$)=(136)then menu:rem f7
+240 goto 180
+1000 display lo$
+1010 display @3,10"Zeitraum: von  &lt;ttmmmjj&gt;"plus
+1020 @13,12"bis  &lt;ttmmmjj&gt;"plus
+1025 @3,14@+" Zurueck zum Menue mit: ""&lt;ttmmmjj&gt;"@0
+1030 if zathen display @19,10d1$+"&gt;"@19,12d2$+"&gt;"@0
+1040 ask &amp;7@19,10;d1$
+1045 if d1$="ttmmmjj"then 100
+1050 date d1$,n
+1060 if n=0then 1040
+1070 ask &amp;7@19,12;d2$
+1075 if d2$="ttmmmjj"then 100
+1080 date d2$,n
+1090 if n=0then 1070
+1100 file "rechnungen":lmarg 5
+1110 select f:eof goto 100
+1120 za=1:goto 1140
+1130 select n:eof goto 4000
+1140 be$=[beglichen]
+1150 d3=[1.datum]:convert [1.datum],d4$
+1160 [1.datum]=d2$:d2=[1.datum]
+1170 [1.datum]=d1$:d1=[1.datum]
+1180 if d3&lt;d1or d3&gt;d2then 1130
+1190 if be$="nein"then xp=xp+[gesamtpreis]
+1200 if z=1then 2000
+1210 if z=2and be$="ja"then 2000
+1220 if z=3and be$="nein"then 2000
+1230 goto 1130
+2000 if za=1then gosub 3000:df=1
+2010 print &amp;[rechnungsnum]&amp;[kundennummer]&amp;[datum]@29&amp;6,2[gesamtpreis];"DM   ";
+2020 print d4$;"<span style="text-decoration: overline;">O</span><span style="text-decoration: overline;">O</span><span style="text-decoration: overline;">O</span>";&amp;[2.datum]
+2030 goto 1130
+3000 display lo$
+3010 aa$="Liste aller Rechnungen im Zeitraum vom "
+3020 ab$=" bis "
+3030 ac$="Liste der bezahlten Rechnungen im Zeitraum vom "
+3040 ad$="Liste der unbezahlten Rechnungen im Zeitraum vom "
+3050 ae$="Re-#  Ku-#      Datum         Gesamtpreis  "
+3060 af$="geschrieben  "
+3070 ah$="beglichen"
+3080 ag$="----------------------------------"
+3090 print chr$(27)+"@"
+3100 display lo$
+3110 if z=1then print aa$+d1$+ab$+d2$+":"
+3120 if z=2then print ac$+d1$+ab$+d2$+":"
+3130 if z=3then print ad$+d1$+ab$+d2$+":"
+3140 print @:print ae$+af$+ah$:print ag$+ag$
+3150 print @
+3160 za=2:return
+4000 if df&lt;&gt;1then 100
+4010 if z&lt;&gt;1and z&lt;&gt;3then 4040
+4020 print @
+4030 print "Aussenstaende dieser Aufstellung:"&amp;5,2xp"DM"
+4040 df=0:goto 100</pre>
+            <figcaption>Listing 8. Gleiche Funktion wie Listing 7, nur hier auf Rechnungen bezogen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="rechnungsliste.p.prg" data-name="rechnungsliste"></div>
+        <figure>
+            <pre>100 display chr$(147):rem artikelliste
+110 display @9,3@+" ARTIKELLISTE DRUCKEN "plus
+120 @3,12@+" F1 ";" Sortiert nach Artikelnummer"plus
+130 @3,14@+" F2 ";" Sortiert nach Bezeichnung"plus
+140 @3,16@+" F3 ";" Sortiert nach Preis"plus
+150 @3,18@+" F5 ";" Auswahlmenue"plus
+160 @3,20@+" F7 ";" SUPERBASE-Menue"
+170 get f$:if f$=""then 170
+180 if asc(f$)=(133)then z=1:goto 1000:rem f1
+190 if asc(f$)=(137)then z=2:goto 1000:rem f2
+200 if asc(f$)=(134)then z=3:goto 1000:rem f3
+210 if asc(f$)=(135)then load "auswahlmenue":rem f5
+220 if asc(f$)=(136)then menu:rem f7
+230 goto 170
+1000 file "artikel"
+1010 gosub 5000:on zgoto 2000,3000,4000
+2000 select first:eof lmarg 1:print @0chr$(12):goto 100
+2010 goto 2030
+2020 select next:eof lmarg 1:print @0chr$(12):goto 100
+2030 gosub 6000:goto 2020
+3000 sort all on [bezeichnung]to "hbezeichn.liste"
+3010 select from "hbezeichn.liste":eol lmarg 1:print @0chr$(12):goto 100
+3020 goto 3040
+3030 select next:eol lmarg 1:print @0chr$(12):goto 100
+3040 gosub 6000:goto 3030
+3050 gosub 6000:goto 3040
+4000 sort all on [inkl.-mwst]to "hinklusivliste"
+4010 select from "hinklusivliste":eol lmarg 1:print @0chr$(12):goto 100
+4020 goto 4040
+4030 select next:eol lmarg 1:print @0chr$(12):goto 100
+4040 gosub 6000:goto 4030
+5000 lmarg 10:aa$="A R T I K E L L I S T E"
+5020 ab$="Artikelnummer   "
+5030 ac$="Bezeichnung                "
+5040 ad$="Preis exkl.    inkl."
+5050 ag$="---------------------------------------"
+5060 ah$="----------------------------"
+5070 print chr$(27)+"&lt;";aa$
+5080 print @
+5090 print ab$+ac$+ad$
+5100 print ag$+ah$:zz=4
+5110 return
+6000 print [artikelnumme];"           ";[bezeichnung];[exkl.-mwst];"DM";
+6010 print &amp;4,2[inkl.-mwst];"DM"
+6020 zz=zz+1
+6030 if [forts.]&lt;&gt;""then print @17[forts.]:zz=zz+1
+6040 if zz&gt;=66then print chr$(12);:gosub 5070
+6050 return</pre>
+            <figcaption>Listing 9. Dieses Modul realisiert den Ausdruck von Artikellisten</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="artikelliste.p.prg" data-name="artikelliste"></div>
+        <figure>
+            <pre>100 lo$=chr$(147):rem bezahlte Rechnungen eingeben
+110 across:li$="<u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u>"
+120 display lo$;@5,3@+" Bezahlte Rechnungen eingeben "plus
+130 @3,12@+" F1 ";" Rechnungen eingeben"plus
+140 @3,14@+" F5 ";" Auswahlmenue"plus
+150 @3,16@+" F7 ";" SUBERBASE-Menue"
+160 wait p$:if asc(p$)&lt;133or asc(p$)&gt;136then 160
+170 on asc(p$)-132goto 1000,170,180,190
+180 load "auswahlmenue":rem f5
+190 menu:rem f7
+1000 display lo$;@3,3"Rechnungsnummer";@+"oder";"Rechnung vom ..."plus
+1010 @3,5"kann mit RETURN uebersprungen werden"plus
+1020 @1,7li$;@1,9li$;@0;@1,10li$;@1,12li$;@0;@1,13li$;@1,15li$plus
+1030 @0@1,16li$;@1,18li$;@0;@1,19li$;@1,21li$;@0plus
+1040 @3,8"Rechnungsnummer   &lt;.....&gt;"plus
+1050 @3,11"Kundennummer      &lt;.....&gt;";@3,14"Betrag         &lt;0       &gt;DM"plus
+1060 @3,17"Rechnung vom    &lt;ttmmmjj&gt;";@3,20"Bezahlt am      &lt;menu   &gt;";@0
+1070 ask &amp;5@22,8;a$:ask &amp;5@22,11;b$:ask &amp;8@19,14;c$
+1080 ask &amp;7@20,17;d$
+1090 ask &amp;7@20,20;e$:if e$="menu"then 100
+1100 c=val(c$):be$="ja"
+1110 date e$,n:if n=0then 1090
+1120 if a$="....."then 2000
+1130 if a$="....."and d$="ttmmmjj"then 1070
+1140 file "rechnungen":select a$:nmat goto 9000
+1150 if c=[gesamtpreis]then 1180
+1160 display lo$;@3,10@+" Der Betrag stimmt nicht ueberein! "
+1170 gosub 4000:goto 9010
+1180 if b$=[kundennummer]then 1230
+1190 display lo$;@5,3@+" Kundennummer stimmt nicht! "plus
+1200 @3,5"Zur Rechnungsnr.";[rechnungsnum];"gehoert die"plus
+1210 @3,7"Kundennummer    ";[kundennummer];"!"plus
+1220 @10,9@+" Taste druecken "@0:wait:goto 1000
+1230 if [beglichen]="ja"then 2070
+1240 convert [1.datum],dd$:display @0;@20,17dd$+"&gt;":goto 3000
+2000 date d$,n:if n=0then 1080
+2010 date e$,n:if n=0then 1090
+2020 file "rechnungen"
+2040 select l:select mwhere [kundennummer]=b$;[1.datum]=d$:eof goto 9000
+2050 if [gesamtpreis]&lt;&gt;cthen goto 2040
+2060 if [beglichen]&lt;&gt;"ja"then display @0;&amp;5@22,8[rechnungsnum]+"&gt;":goto 3000
+2070 display lo$;@3,10@+" Rechnung ist schon beglichen! "
+2080 gosub 4000:goto 9010
+3000 calc [2.datum]=e$
+3010 calc [beglichen]="ja"
+3020 store
+3030 file "kartei":select b$
+3040 calc [eingang]=c
+3050 calc [gesamtumsatz]=[gesamtumsatz]+c
+3060 calc [schuld]=[schuld]-c
+3070 store
+3080 goto 100
+4000 display @12,20@+" TASTE DRUECKEN ":wait:return
+9000 display lo$;@3,10@+" Rechnung";@+a$;@+"nicht gefunden! ":gosub 4000
+9010 select mwhere [kundennummer]=b$;[beglichen]is"=nein":eof goto 1000
+9020 find"hlist"where [kundennummer]=b$;[beglichen]is"=nein"
+9030 detail across from "hlist"@+"Kundennummer:     "&amp;[kundennummer]@1plus
+9040 "offene Rechnung:  "&amp;[rechnungsnum]@1plus
+9050 "Betrag:      "&amp;6,2[gesamtpreis]"DM  vom"[1.datum]
+9060 display @0:gosub 4000:goto 1000</pre>
+            <figcaption>Listing 10. Bezahlte Rechnungen werden eingegeben</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="bezahlterechn.p.prg" data-name="bezahlterechn"></div>
+        <figure>
+            <pre>100 lo$=chr$(147):au=0:rem mahnentscheid
+110 display lo$@6,3@+" MAHNENTSCHEID/AUSSENSTAENDE "plus
+120 @3,11@+" F1 ";" Mahnentscheid"plus
+130 @3,13@+" F3 ";" Aussenstaende auf Bildschirm"plus
+140 @3,15@+" F5 ";" Auswahlmenue"plus
+150 @3,17@+" F7 ";" SUPERBASE-Menue"
+160 wait f$
+170 if asc(f$)&lt;133or asc(f$)&gt;136then 160
+180 on asc(f$)-132goto 1000,4000,190,200
+190 load "auswahlmenue":rem f5
+200 menu:rem f7
+1000 display lo$
+1010 file "rechnungen":select f
+1020 eof goto 3000
+1030 display lo$@3,2@+" Rechnungsnummer: "&amp;[rechnungsnum]
+1040 if [beglichen]&lt;&gt;"nein"then select n:goto 1020
+1050 schuld=[gesamtpreis]:au=au+sc
+1060 convert [1.datum],da$
+1070 ku$=[kundennummer]
+1080 setlink "kartei":link ku$
+1090 display @3,4&amp;[firma];@3,5&amp;[name]plus
+1100 @3,7@+" Rechnungsbetrag: "&amp;6,2sc"DM"plus
+1110 @3,9@+" Rechnungsdatum:  "da$plus
+1120 @3,13" Mahnung schreiben? &lt;n&gt;"plus
+1130 @3,15" Abbruch mit &lt;a&gt; !"@0
+1140 rlink:elink
+1150 ask &amp;1@24,13;ma$
+1160 if ma$="n"then select n:goto 1020
+1170 if ma$="j"then 2000
+1180 if ma$="a"then 100
+1190 goto 1150
+2000 calc [mahnung]="ja"
+2010 store
+2020 select n:goto 1020
+3000 display lo$;@3,12@+"Gesamte Aussenstaende: "&amp;6,2au"DM"plus
+3010 @13,22@+" Taste druecken "@0:wait
+3020 goto 100
+4000 display lo$plus
+4010 @12,3@+" Aussenstaende "
+4020 file "rechnungen":select f
+4030 eof goto 3000
+4040 if [beglichen]&lt;&gt;"nein"then select n:goto 4030
+4050 au=au+[gesamtpreis]
+4060 display @24,12au"DM"@0
+4070 select n:goto 4030</pre>
+            <figcaption>Listing 11. Bearbeitung von Mahnentscheidungen und Außenständen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="mahnentscheid.p.prg" data-name="mahnentscheid"></div>
+        <figure>
+            <pre>100 display chr$(147)plus:rem textadressen
+110 @11,3@+" ADRESSENAUSGABE "@16,5@+" FUER "@11,7@+" TEXTVERARBEITUNG "plus
+120 @3,16@+" F1 ";" Adressenausgabe"plus
+130 @3,18@+" F5 ";" Auswahlmenue"plus
+140 @3,20@+" F7 ";" SUPERBASE-Menue"
+150 get f$:if f$=""then 150
+160 if asc(f$)=(133)then 3000:rem f1
+170 if asc(f$)=(135)then load "auswahlmenue":rem f5
+180 if asc(f$)=(136)then menu:rem f7
+190 goto 150
+3000 catalog
+3010 display @0@3,22"Welche Adressdatei? &lt;kartei    &gt;"@0
+3020 ask &amp;10@24,22;a$
+3030 display chr$(147)plus
+3040 @1,10"<u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u>"plus
+3050 @1,12"<u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u><u>*</u>"@0plus
+3060 @1,11"Unter welchem Namen? &lt;zurueck zum Menu&gt;"@0
+3070 ask &amp;16@23,11;b$
+3080 if b$="zurueck zum Menu"then 100
+3090 file a$
+3100 export b$
+3110 goto 100</pre>
+            <figcaption>Listing 12. Die Schnittstelle zu Textverarbeitungsprogrammen</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="textadressen.p.prg" data-name="textadressen"></div>
+        <figure>
+            <pre>100 lo$=chr$(147):rem mahnung
+200 lmarg 1:rmarg 70:plen 72:tlen 72
+300 file "rechnungen"
+1000 display lo$plus
+1010 @11,3@+" Mahnungen drucken "plus
+1020 @3,15@+" F1 ";" Mahnungen drucken"plus
+1030 @3,17@+" F5 ";" Auswahlmenu"plus
+1040 @3,19@+" F7 ";" SUPERBASE-Menue"
+1050 get f$:if f$=""then f$="0"
+1060 if asc(f$)=(133)then 1100:rem f1
+1070 if asc(f$)=(135)then load "auswahlmenue":rem f5
+1080 if asc(f$)=(136)then menu:rem f7
+1090 goto 1050
+1100 display lo$;@1,10"Bitte heutiges Datum eingeben &lt;ttmmmjj&gt;"plus
+1110 @3,12@+" Zurueck zum Menue mit:    ""&lt;ttmmmjj&gt;"@0
+1120 ask &amp;7@32,10;k$:if k$="ttmmmjj"then 100
+1130 date k$,n
+1140 if n=0then goto 1120
+1150 lmarg 10
+1160 select first
+1170 if [mahnung]="ja"then 1200
+1180 select next:eof goto 200
+1190 goto 1170
+1200 for jj=1to 2
+1210 a$=[kundennummer]
+1220 setlink "kartei":link a$:gosub 4000
+1230 if jj=2then rlink:elink:goto 1290
+1240 lmarg 1:display lo$@4,3@+" Bitte Anrede mit '!' eingeben: "plus
+1250 @1,6[firma]plus
+1260 @1,8[name]:rlink:elink
+1270 display @1,10"Sehr &lt;geehrte                       &gt;"
+1280 ask &amp;30@7,10;an$:lmarg 10
+1290 print @
+1300 print "Sehr";an$
+1310 print @
+1320 print "Nach der Pruefung der eingegangenen Zahlungen stellte ich leider"
+1330 print "fest, dass die Rechnung Nr."&amp;6[rechnungsnum]"vom"&amp;[datum]
+1340 print "an Sie ueber DM"&amp;6,2[gesamtpreis]"noch nicht beglichen ist."
+1350 print "Ich moechte Sie deshalb daran erinnern, dass der Betrag"
+1360 print "xx Tage nach Erhalt der Rechnung zu bezahlen war. Es"
+1370 print "gelten meine Geschaeftsbedingungen."
+1380 print @
+1390 print "Bitte begleichen Sie die Rechnung auf eines der unten  "
+1400 print "angegebenen Konten."
+1410 print @
+1420 print "Mit freundlichen Gruessen"
+1430 print @1,4
+1440 print "Name ---------"
+1450 print @1,0
+1470 print "Bankverbindungen:"
+1480 print "KrsSp --------   Kto.Nr. -----------    BLZ ----------"
+1490 print "Postgiroamt ---  Kto.Nr. -----------    BLZ ----------"
+1500 display lo$
+1510 print chr$(12);
+1520 display lo$
+1530 next jj
+1540 calc [mahnung]="nein"
+1550 store
+1560 goto 1180
+4000 print @:print "Firma---------"
+4010 print "Name----------"
+4030 print "PLZ Wohnort---"
+4040 print "Tel.: -------------"
+4060 gosub 4450
+4070 print @7chr$(27)+"-"+chr$(1)"Name            Strasse----  PLZ- Wohnort";
+4080 print chr$(27)+"-"+chr$(48);@1,0
+4090 gosub 4400
+4110 print &amp;[firma]
+4120 print &amp;[name]
+4130 print &amp;[strasse]
+4140 print @
+4150 print &amp;[wohnort]
+4160 print @1,7
+4230 if jj=1then print "ORIGINAL 1":print @
+4240 if jj=2then print "ORIGINAL 2":print @
+4250 print "Betr.: Zahlungserinnerung":print @
+4260 print "MEIN ZEICHEN:          ";
+4270 print "DATUM:"
+4280 print "M/xx";
+4290 print @25k$
+4295 print @1,0
+4300 return
+4400 display lo$
+4410 print chr$(18);
+4420 print chr$(27)+"T"
+4430 display lo$
+4440 return
+4450 display lo$
+4460 print chr$(15);
+4470 print chr$(27)+"S"+chr$(48)
+4480 display lo$
+4490 rmarg 136:return</pre>
+            <figcaption>Listing 13. Die Mahnungen werden von diesem Listing bearbeitet</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="mahnung.p.prg" data-name="mahnung"></div>
+        <figure>
+            <pre>100 display chr$(147):gosub 6000:rem aufkleber
+110 display @3,10@+" F1 ";" Freie Auswahl der Datei"plus
+120 @3,12@+" F3 ";" Absenderetiketten drucken"plus
+130 @3,14@+" F5 ";" Auswahlmenue"plus
+140 @3,16@+" F7 ";" SUPERBASE-Menue"
+150 get f$:if f$=""then 150
+160 if asc(f$)=(133)then gosub 2100:goto 2000:rem f1
+170 if asc(f$)=(134)then gosub 2100:goto 5000:rem f3
+180 if asc(f$)=(135)then load "auswahlmenue":rem f5
+190 if asc(f$)=(136)then menu:rem f7
+200 goto 150
+2000 catalog:display @0
+2010 display @3,22"Welche Datei?  &lt;kartei    &gt;"@0
+2020 ask &amp;10@19,22;ka$
+2030 display chr$(147):gosub 6000
+2040 display @3,10@+" F1 ";" Alle Adressen"plus
+2050 @3,12@+" F7 ";" Eine Adresse"
+2060 get f$:if f$=""then 2060
+2070 if asc(f$)=(133)then 2300:rem f1
+2080 if asc(f$)=(136)then 2200:rem f7
+2090 goto 2060
+2100 display chr$(147):gosub 6000
+2110 display @3,10@+" F1 ";" Grosse Etiketten"plus
+2120 @9,12"(88,9 x 48,4 mm)"plus
+2130 @3,14@+" F7 ";" Kleine Etiketten"plus
+2140 @9,16"(88,9 x 35,7 mm)"
+2150 get f$:if f$=""then 2150
+2160 if asc(f$)=(133)then pv=1:return:rem f1
+2170 if asc(f$)=(136)then pv=2:return:rem f7
+2180 goto 2150
+2200 file ka$
+2210 select m
+2220 eof goto 100
+2230 gosub 3000:select l:gosub 4000
+2240 goto 100
+2300 file ka$
+2310 select first:eof goto 100
+2330 gosub 3000
+2340 select next:eof gosub 4000:goto 100
+2360 gosub 3000:goto 2340
+3000 if z=1then 3080
+3010 z=1
+3020 if pv=1then 3060
+3030 print chr$(27)+"C"+chr$(9);
+3040 goto 3080
+3060 print chr$(27)+"C"+chr$(12);
+3080 display chr$(147)
+3085 print ""
+3090 lmarg 27
+3095 if pv=1then print ""
+3200 print [firma]
+3210 print [name]
+3220 print [strasse]
+3230 print ""
+3240 print [wohnort]
+3250 print chr$(12);:display chr$(147):return
+4000 display ""
+4010 print chr$(27)+"@";
+4020 display chr$(147)
+4030 z=0:lmarg 1:return
+5000 display chr$(147)@3,10"Wieviel Etiketten? &lt;  &gt;"
+5010 ask &amp;2@23,10;aa
+5020 for ab=1to aa
+5030 if z=1then goto 5070
+5040 if pv=1then print chr$(27)+"C"+chr$(12);:goto 5060
+5050 print chr$(27)+"C"+chr$(9);
+5060 display chr$(147):z=1:lmarg 27
+5070 print ""
+5080 if pv=1then print ""
+5090 print "Abs."
+5100 print "Firma---------"
+5110 print "Name----------"
+5120 print "Strasse-------"
+5130 print ""
+5140 print "PLZ- Wohnort--"
+5150 print chr$(12);
+5160 display chr$(147)
+5170 next ab
+5180 gosub 4000:z=0:lmarg 1:goto 100
+6000 display @0;@7,3@+" ADRESSENAUFKLEBER DRUCKEN "@0:return</pre>
+            <figcaption>Listing 14. Mit diesem Unterprogramm können Sie Adreß-Etiketten ausdrucken</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="aufkleber.p.prg" data-name="aufkleber"></div>
+        <figure>
+            <pre>100 lo$=chr$(147):display lo$:rem loeschen
+110 display @15,4@+" LOESCHEN "plus
+120 @3,10@+" F1 ";" Rechnung"plus
+130 @3,12@+" F3 ";" Artikel"plus
+140 @3,14@+" F5 ";" Kunde"plus
+150 @3,16@+" F7 ";" Auswahlmenue"
+160 wait f$:if asc(f$)&lt;133or asc(f$)&gt;136then 160
+170 on asc(f$)-132goto 200,300,400,180
+180 load "auswahlmenue"
+200 file "rechnungen"
+210 display lo$;@3,10"Loeschen der Rechnungsnummer &lt;menue&gt;":ask &amp;5@33,10;e$
+220 if e$="menue"then 100
+230 select e$:nmat display @6,15@+" Schluessel nicht vorhanden ":goto 500
+240 if [beglichen]="ja"then goto 600
+250 display lo$;@3,10@+" Rechnung ist noch nicht bezahlt! ":goto 500
+300 file "artikel"
+310 display lo$;@3,10"Loeschen der Artikelnummer &lt;men&gt;":ask &amp;3@31,10;e$
+320 if e$="men"then 100
+330 select e$:nmat display @6,15@+" Schluessel nicht vorhanden ":goto 500
+340 goto 600
+400 file "kartei"
+410 display lo$;@3,10"Loeschen der Kundennummer &lt;menue&gt;":ask &amp;5@30,10;e$
+420 if e$="menue"then 100
+430 select e$:nmat display @6,15@+" Schluessel nicht vorhanden ":goto 500
+440 if [schuld]=0then 600
+450 display @3,15@+"Schulden sind nicht beglichen!":goto 500
+500 display @12,22@+" Taste druecken "@0:wait
+510 goto 100
+600 select c
+610 ask "Wirklich loeschen? j/n";l$
+620 if l$="j"then select d:goto 100
+630 if l$="n"then 100
+640 goto 610</pre>
+            <figcaption>Listing 15. Bitte löschen Sie bestimmte Rechnungen, Artikel und Kunden nur mit diesem Programmsegment.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="loeschen.p.prg" data-name="loeschen"></div>
+        <div class="binary_download" data-filename="rechnungen.prg" data-name="rechnungen"></div>
+        <div class="binary_download" data-filename="artikel.prg" data-name="artikel"></div>
+        <div class="binary_download" data-filename="kartei.prg" data-name="kartei"></div>
+    </article>
+</body>
+
+</html>

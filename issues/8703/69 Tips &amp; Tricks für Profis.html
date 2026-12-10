@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Tips &amp; Tricks für Profis</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="M. Schmitz, og, T. Langemann, og, G. Stumpenhausen, og, Ernst Kofler, og, T. Nellessen, og, tr, F. Klein, og, T. Brandt, og, D. Przynco, tr">
+    <meta name="64er.issue" content="3/87">
+    <meta name="64er.pages" content="69-70,72">
+    <meta name="64er.head1" content="Tips &amp; Tricks">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Tips &amp; Tricks">
+    <meta name="64er.toc_title" content="Tips &amp; Tricks für Profis: RAM-Version EXOS / HIDE geknackt / Sortieren mit Doublebubble / Boot-Generator / Sauberes Schriftbild / Zahlenübergabe in Maschinensprache / Stabiles Parallelkabel">
+    <meta name="64er.index_title" content="HIDE geknackt">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Basic">
+    <meta name="64er.index_title" content="RAM-Version EXOS">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Betriebssysteme">
+    <meta name="64er.index_title" content="Boot-Generator">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Programmieren">
+    <meta name="64er.index_title" content="Sortieren mit Doublebubble">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Programmieren">
+    <meta name="64er.index_title" content="Formatierte Zeilen">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Programmieren">
+    <meta name="64er.index_title" content="Sauberes Schriftbild">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Drucker">
+    <meta name="64er.index_title" content="Stabiles Parallelkabel für Speeddos">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Floppyspeeder">
+    <meta name="64er.index_title" content="Zahlenübergabe in Maschinensprache">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Assembler">
+    <meta name="64er.id" content="tips_profis">
+</head>
+
+<body>
+    <article>
+        <h1>Tips &amp; Tricks für Profis</h1>
+        <p class="intro">EXOS, bisher nur auf EPROM lauffähig, wird durch ein paar kleine Veränderungen zur RAM-Version. Für alle, die sich mit Sortieren beschäftigen, haben wir ein neues kurzes Programm für vorsortierte Felder. Zudem heben wir noch den Schutz von »HIDE« auf.</p>
+
+        <p>Geben Sie doch mal folgenden Einzeiler auf Ihrem C 64 ein</p>
+
+        <pre><code>10 POKE 56325,1:POKE788,90:PRINT,:GOTO10
+</code></pre>
+
+        <p>und starten ihn. Das Ergebnis ist recht bunt, aber um so schwerer zu erklären. Sie können auch POKE 788,90 im Direktmodus eingeben. Der Cursor wird daraufhin zum Malstift. An dieser Stelle sind die Profis aufgerufen das Farbphänomen zu untersuchen. Woher nimmt die PRINT-Anweisung die Farbwerte um die Tabulatoren aufzufüllen? Was passiert im Direktmodus mit dem Cursor? Durchforsten Sie das Betriebssystem und schicken Sie uns die Lösung.</p>
+
+        <address class="author">(M. Schmitz/og)</address>
+
+        <h2>RAM-Version EXOS</h2>
+
+        <p>Eine kleine Erweiterung ermöglicht es, EXOS, Listing des Monats aus der Ausgabe 12/86, ohne EPROM zu betreiben. Eine Verschieberoutine kopiert das EPROM-fertige Betriebssystem von $2000 bis $3FFF nach $E000 bis $FFFF. Dazu wird noch das Basic-ROM in das darunterliegende RAM kopiert, so daß wie bei Hypra-Load mit POKE 1,55 auf Original-ROM und mit POKE 1,53 auf EXOS-ROM geschalten wird.</p>
+
+        <p>Der Basic-Lader (Listing 1) erwartet EXOS V3 auf Diskette und generiert nach dem Start das im RAM lauffähige »NEXOS«.</p>
+
+        <p>Leider sind nicht alle Funktionen erhalten geblieben. So mußten wir auf die RAM-Disk verzichten, die jetzt im Bereich von Basic und Betriebssystem läge. Außerdem kann EXOS nun mit &lt;RUN/STOP RESTORE&gt; deaktiviert werden. Sonst hat sich an den Funktionen von Exos nichts geändert.</p>
+
+        <address class="author">(T. Langemann/og)</address>
+
+        <figure>
+            <pre data-filename="ram-exos-lader" data-name="RAM-EXOS-Lader" data-checksummer="3"></pre>
+            <figcaption><a href="#fehlerteufelchen" class="fehlerteufelchen_link">Listing 1. »EXOS« als RAM-Version</a></figcaption>
+        </figure>
+        <div class="binary_download" data-filename="ram-exos.prg" data-name="NEXOS"></div>
+
+        <h2>HIDE geknackt</h2>
+
+        <p>»UNCOVER« (Listing 2) dient zum Entfernen eines Listschutzes, der von HIDE oder SECURE (Simons Basic) erzeugt wurde. Gestartet wird Uncover mit <a href="#fehlerteufelchen" class="fehlerteufelchen_link">SYS 49152</a>. Es gibt dann die jeweils bearbeitete Zeilennummer aus. Nach dem READY läßt sich das Programm ganz normal LISTen.</p>
+
+        <p>Da innerhalb der Routine nur relative Sprünge benutzt werden, kann sie an jeder beliebigen Stelle im Speicher stehen. Insgesamt belegt Uncover lediglich 215 Byte. Benutzer von Simons Basic müssen beachten, daß die Grafik-Befehle den $C000-Bereich überschreiben. Uncover sollte also vor dem Start neu geladen oder in einen anderen Bereich verschoben werden, zum Beispiel durch folgenden Einzeiler:</p>
+
+        <pre><code>FORI=0TO215:POKE30000+I,<a href="#fehlerteufelchen" class="fehlerteufelchen_link">PEEK(49152+I)</a>:NEXT
+</code></pre>
+
+        <p>Uncover kann auch nach dem geschützten Programm geladen werden. Es korrigiert die Basic-Zeiger auf das im Speicher befindliche Basic-Programm. Somit kommt kein OUT OF MEMORY ERROR vor. Die Funktion wird durch SYS 49664 aufgerufen.</p>
+
+        <p>Uncover benutzt ein paar ROM-Routinen. Diese sind:<br>$A533, Basic-Zeilen neu binden,<br>$BDCD, Integer-Zahl ausgeben,<br>$E10C, Zeichen ausgeben.</p>
+
+        <p>Wie arbeitet nun Uncover und was wird im Basic-Speicher verändert? Dazu muß man zuerst die Funktionsweise des Schutzes kennen: Zwischen die zwei Byte der Zeilennummer der geschützten Basic-Zeile und den normalerweise folgenden Token wurden ein Null-Byte und vier Doppelpunkte eingefügt. Normalerweise signalisiert dieses Null-Byte das Ende einer Basic-Zeile. Der Interpreter gibt daraufhin ein Return aus und setzt das LISTen in der folgenden Zeile fort. In unserem Fall wird dann nur die Zeilennummer sichtbar. Der Ablauf des Programmes wird dabei nicht behindert, lediglich bei Fehlern ist die Zeilennummernangabe immer dieselbe:<br>...ERROR IN 14906 (= 58 + 58*256; 58 ist der ASCII-Code des Doppelpunktes).</p>
+
+        <p>HIDE mußte also den restlichen Teil des Programms um fünf Byte nach oben verschieben, um Platz für den Listschutz zu schaffen.</p>
+
+        <p>Uncover testet nun jede Programmzeile auf ein vorhandenes Null-Byte anhand des Link-Pointers. Ist dies der Fall, wird eine Routine angesprungen, die die Anzahl der Doppelpunkte feststellt und dann den Rest des Programms wieder entsprechend weit nach vorne schiebt, direkt anschließend an die Zeilennummer. Je mehr geschützte Zeilen es gibt, desto länger dauert natürlich das Entschützen. Jede freigegebene Zeile wird ausgegeben und der Link-Pointer neu eingerichtet. Zum Schluß richtet Uncover noch die Basic-Zeiger korrekt ein.</p>
+
+        <address class="author">(G. Stumpenhausen/og)</address>
+
+        <figure>
+            <pre data-filename="uncover v3.0.prg" data-name="Uncover" data-mse=mse1></pre>
+            <figcaption>Listing 2. Entfernt den Schutz von HIDE und SECURE: »UNCOVER«</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="uncover v3.0.prg" data-name="Uncover"></div>
+        <div class="binary_download" data-filename="uncover.src.prg" data-name="Uncover (Quelltext)"></div>
+
+        <h2>Sortieren mit Doublebubble</h2>
+
+        <p>Hier etwas Neues zum Thema Sortieren. Die Sortierroutine nennt sich »Doublebubble«. Warum, das werden Sie gleich sehen. Diese Routine eignet sich besonders zum Sortieren von einem bereits teilweise vorsortiertem Feld. Dabei bewegen sich die »Bubbles« abwechseln aufwärts und abwärts. Die Vorteile:<br>Nehmen wir an, wir hätten ein Feld, das so aussieht:<br><b>9</b> 1 2 3 5 6 4 7 8<br>Bubblesort sortiert so: (Beachten Sie die 9!)<br>1 <b>9</b> 2 3 4 5 6 7 8<br>1 2 <b>9</b> 3 4 5 6 7 8<br>1 2 3 <b>9</b> 4 5 6 7 8<br>1 2 3 4 <b>9</b> 5 6 7 8<br>1 2 3 4 5 <b>9</b> 6 7 8<br>1 2 3 4 5 6 <b>9</b> 7 8<br>1 2 3 4 5 6 7 <b>9</b> 8<br>1 2 3 4 5 6 7 8 <b>9</b></p>
+
+        <p>Es braucht also 8 Durchläufe, nur weil das ganze Feld über das eine Falsche »drübergehievt« werden muß.<br>Und hier Doublebubble:<br>Zu Beginn:<br><b>9</b> 1 2 3 5 6 4 7 8<br>Nach dem ersten Durchlauf:<br>1 2 3 4 5 6 7 8 <b>9</b><br>Nun aber zum Aufbau:</p>
+
+        <p>Nehmen wir an, die Daten (numerisch) befinden sich im Feld A () mit der Dimension AN. Z soll als Zwischenspeicher beim Vertauschen dienen, FLAG soll signalisieren, ob ein Tausch stattgefunden hat oder nicht.<br>1. Teil:</p>
+
+        <p>Bubblesort wie gewohnt, abfsteigend sortiert, das heißt die kleinen Blasen steigen auf.</p>
+
+        <pre><code>1000 FOR N=AN TO 2 STEP -1
+1010 IF A(N)&lt;A(N-1) THEN Z=A(N):A(N)=A(N-1):A(N-1)=Z:FLAG=1
+1020 NEXT
+</code></pre>
+
+
+        <p>Weiter geht's umgekehrt, das heißt: aufsteigend sortierend, nur daß die großen Blasen abwärts sinken.</p>
+
+        <pre><code>1030 FOR N=1 TO AN-1
+1040 IF A(N)&gt;A(N+1) THEN Z=A(N):A(N)=A(N+1):A(N+1)=Z:FLAG=1
+1050 NEXT
+</code></pre>
+
+        <p>Die letzte Zeile schließlich lautet:</p>
+
+        <pre><code>1060 IF FL THEN FL=0:GOTO 1000
+</code></pre>
+
+        <p>Das war's auch schon, in vorsortierten Feldern dürfte sich kaum eine ebenso kurze und schnelle Methode finden.</p>
+
+        <address class="author">(Ernst Kofler/og)</address>
+
+        <h2>BOOT-GENERATOR</h2>
+
+        <p>Häufig möchte man beim Programmieren in Basic auf die Befehle einer Erweiterung zurückgreifen (zum Beispiel Hypra-Basic). Bei der Benutzung des fertigen Programms ist aber die Arbeitsfolge — Erweiterung laden und starten, eigenes Programm laden und starten — umständlich und fehlerträchtig. Es kann sogar passieren, daß man bei dem großen Angebot an Erweiterungen allein in der 64'er vergißt, welches Programm welche Erweiterung benötigt. Ideal wäre ein Lader, der diese Arbeit übernimmt. Da die Erweiterungen nach dem Start mit eigenem Reset in den Direktmodus springen, kann man weitere Aktionen nicht im Voraus veranlassen. Der Tastaturpuffer bleibt zwar nach dem Starten der meisten Erweiterungen erhalten, ist aber zu kurz, um den kompletten Nachlade- und Startbefehl aufzunehmen. Über ihn kann aber ein Maschinenprogramm gestartet werden, das vorher in einem geschützten Bereich abgelegt wurde. Das vorgestellte Programm ist ein Programmgenerator, der einen Basic-Lader erzeugt, der alle diese Arbeiten übernimmt (Listing 3).</p>
+
+        <h3>Programmbedienung</h3>
+
+        <ol>
+            <li>»BOOT-GENERATOR« laden und starten</li>
+            <li>Name des 1. Programms (der Erweiterung) eingeben</li>
+            <li>Name des 2. Programms (der eigenen Anwendung) eingeben</li>
+            <li>Startadresse eingeben.</li>
+        </ol>
+
+        <p>Hier wird ein Speicherbereich benötigt (die Länge wird angezeigt), der durch Laden und Starten der Erweiterung nicht überschrieben wird. Der Tastaturpuffer oder der Bereich ab $C000 bieten sich an. Im Zweifelsfall hilft Ausprobieren. Der Boot-Generator wird nun gelöscht und der Lader erzeugt. Zum Schluß wird ein SAVE-Befehl vorgeschlagen, der durch &lt;RETURN&gt; übernommen werden kann.</p>
+
+        <h3>Funktionsweise des Boot-Generators</h3>
+
+        <p>Nach Berechnung einiger variabler DATAs wird nach einem NEW-Befehl das Listing des Laders auf den Bildschirm geschrieben. Der Tastaturpuffer wird mit ASCII-Code 13 (=RETURN) geladen und der BOOT-GENERATOR endet. Durch Abarbeitung des Tastaturpuffers wird der BOOT-GENERATOR gelöscht und der Lader übernommen. Er kann nun gespeichert werden.</p>
+
+        <h3>Funktionsweise des Laders</h3>
+
+        <p>Nach dem Starten des Laders wird als erstes das Maschinenprogramm aus den DATAs gelesen und in den Speicher gePOKEt. Dann wird der SYS-Befehl in den Tastaturpuffer geschrieben. Schließlich wird das erste Programm geladen, wobei der BASIC-Teil des Laders überschrieben wird. Aufgrund des programmierten LOAD-Befehls wird die Erweiterung gestartet, das heißt aktiviert und springt in den Direktmodus. Darauf wird der Tastaturpuffer abgearbeitet, also das Maschinenprogramm gestartet. Dieses lädt nun das zweite Programm nach und startet es.</p>
+
+        <address class="author">(T. Nellessen/og)</address>
+
+        <figure>
+            <pre data-filename="boot-generator" data-name="Boot-Generator" data-checksummer="3"></pre>
+            <figcaption>Listing 3. Erst die Erweiterung, dann das Programm: Der Bootgenerator ist ein optimaler Lader</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="booter.src.prg" data-name="Booter (Quelltext)"></div>
+
+        <h2>Zahlenübergabe in Maschinensprache</h2>
+
+        <p>Nun ein kleiner Trick für Maschinensprache-Einsteiger: Sicher haben Sie schon öfters gelesen, daß man mit dem SYS-Befehl auch Zahlen an ein Maschinenprogramm übergeben kann (zum Beispiel SYS49152,2000,10).</p>
+
+        <p>Wie wird das gemacht? Es geht einfacher, als Sie vielleicht annehmen werden, da alle dafür benötigten Routinen im Betriebssystem schon vorhanden sind. Konkret: Wir benötigen eine Routine ab der Adresse 49152 ($C000), die zuerst einen 16-Bit-Wert (Zahlen zwischen 0 und 65535) und dann einen 8-Bit-Wert einliest (0 bis 255). Sie wird mit SYS49152,X,Y aufgerufen, wobei für X und Y die oben genannten Werte eingesetzt werden müssen. Sie können aber auch Variablen verwenden.</p>
+
+        <pre><code>JSR $0073               ;nächstes Zeichen (Komma) holen
+JSR $AD8A               ;holt numerischen Wert
+JSR $B7F7               ;diesen ins Adreßformat wandeln
+LDA $14                 ;hier steht jetzt das Lo-Byte
+STA $8000               ;merken
+LDA $15                 ;Hi-Byte der eingelesenen Zahl
+STA $8001               ;merken
+JSR $AEFD               ;auf Komma prüfen, sonst error
+JSR $B79E               ;Byte ins X-Register holen
+STX $8002               ;merken
+RTS
+</code></pre>
+
+
+        <p>Diese Routine können Sie an jede beliebige Stelle im Speicher setzen. Danach steht in den Adressen $8000 und $8001 die eingegebene Zahl im Lo-/Hi-Byte-Format. $8002 enthält die zweite Zahl.</p>
+
+        <address class="author">(tr)</address>
+
+        <h2>Sauberes Schriftbild</h2>
+
+        <p>Die Druckerroutine aus Ausgabe 5/86, Seite 75 läuft auch auf dem Seikosha GP 500 VC. Dazu müssen nur die Umlaute auf der Tastatur wie folgt geändert werden:<br>ä =chr$(60)<br>Ä =chr$(62)<br>ö =chr$(38)<br>Ö =chr$(173)<br>ü =chr$(64)<br>Ü =chr$(42)<br>ß =chr$(35)</p>
+
+        <address class="author">(F. Klein/og)</address>
+
+
+        <h2>Formatierte Zeilen</h2>
+
+        <p>Der folgende Einzeiler verändert den Editor des C 64 derart, daß Leerzeichen, die direkt nach einer Zeilennummer stehen, nicht ignoriert werden. Somit kann ein Basic-Listing noch während der Eingabe formatiert werden.</p>
+
+        <pre><code>FOR I=131 TO 128 STEP-1:POKEI,234:NEXT
+</code></pre>
+
+
+        <p>Nun sind nach einer Zeilennummer beliebig viele Leerzeichen erlaubt. Um das Programm zu starten, ist vor dem RUN ein SYS 58303 nötig, da das Programm sonst außer einem SYNTAX ERROR nichts mehr zustande bringt.</p>
+
+        <address class="author">(T. Brandt/og)</address>
+
+        <h2>Stabiles Parallelkabel für Speeddos</h2>
+
+        <p>Die parallele Datenübertragung bei Speeddos funktioniert oft nur mit einem Flachbandkabel, da dieses eine besonders niedrige kapazitive Kopplung aufweist. Dieses hat aber den Nachteil, daß es nicht besonders robust ist. Möchte man ein wesentlich stabileres, abgeschirmtes Rundkabel verwenden, müssen die Handshake-Leitungen (meist Pin 8 und B des User-Ports) mit ungefähr 220 pF gegen Masse abgeblockt werden.</p>
+
+        <address class="author">(D. Przynco/tr)</address>
+
+        <aside class="fehlerteufelchen" id="fehlerteufelchen">
+            <h2>Fehlerteufelchen</h2>
+
+            <p>Bei der Anpassung von »Exos« ist vor dem Speichern noch ein POKE-Befehl erforderlich. Es ist unbedingt darauf zu achten, daß bei der Erstellung einer RAM-Version folgende Schritte eingehalten werden:<br>
+            Erweiterung laden und starten<br>
+            »EXOS-MSE« laden<br>
+            NEW &lt;RETURN&gt;<br>
+            1986 SYS4471 &lt;RETURN&gt;<br>
+            POKE 4471,32 &lt;RETURN&gt;<br>
+            POKE45,190:POKE46,17:<br>
+            SAVE "NEXOS",8 &lt;RETURN&gt;<br>
+            (Berichtigung aus Ausgabe 5/1987, Seite 74)</p>
+
+            <p>Das Listing 2 »Uncover« wird nicht wie angegeben mit SYS 49152 sondern mit SYS 49664 gestartet. Folglich ist im Einzeiler der Befehl »PEEK(49152+I)« durch »PEEK(49664+I)« zu ersetzen. (Berichtigung aus Ausgabe 6/1987, Seite 88)</p>
+
+            <!-- Disk-Version bereits korrigiert -->
+            <!-- 64'er 5/1987 -->
+            <!-- 64'er 6/1987 -->
+        </aside>
+    </article>
+</body>
+
+</html>

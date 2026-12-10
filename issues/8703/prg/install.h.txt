@@ -1,0 +1,92 @@
+
+
+;install.h.prg ==0801==
+    0 ifa=0thena=1:load"data",8,1
+    1 poke56,25:poke55,0:clr:poke53281,14:dimn$(9),a(9),i(1):open15,8,15
+    2 c=7162:d=12522:u=48:print"{clr}{ensh}{swlc}{dish}{blu}*** HEUREKA-Sprint Installation Tool ***";
+    3 print"Martin Pfost  (c) 1986 Heureka Teachware{down}Fertiginstallationen"
+    4 print"====================":print"1- ein File installieren":poke53280,14
+    5 print"2- mehrere Files installieren":print"{down}Einzeloperationen"
+    6 print"==================":print"3- Diskette initialisieren"
+    7 print"4- File schreiben":print"5- File loeschen"
+    8 print"6- File wiederherstellen":print"{down}{down}7- Directory":print"{down}8- Ende"
+    9 input"{down}{down}Ihre Wahl : ";o:ifo<1oro>8then2
+   10 onogosub11,12,21,34,68,68,87,67:print"{down}{down}<Taste>":gosub80:goto2
+   11 gosub58:gosub25:a=0:goto35
+   12 input"{clr}Zahl der Files ";n:ifn<2orn>9thenreturn
+   13 gosub59:a(0)=1618:o(0)=1:i=0:gosub25:u=50:fori=1ton+1
+   14 ifi>nthenn$=chr$(13)+chr$(13)+"Ihre Wahl : "+chr$(0):goto18
+   15 a=1:gosub35:a=d+8*i:pokea,peek(250):pokea+1,peek(251):pokea+2,i(0)
+   16 pokea+3,i(1):a=a+4:w=a(i):gosub84:pokea+2,64*o(i)
+   17 n$=left$(right$(str$(i),1)+"{rght}"+n$(i)+"{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}",20)
+   18 forj=1tolen(n$):poked-13+8*n+20*i+j,asc(mid$(n$,j,1)):next:next
+   19 print"Das Menuefile wird generiert.":poked+7,n:u=48:fori=0to240
+   20 poke12288+i,peek(8576+i):next:a=174:w=d+23+28*n:gosub84:a=0:goto39
+   21 print"{clr}Startadresse der Laderoutine ?":print"Nur High-Byte angeben!"
+   22 input"Adresse ";h:ifh<6orh>206or(h>154andh<192)then21
+   23 i=0:gosub43:print"{clr}High-Byte der Laderoutineadresse:";h:gosub52
+   24 input"{down}Alles Ok (j/n)";a$:ifa$<>"j"thenreturn
+   25 print"{clr}Legen Sie jetzt eine formatierte leere"
+   26 print"Diskette (die Zieldiskette) ein!{down}":gosub80:print"Einen Moment";
+   27 print#15,"i":print#15,"m-r{rvon}"+chr$(0)+"{CTRL-B}";:forj=0to1:get#15,a$
+   28 i(j)=asc(a$+chr$(0)):pokec+j,i(j):next:poke6514,h:poke6528,h:a=c+2:w=a(i)
+   29 gosub84:pokec+4,64*o(i):sys8835:open2,8,2,"#"
+   30 restore:forj=1to10:readw,l,t,s:w=6400+w:ift=18thenprint#15,"u1 2 0 18 1"
+   31 gosub81:print".";:ift<>18thenprint#15,"b-a:0";t;s:gosub81
+   32 print#15,"b-p 2 0":a=174:gosub84:poke172,l:sys8838:print#15,"u2 2 0";t;s
+   33 gosub81:next:close 2:print:print"Die Diskette ist initialisiert.":return
+   34 n=1:x=1:gosub60:input"{down}Autoboot-File (j/n) ";a$:a=1+(a$="j")
+   35 print"{down}Disk mit '";n$(i);"' einlegen!":gosub80:open1,8,0,n$(i):gosub81
+   36 print"Das File wird gelesen.":poke174,0:poke175,u:sys8841:close1:gosub81
+   37 ifpeek(175)=0thenprint"File zu lang!":goto83
+   38 print"{down}Zieldiskette einlegen!":gosub80
+   39 open2,8,2,"#":gosub81:print#15,"u1 2 0 18 0":print#15,"b-p 2 69":get#2,a$
+   40 ifa=0and(asc(a$+chr$(0))and64)=0thenprint"Autobootfile existiert!":goto83
+   41 poke172,0:poke173,u:poke252,a:sys8844:close2:ifpeek(253)then83
+   42 print:print"File geschrieben.":return
+   43 print"{clr}Startbefehl (r- Run,s- Sys){down}":input"Befehl (r/s) ";a$
+   44 ifa$="r"thena(i)=256*h+82:goto47
+   45 ifa$<>"s"then43
+   46 input"Startadresse des Programms ";a(i)
+   47 print"{clr}Operation nach Laden des Bootfiles"
+   48 print" 1- sofort Bootfile starten":print" 2- Ladesystem disaktivieren"
+   49 print" 3- wie 2, zusaetzlich auf Floppy warten";
+   50 input"Operation (1,2,3) ";o(i):ifo(i)<1oro(i)>3then47
+   51 return
+   52 print"{down}Startbefehl ";:ifa(i)=256*h+82thenprint"RUN":goto54
+   53 print "SYS";a(i)
+   54 print"{down}Nach Laden des Bootfiles:":ifo(i)=1thenprint"Bootfile sofort starten"
+   55 ifo(i)>1thenprint"Ladesystem disaktivieren";:ifo(i)=2thenprint
+   56 ifo(i)=3thenprint" und auf Floppy":print"warten"
+   57 return
+   58 n=1
+   59 x=0:h=6
+   60 fori=1ton
+   61 print"{clr}Filename ($- Directory) ?{down}":print"File";i;:inputn$
+   62 ifn$="$"thengosub87:gosub80:goto 61
+   63 n$(i)=left$(n$,16):ifxthen66
+   64 gosub43:print"{clr}File";i;": ";n$(i):gosub52:input"{down}{down}Alles Ok (j/n)";a$
+   65 ifa$<>"j"then61
+   66 next:i=n:return
+   67 close15:end
+   68 n$="loeschen":ifo=6thenn$="wiederherstellen"
+   69 print"{clr}*** File ";n$;"{down}{down}":n=0:input"Starttrack  =";t:input"Startsektor =";s
+   70 input"{down}Alles Ok (j/n) ";a$:ifa$<>"j"thenreturn
+   71 print"{down}{down}Legen Sie die Diskette mit dem zu":printn$;"den File ein!{down}":gosub80
+   72 open2,8,2,"#"
+   73 print "{up}                   ":n=n+1:print"{up}Block";n;"  ";t;s
+   74 print#15,"u1 2 0";t;s:gosub81:print#15,"b-"+chr$(70+(o>5)*5)+":0 ";t;s
+   75 gosub81:get#2,a$,n$:print#15,"b-p 2 255":get#2,e$:a=int(asc(a$+chr$(0))/16)
+   76 x=asc(a$+chr$(0))and15:j=asc(e$+chr$(0))and15:i=int(asc(n$+chr$(0))/16)
+   77 ifi>7then83
+   78 i=16*(iand2)+4*(iand4):t=i+a:s=16*(jand1)+x:if(jand8)=0then73
+   79 close2:print"{down}{down}Fertig.":return
+   80 poke198,0:wait198,1:poke198,0:return
+   81 input#15,e,e$,f,g:ife=0thenreturn
+   82 print"{down}Disk-Fehler !":printe;e$;f;g
+   83 gosub80:goto1
+   84 f=int(w/256):g=w-256*f:pokea,g:pokea+1,f:return
+   85 data0,224,17,12,256,0,17,18,512,0,17,7,768,128,17,11,896,0,17,17
+   86 data1152,0,17,2,1408,0,17,8,1664,0,17,14,1920,0,17,20,224,32,18,1
+   87 open1,8,0,"$":gosub81:sys8832:close1:return
+
