@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Assemblerunterstützte Basic-Programmierung (Teil 1)</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Said Baloui, bj">
+    <meta name="64er.issue" content="4/87">
+    <meta name="64er.pages" content="128-132">
+    <meta name="64er.head1" content="Kurs">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Kurse">
+    <meta name="64er.toc_title" content="Neuer Kurs: Assemblerunterstützte Basic-Programmierung (Teil 1)">
+    <meta name="64er.index_title" content="Assemblerunterstützte Basic-Programmierung (Teil 1)">
+    <meta name="64er.index_category" content="Kurse/Grundlagen|Programmieren">
+    <meta name="64er.id" content="asm-basic">
+</head>
+
+<body>
+    <article>
+        <h1>Assemblerunterstützte Basic-Programmierung (Teil 1)</h1>
+        <p class="intro">Kennen — und beherrschen — Sie Assembler? Erstellen Sie komplexe Programme (Textverarbeitung, Dateiverwaltung, Vokabeltrainer etc.) trotzdem in reinem Basic, da Sie nicht wissen, wie Sie beide Welten — Basic und Assembler — verbinden? Wenn ja, hilft Ihnen dieser Kurs bestimmt weiter.</p>
+
+        <p>Wie viele meiner Bekannten mußte ich die Erfahrung machen, daß reine Assembler-Kenntnisse zwar ganz nett sind, in der Praxis jedoch nicht ausreichend. Wenn Sie nicht ein ganz großer »Assembler-Freak« sind, schreiben Sie umfangreiche Programme bestimmt in Basic (wenn Sie riesige Datei- oder Textverwaltungen komplett in Maschinensprache programmieren, werden Sie diesen Kurs kaum benötigen) und ärgern sich hinterher:</p>
+
+        <p>— Die Eingaben sind nicht professionell, da der Basic-Befehl INPUT eine »kleine Katastrophe« ist. Der Benutzer kann den Bildschirm löschen, Kommata und verschiedene andere Sonderzeichen dürfen nicht eingegeben werden und so weiter. Ein Ersatz für INPUT muß geschaffen werden.</p>
+
+        <p>— Wenn das Basic-Programm mehrere tausend Strings sortiert, empfiehlt es sich, in der Zwischenzeit einen kleinen Spaziergang zu unternehmen oder ins Kino zu gehen.</p>
+
+        <p>— Gleiches gilt für »Suchroutinen« in Basic. Angenommen, Ihre Dateiverwaltung oder der Vokabeltrainer speichert Datensätze beziehungsweise Vokabeln in einem Stringarray. Dieses Stringarray wird nun in Basic String für String nach einer Zeichenkette wie »MAIER« oder »VISITOR« durchsucht. Probieren Sie einmal aus, wie lange das Programm im Durchschnitt bei 500 oder mehr Strings benötigt. Das Ergebnis ist frustrierend.</p>
+
+        <p>Daraus folgt, daß es sinnvoll wäre, seine Assemblerkenntnisse anzuwenden und zumindest zeitkritische Programmteile durch kleine Assembler-Routinen zu ersetzen. Das Problem bei diesen Routinen ist meist die »Parameterübergabe«. Wie kann ein Basic-Programm Parameter an ein Assembler-Programm übergeben, etwa den Namen eines zu sortierenden Stringarrays? Und vor allem: Wie werden Parameter zurückübergeben? Wie teilt die »Assembler-Suchroutine«, die ein Stringarray nach einer bestimmten Zeichenkette durchsuchen soll, dem Basic-Programm das Ergebnis der Suche mit (zum Beispiel den Index einer Arrayvariablen)?</p>
+
+        <p>Oft lassen sich derartige »Übergabeprobleme« mit mehr oder weniger eleganten Tricks lösen, meist unter Verwendung von PEEK und POKE. Der übliche Trick: Numerische Parameter »POKEt« das Basic-Programm in eine Speicherzelle, die vom Assembler-Programm gelesen wird. Das Assembler-Programm wiederum legt Ergebnisse in einer Speicherzelle ab, auf die das Basic-Programm mit PEEK zugreift.</p>
+
+        <p>Diese Methode ist leider nur eingeschränkt anwendbar. Betrachten wir die angesprochene Suchroutine. Das Basic-Programm übergibt ein »Suchkriterium«, zum Beispiel einen Namen wie »MAIER« und den Namen eines Stringarrays, sagen wir »A$(1)«. Die Assembler-Routine soll dieses Array blitzschnell String für String absuchen, bis die Zeichenkette »MAIER« entdeckt wird. Diese Aufgabe enthält mehrere Probleme, die bei der Zusammenarbeit von Basic und Assembler immer wieder auftreten:</p>
+
+        <ol>
+            <li>Da die Übergabeparameter nicht-numerisch sind, scheidet hier normalerweise der »harte Weg« mittels PEEK und POKE aus. Wie also können Zeichenketten oder Variablennamen übergeben werden?</li>
+            <li>Die Assembler-Routine soll ein Stringarray durchsuchen. Wo befinden sich die zugehörigen Strings, in welchem Speicherbereich?</li>
+        </ol>
+
+        <p>Ein weiteres Problem: Angenommen, Sie schreiben eine »Eingabe-Routine«, einen Ersatz für den äußerst mangelhaften INPUT-Befehl. Mit soliden Assembler-Kenntnissen ist das Schreiben eines solchen Programmes mit Abfragen der Tastatur, der Cursor-Bewegungen und dem Editieren mit &lt;DEL&gt; und &lt;INST&gt; — kein Problem. Kritisch wird es dagegen erst, wenn der Benutzer die Eingabe mit &lt;RETURN&gt; beendet. Das Assembler-Programm soll die eingegebene Zeichenkette nun an das aufrufende Basic-Programm zurückgeben.</p>
+
+        <p>Natürlich ist auch dieses Problem mit Tricks lösbar: Die Assembler-Routine legt die Zeichen in einem bestimmten Speicherbereich (zum Beispiel ab 829 (= $033D) ab, übergibt in 828 (=$033C) die Länge der Eingabe, und das Basic-Programm liest Zeichen für Zeichen mit PEEK ein. Ein Beispiel für diese Technik finden Sie in Listing 1.</p>
+
+        <figure>
+            <pre>100 EL=PEEK(828):REM EINGABELAENGE
+110 FOR I=829 TO 829+EL-1
+120 : A$=A$+CHR$(PEEK(I))
+130 NEXT</pre>
+            <figcaption>Listing 1. Beispiel für eine Parameterübergabe durch den PEEK-Befehl</figcaption>
+        </figure>
+
+        <p>Den Geschwindigkeitsvorteil der Assembler-Routine vergessen Sie am besten bei dieser »Lösung«. Stellen Sie sich eine Eingabe mit einer Länge von 200 Zeichen vor, die das Basic-Programm in der FOR-NEXT-Schleife lesen soll!</p>
+
+        <p>Viel eleganter wäre es, auf gleiche Weise wie beim INPUT-Befehl die Zeichenkette als Stringvariable zu übergeben (INPUT A$). Aber: Wissen Sie, wie von Assembler aus ein Basic-String angelegt wird? Wenn ja, benötigen Sie diesen Kurs nicht unbedingt. Wenn nein, dürfen Sie weiterlesen und sich darauf freuen, Ihre Assembler-Kenntnisse in Kürze auch in »gemischten« Programmen anwenden zu können.</p>
+
+        <p>Für eine reibungslose Zusammenarbeit zwischen Basic und Assembler benötigen wir weitaus mehr als »reine« Assembler-Kenntnisse. Für die angesprochenen Probleme, die Übergabe von Parametern und das Anlegen von Variablen, steht uns ein sehr effektives Hilfsmittel zur Verfügung, der Basic-Interpreter. Alle geschilderten Probleme treffen ja gleichermaßen auf den Interpreter zu, wenn er ein Basic-Programm bearbeitet. Er muß Parameter einlesen und Variablen anlegen. Der Interpreter enthält somit zwangsläufig alle von uns benötigten Routinen. Dieser Kurs wird sich vorwiegend mit dem gezielten Einsatz der für uns interessantesten Interpreter-Routinen beschäftigen.</p>
+
+        <p>In den einzelnen Folgen werden wir Schritt für Schritt die »Geheimnisse« des Basic-Interpreters entschlüsseln, die Art und Weise, wie er den Basic-Text liest und Variablen behandelt.</p>
+
+        <p>Um »Praxisnähe« zu vermitteln, wird in jeder Folge eine andere Assembler-Routine entwickelt. Die ersten Folgen sind vielleicht noch ein wenig »trocken«. Bevor wir uns jedoch an größere Programmprojekte wagen, benötigen Sie einiges an Grundlagenwissen über die verschiedenen Interpreter-Routinen.</p>
+
+        <p>Um Ihnen einen Vorgeschmack zu geben: In dieser Folge wird eine recht flexible Routine entwickelt, mit der ein beliebiger Bildschirmausschnitt auf verschiedene Weise behandelt werden kann. Der Ausschnitt kann invertiert oder normalisiert werden, er kann durch geringfügige Programmänderungen in einen »Pufferbereich« kopiert und wieder daraus zurückgeholt werden, um dadurch das sogenannte »Windowing« (diesen »Modetrend« kennen Sie sicher) zu ermöglichen.</p>
+
+        <p>Diesem Einstieg folgen anspruchsvollere Routinen. Gemeinsam ist allen Routinen, daß sie immer wieder in den verschiedensten Basic-Programmen benötigt werden. Geplant sind unter anderem folgende Routinen:</p>
+
+        <p>— Eine sehr komfortable Eingabe-Routine, die den INPUT-Befehl mit all seinen Schwächen ersetzt.</p>
+
+        <p>— Ein Assembler-Unterprogramm, das einen beliebigen String von Kassette oder Diskette einliest und den ebenfalls überarbeitenswerten INPUT #-Befehl (Fehler beim Lesen verschiedener Sonderzeichen; maximale Stringlänge von 88 Zeichen) ersetzt.</p>
+
+        <p>— Eine Routine, die blitzschnell Teile beliebiger Stringarrays ausgibt und sehr effektiv zum Durchblättern von Listen (Adressen, Vokabeln etc.) verwendet werden kann.</p>
+
+        <p>— Ein Assembler-Suchprogramm, das ein Stringarray nach einer beliebigen Zeichenkette durchsucht (»MAIER« oder »MA*«).</p>
+
+        <p>— Ein »Paket« verschiedener Routinen, die zusammengenommen die Verwaltung von »Pull-Down-Menüs« gestatten, aber auch unabhängig voneinander für andere Zwecke eingesetzt werden können.</p>
+
+        <p>Die Planung ist jedoch nicht starr festgelegt. In künftigen Folgen — vielleicht einer Fortsetzung des Kurses? — können häufig wiederkehrende Leserwünsche berücksichtigt werden, wenn sie zum Thema passen.</p>
+
+        <p>Alle Programme werden in zwei sehr unterschiedlichen Formen vorgestellt:</p>
+
+        <ol>
+            <li>Innerhalb des Textes wird das jeweilige Programm anhand des Sourcecodes beschrieben. Als Assembler wird in allen Fällen Hypra-Ass verwendet.</li>
+            <li>Der Sourcecode bietet Ihnen die Möglichkeit, die vorgestellten Routinen nach Ihren Wünschen zu ändern oder zu erweitern. Wenn Sie auf diese Möglichkeit verzichten wollen, bietet es sich an, das MSE-Listing der betreffenden Routine einzugeben. Das MSE-Listing besitzt den Vorteil der leichteren Eingabe (Eingabefehler sind nahezu ausgeschlossen).</li>
+        </ol>
+
+
+        <p>Nach Abschluß des Kurses besitzen Sie ein »Programmpaket«, das in jedem Basic-Programm sehr effektiv einzusetzen ist. Zugegeben, manche dieser Routinen können Sie sich auch mühsam aus einem Berg von Zeitschriften und Büchern »zusammenklauben«. Nur wissen Sie danach immer noch nicht, wie Sie ein speziell in Ihrem Programm auftretendes Problem lösen können, das die Übergabe von Parametern oder das Anlegen eines Strings erfordert. Genau dieses Wissen soll Ihnen der Kurs vermitteln.</p>
+
+        <p>Eine »Warnung« vorweg: Der Kurs ist recht anspruchsvoll und wird einiges an Mitarbeit von Ihnen erfordern. Da die Anzahl der Folgen beschränkt und die geplanten Projekte ziemlich umfangreich sind, ist es unmöglich, jeden einzelnen Befehl der vorgestellten Programme zu erläutern. Ich werde mich daher auf die Erklärung der grundlegenden Arbeitsweise beschränken müssen.</p>
+
+        <p>Ich setze also voraus, daß Sie über solide Assembler-Kenntnisse verfügen und in der Lage sind, die — gut dokumentierten — Source-Listings selbständig zu »verdauen«. Sehr nützlich ist es, wenn Sie bereits mit grundlegenden Betriebssystemroutinen wie BSOUT und GETIN vertraut sind, die wir immer wieder benötigen werden.</p>
+
+        <p>Der Kurs bezieht sich vorwiegend auf den C 64, ist jedoch auch für Besitzer eines C 16, C 116, Plus/4 oder C 128 nützlich. Bei diesen Computern ergeben sich folgende Unterschiede zum C 64:</p>
+
+        <p>— Die Adressen der verwendeten Routinen des Basic-Interpreters.</p>
+
+        <p>— Eigenheiten der Speicherverwaltung wie zum Beispiel das Bankswitching beim C 128.</p>
+
+        <p>— Eine leicht unterschiedliche Stringverwaltung.</p>
+
+        <p>Glücklicherweise existieren mehrere Artikel in der 64'er und verschiedenen Sonderheften, die auf diese Unterschiede eingehen und die Umsetzung des »Lehrstoffes« ermöglichen. Für alle Besitzer eines der genannten Computer daher folgende Literaturhinweise:</p>
+
+        <h3>C 128</h3>
+
+        <p>Sonderheft 1/1986, »Der Basic-Interpreter des C 128« und »Tips &amp; Tricks zum C 128«</p>
+
+        <p>64'er, Ausgabe Mai 1986, »Tips und Tricks zum C 128«</p>
+
+        <h3>C 16, C 116 und Plus/4</h3>
+
+        <p>Sonderheft 3/1986, »Maschinensprache mit dem C 16« und »Den C 16 und VC 20 durchschaut«</p>
+
+        <p>Sonderheft 8/1986, »Dateiverwaltung auf dem C 16 in Maschinensprache«</p>
+
+        <h2>Der Basic-Text</h2>
+
+        <p>In der Zeropage befindet sich ein Zeiger (in $2B/$2C), der auf den Beginn des Basic-Textes weist. An der betreffenden Adresse befindet sich das Low-Byte des ersten Linkzeigers.</p>
+
+        <p>Vor jeder Programmzeile befinden sich zwei »Link-Bytes«, die die Verbindung zur nächsten Programmzeile herstellen. Die Link-Bytes enthalten die Adresse (Low-Byte/High-Byte) der nächsten Programmzeile. Anhand dieser Zeiger »hangelt« sich der Interpreter bei der Suche nach einer bestimmten Zeilennummer (etwa »GOTO 1230«) durch den Basic-Text. Den Link-Bytes folgt — ebenfalls zwei Byte lang — die eigentliche Zeilennummer. Das Ende einer Programmzeile erkennt der Interpreter an dem Byte $00.</p>
+
+        <p>Der Zeilennummer folgt der eigentliche Basic-Text. Befehle wie PRINT oder INPUT werden mit einem Byte verschlüsselt, dem sogenannten »Token«. Der übrige Programmtext wird Byte für Byte in ASCII-Form abgelegt. Das Ende des gesamten Programms wird durch die Bytefolge $00 $00 gekennzeichnet, zusätzlich noch die »normale« Kennung $00 als Kennung des Endes einer Basic-Zeile.</p>
+
+        <h2>CHRGET und CHRGOT</h2>
+
+        <p>Der Interpreter besitzt zwei grundlegende Systemunterprogramme zur Bearbeitung des Basic-Textes, CHRGET ($0073) und CHRGOT ($0079). Beide Routinen werden nach dem Einschalten des Computers aus dem ROM ins RAM kopiert. Auf die Funktionsweise von CHRGET und CHRGOT wurde an verschiedenen Stellen ausführlich eingegangen (64'er-Kurs »Memory-Map mit Wandervorschlägen«; 64'er-Kurs »Assembler ist keine Alchimie«), so daß ich mich an dieser Stelle auf eine Kurzdarstellung beschränke.</p>
+
+        <p>Der Interpreter merkt sich in den Speicherzellen $7A/$7B das gerade behandelte Zeichen des Basic-Textes. $7A/$7B enthält die Adresse dieses Zeichens und wird auch »Text-Pointer« genannt. CHRGET erhöht (inkrementiert) diesen Zeiger (der anschließend auf das nächste Zeichen weist), liest das Zeichen an der neuen Adresse ein und übergibt es im Akku. CHRGOT arbeitet ähnlich, jedoch ohne den Text-Pointer zu inkrementieren. CHRGOT liest daher nicht das nächste, sondern das aktuelle Zeichen ein.</p>
+
+        <p>Mit CHRGET und CHRGOT können wir bereits Parameter unmittelbar aus dem Basic-Text einlesen, jedoch nur mit erheblichem Aufwand, wie unser erstes Programmprojekt zeigen wird.</p>
+
+        <p>Wir erstellen eine Routine, die einen beliebigen rechteckigen Bildschirmausschnitt invertiert oder aber normalisiert. Eine solche Routine kann vielfältig verwendet werden, zum Hervorheben bestimmter Texte oder zum Steuern eines »Riesen-Cursors« (so breit wie ein kompletter Menüpunkt) in einem Pull-Down-Menü.</p>
+
+        <p>Das Problem: Der Routine müssen verschiedene Parameter übergeben werden, um den Ausschnitt festzulegen und zu bestimmen, ob invertiert oder normalisiert werden soll. Mein Vorschlag für den Aufruf der Routine:<br>SYS (STARTADRESSE),(SPALTE),(ZEILE),(BREITE),(LÄNGE)[,(FLAG)]</p>
+
+        <p>— SPALTE/ZEILE = Koordinaten der oberen linken Ecke des Rechtecks.</p>
+
+        <p>— BREITE/LÄNGE = Breite des Rechtecks in Spalten und Länge in Zeilen.</p>
+
+        <p>— FLAG = Optionaler Parameter (daher in eckige Klammern gesetzt) mit einem beliebigen Wert zwischen eins und 255. Wird er nicht angegeben, soll der Ausschnitt normalisiert (Beispiel: SYS 49152,1,1,3,5), ansonsten invertiert (Beispiel: SYS 49152,1,1,3,5,1) werden.</p>
+
+        <p>Die Aufgabenstellung ist klar: Unsere Routine muß nach dem Aufruf mit SYS 52992 (sie beginnt ab Adresse $CF00) mit CHRGET das nächste Zeichen — das zur Trennung der Parameter verwendete Komma — und den darauffolgenden Parameter SPALTE einlesen.</p>
+
+        <p>Ein wenig problematisch ist leider, daß wir nicht wissen, ob die Spaltennummer ein- (1..9) oder zweistellig (10..40) ist. Außerdem sind unsere numerischen Parameter in ASCII-Form im Basic-Text abgelegt und müssen somit nach dem Einlesen von uns umgewandelt werden. Wie schön wäre es, wenn es ein Unterprogramm im Interpreter gäbe, das aus dem Basic-Text eine Zahl einlesen kann.</p>
+
+        <p>Natürlich gibt es eine solche Routine — der Basic-Interpreter steht ja selbst ständig vor diesem Problem. Die Routine heißt GETBYT ($B79E). GETBYT wird mit JSR $B79E aufgerufen und arbeitet folgendermaßen:</p>
+
+        <p>— GETBYT ruft seinerseits eine Interpreter-Routine namens FRMNUM ($AD8A) auf. FRMNUM wertet einen beliebigen numerischen Ausdruck im Basic-Text aus (der ab jenem Zeichen beginnt, auf das der Textpointer momentan weist), unabhängig davon, ob in diesem Ausdruck ausschließlich Konstanten (SYS 52992,2 oder SYS 52992,2+3*4) oder auch Variablen verwendet werden (SYS 52992,A oder SYS 52992,A*2).</p>
+
+        <p>— FRMNUM liefert als Ergebnis eine Fließkommazahl, die im »Fließkomma-Akkumulator« (FAC) abgelegt wird.</p>
+
+        <p>— Die Routine GETBYT ruft anschließend eine weitere Routine auf, die diese Fließkommazahl in eine Integerzahl umwandelt.</p>
+
+        <p>— Kann die Integerzahl nicht mit einem Byte dargestellt werden (> 255), gibt GETBYT die Fehlermeldung »Illegal Quantity Error in ...« aus, ansonsten wird der Ein-Byte-Wert dem aufrufenden Programm im X-Register übergeben.</p>
+
+        <p>Mit GETBYT können wir daher beliebige (ganzzahlige) numerische Parameter zwischen null und 255 aus dem Basic-Text einlesen, wobei das Basic-Programm beim Aufruf sowohl Konstanten als auch Variablen verwenden darf.</p>
+
+        <p>In Listing 2 ist eine einfache Methode zu sehen, die wir aber nicht benutzen wollen. Wir verwenden eine weitere Routine des Interpreters, CHKKOM ($AEFD), die genau diese Aufgabe für uns übernimmt. CHKKOM liest das aktuelle Zeichen ein und vergleicht es mit »,«. Bei Übereinstimmung wird der Textpointer mit CHRGET erhöht — er weist nun auf das dem Komma folgende Zeichen — und zum aufrufenden Programm zurückgekehrt.</p>
+
+        <figure>
+            <pre>JSR CHRGET ;NÄCHSTES ZEICHEN LESEN
+CMP #","    ;AUF KOMMA TESTEN
+BNE FEHLER ;WENN KEIN KOMMA: FEHLERHAFTER AUFRUF</pre>
+            <figcaption>Listing 2. Der erste Umgang mit der CHRGET-Routine</figcaption>
+        </figure>
+
+        <p>Stellt CHKKOM keine Übereinstimmung fest, wird zur »Fehlerroutine« des Interpreters verzweigt, ein »Syntax Error in ...« ausgegeben, und wir landen wie bei fast allen Fehlermeldungen im Direktmodus.</p>
+
+        <p>Sie sehen, meist ist es völlig ausreichend, die »grundlegenden« Routinen CHRGET und CHRGOT zu verwenden. Doch wozu das Rad nochmals erfinden, wenn wir die Lösung im ROM schon vorfinden? Wir verwenden also »höhere« Routinen, die genau auf unser jeweiliges Problem zugeschnitten sind und sogar die zur Absicherung gegen Fehlbedienung (falsche Syntax beim Aufruf) notwendige Überprüfungen vornehmen.</p>
+
+        <p>Mit diesem Rüstzeug versehen können wir nun endlich mit der eigentlichen Programmierung beginnen.</p>
+
+        <p>In Listing 3 legen wir dazu den Grundstock.</p>
+
+        <figure>
+            <pre>100     -.BA $CF00          ;PROGRAMMSTART: $CF00=52992
+110     -.EQ CHRGOT  = $0079 ;AKTUELLES ZEICHEN HOLEN
+120     -.EQ CHKKOM  = $AEFD ;KOMMA LESEN
+130     -.EQ GETBYT  = $B79E ;BYTE-WERT LESEN
+140     -.EQ TEXTPTR = $7A   ;POINTER AUF BASIC-TEXT
+150     -.EQ PLOT    = $FFF0 ;PLOT-ROUTINE
+160     -;
+170     -.EQ COLUMN  = $D3   ;CURSORSPALTE
+180     -.EQ LINEPTR = $D1   ;ZEIGER AUF CURSORZEILE
+190     -;
+200     -.EQ LAENGE  = $FA   ;RECHTECK-LAENGE
+210     -.EQ BREITE  = $FB   ;RECHTECK-BREITE
+220     -.EQ ZEILE   = $FC   ;OBERE LINKE ECKE: ZEILE
+230     -.EQ SPALTE  = $FD   ;OBERE LINKE ECKE: SPALTE
+240     -.EQ FLAG    = $FE   ;FLAG: 0 ODER 1..255
+250     -;
+260     -;*** PARAMETER EINLESEN ***
+270     -       LDY #$03       ;SCHLEIFENZAEHLER
+                                INITIALIS.
+280     -LESEN  TYA     ;Y-REGISTER AUF
+290     -       PHA     ;STACK RETTEN
+300     -       JSR CHKKOM      ;KOMMA LESEN
+310     -       JSR GETBYT      ;NUM.PARAMETER HOLEN
+320     -       PLA     ;ALTEN Y-INHALT
+330     -       TAY     ;VOM STACK HOLEN
+340     -       STX LAENGE,X    ;UND SPEICHERN
+350     -       DEY     ;FERTIG?
+360     -       BPL LESEN       ;WENN NEIN =&gt;LESEN
+370     -;</pre>
+            <figcaption>Listing 3. Die Basic-Parameter werden gelesen</figcaption>
+        </figure>
+
+        <p>Mit den Interpreter-Routinen CHKKOM und GETBYT ist das Einlesen der vier Parameter SPALTE, ZEILE, BREITE und LÄNGE sehr komfortabel. Wir können problemlos beliebig viele Parameter zwischen null und 255 in einer Schleife einlesen. Beachten Sie bitte, daß CHKKOM und GETBYT die Inhalte aller Register verändern! Daher wird der Schleifenzähler Y vor dem Aufruf dieser Routinen auf den Stack gerettet und anschließend der ursprüngliche Zustand des Y-Registers wiederhergestellt.</p>
+
+        <p>Merken Sie sich weiterhin bei der Verwendung von CHKKOM und GETBYT, daß der Text-Pointer nach dem Aufruf einer dieser Routinen auf das Zeichen hinter dem Komma (bei CHKKOM) beziehungsweise hinter dem numerischen Ausdruck (bei GETBYT) weist!</p>
+
+        <p>Der letzte, frei wählbare Parameter »FLAG« stellt uns vor größere Probleme. Wahlfrei bedeutet hier, daß diese Angabe möglich, aber nicht unbedingt erforderlich ist. Wird der Parameter nicht angegeben, normalisiert die Routine den angegebenen Ausschnitt, wird ein beliebiger Wert angegeben, soll der Ausschnitt invertiert werden.</p>
+
+        <h2>Flexible Parameter</h2>
+
+        <p>Angenommen, der Benutzer will einen Ausschnitt mit der oberen linken Ecke 1/1 (Spalte/Zeile), der Breite 10 (in Spalten) und der Länge 5 (in Zeilen) normalisieren. Der zugehörige Aufruf lautet:<br>SYS 52992,1,1,10,5</p>
+
+        <p>Um diesen Ausschnitt zu invertieren, wird der Parameter FLAG angegeben (beliebiger Wert zwischen null und 255).</p>
+
+        <p>Wir dürfen nun keinesfalls versuchen, mit CHKKOM ein den ersten Parametern eventuell folgendes Komma einzulesen. Wird der optionale Parameter wie im ersten Fall (normalisieren) nicht angegeben, und ist daher kein folgendes Komma vorhanden, liefert uns CHKKOM trotz korrekten Aufrufs einen »Syntax Error in ...«.</p>
+
+        <p>Wir müssen »per Hand« prüfen, ob ein weiterer Parameter folgt. Wir benutzen CHRGOT, um das aktuelle Zeichen zu lesen (ohne den Text-Pointer dabei zu verändern!) und testen, ob es sich um ein Komma handelt. Wenn ja, wurde der Parameter FLAG angegeben und wir rufen erneut CHKKOM und GETBYT auf, um den angegebenen Wert zu lesen. Folgt dagegen kein Komma (der optionale Parameter wurde nicht angegeben), sind wir bereits fertig; alle Übergabe-Parameter sind komplett eingelesen.</p>
+
+        <p>Listing 4 zeigt, wie man den wahlweisen Parameter FLAG behandelt. Die entscheidenden Teile unseres Programms sind damit behandelt. Der Rest ist mehr oder weniger Gewohnheitssache.</p>
+
+        <figure>
+            <pre>380     -     LDA #$00       ;'FLAG' MIT $00
+390     -     STA FLAG        ;INITIAL. (=NORMALISIEREN)
+400     -     JSR CHRGOT      ;AKTUELLES ZEICHEN LESEN
+410     -     CMP #","   ;UND MIT KOMMA VERGLEICHEN
+420     -     BNE POINTER     ;KEIN KOMMA =⟩ FERTIG
+430     -;
+440     -     JSR CHKKOM      ;SONST KOMMA
+450     -     JSR GETBYT      ;UND FOLGENDEN WERT LESEN
+460     -     STX FLAG        ;UND IN 'FLAG' SPEICHERN
+470     -;</pre>
+            <figcaption>Listing 4. So kann der wahlweise verwendete Parameter FLAG behandelt werden</figcaption>
+        </figure>
+
+        <p>Zuerst wird ein Zeiger auf die obere linke Ecke des Rechtecks erzeugt. Um den folgenden Programmteil zu verstehen, müssen Sie wissen, daß verschiedene Speicherzellen der Zeropage Auskunft über die aktuelle Cursor-Position geben.</p>
+
+        <p>Beim C 64 enthält $D3 die aktuelle Spalte und in $D1/$D2 befindet sich ein Zeiger auf das erste Zeichen der aktuellen Zeile (Cursor-Zeile). Die einfachste Möglichkeit, mit diesen »Systemvariablen« einen Zeiger auf die obere linke Ecke des Rechtecks zu erzeugen:</p>
+
+        <ol>
+            <li>Den Cursor mit der PLOT-Routine ($FFF0) des Betriebssystems auf die übergebene Spalte und Zeile setzen (PLOT-Parameter: X=Zeile; Y=Spalte; Carry-Bit gelöscht).</li>
+            <li>Zu dem Zeiger auf die Zeile ($D1/$D2) addieren wir die Cursor-Spalte $D3 und erhalten einen Zeiger, der exakt auf die obere linke Ecke des Rechtecks weist.</li>
+        </ol>
+
+
+        <p>Listing 5 setzt einen Zeiger auf die linke obere Ecke des zu bearbeitenden Rechteckes.</p>
+
+        <figure>
+            <pre>480     -;*** ZEIGER EINRICHTEN ***
+490     -POINTER        LDY SPALTE     ;CURSOR AUF DIE
+500     -       LDX ZEILE       ;UEBERGEBENE POSITION
+510     -       CLC     ;DER OBEREN LINKEN RECHTECK-
+520     -       JSR PLOT        ;ECKE SETZEN
+530     -;
+540     -       LDA LINEPTR     ;EIN ZEIGER AUF DIESE
+                                 POSITION
+550     -       CLC     ;ERGIBT SICH DURCH ADDITION
+560     -       ADC COLUMN      ;DER AKTUELLEN
+                                 CURSORSPALTE
+570     -       STA LINEPTR     ;ZUM ZEIGER AUF DIE
+                                 AKTUELLE
+580     -       BCC MAINPROG    ;CURSORZEILE
+590     -       INC LINEPTR+1
+600     -;</pre>
+            <figcaption>Listing 5. Der Bildschirmzeiger weist auf die linke obere Ecke</figcaption>
+        </figure>
+
+        <p>$D1/$D2 ist nun ein Zeiger auf die obere linke Ecke unseres Rechtecks. Das folgende Hauptprogramm besteht aus zwei verschachtelten Schleifen. Die innere Schleife invertiert/normalisiert eine Zeile des Rechtecks, wobei die Spaltenanzahl durch den Parameter BREITE festgelegt ist.</p>
+
+        <p>Die äußere Schleife ist für die Behandlung der einzelnen Zeilen zuständig. Wie viele Zeilen behandelt werden, hängt von dem Wert LAENGE ab.</p>
+
+        <p>Listing 6 stellt den eigentlichen Hauptteil zum Invertieren und Normalisieren des Ausschnittes dar. Wenn Sie sich die Tabelle der Bildschirmcodes in Ihrem Handbuch anschauen, stellen Sie fest, daß sich invertierte Zeichen von normal dargestellten durch ein gesetztes siebtes Bit unterscheiden.</p>
+
+        <figure>
+            <pre>610 -;*** HAUPTPROGRAMM ***
+620 -MAINPROG       LDX LAENGE      ;X=ZAEHLER
+                                     AUESSERE SCHLEIFE
+630 -MAIN1  LDY BREITE      ;Y=ZAEHLER INNERE SCHLEIFE
+640 -       DEY             ;Y KORRIGIEREN
+650 -;
+660 -MAIN2  LDA (LINEPTR),Y ;ZEICHEN LESEN
+670 -       PHA             ;UND RETTEN
+680 -       LDA FLAG        ;INVERTIEREN/
+                             NORMALISIEREN?
+690 -       BEQ LOESCHEN    ;NORMALISIEREN =⟩
+700 -       PLA     ;ZEICHEN HOLEN
+710 -       ORA #$80        ;UND BIT 7 SETZEN
+720 -       BNE OKAY        ;IMMER SPRINGEN !!!
+730 -LOESCHEN       PLA     ;ZEICHEN HOLEN
+740 -       AND #$7F        ;UND BIT 7 LOESCHEN
+750 -OKAY   STA (LINEPTR),Y ;ZEICHEN ZURUECKSCHREIBEN
+760 -       DEY     ;ZEILE KOMPLETT BEHANDELT?
+770 -       BPL MAIN2       ;NEIN =⟩
+780 -;
+790 -       LDA LINEPTR     ;SONST ZEIGER UM 40
+800 -       CLC     ;ERHOEHEN (= NAECHSTE ZEILE,
+810 -       ADC #40         ;GLEICHE SPALTE)
+820 -       STA LINEPTR
+830 -       BCC MAIN3
+840 -       INC LINEPTR+1
+850 -MAIN3  DEX     ;ALLE ZEILEN BEHANDELT?
+860 -       BNE MAIN1       ;NEIN =⟩
+870 -       RTS     ;JA =⟩ BASIC
+880 -.EN</pre>
+            <figcaption>Listing 6. Ein rechteckiger Ausschnitt wird invertiert/normalisiert</figcaption>
+        </figure>
+
+        <p>Entsprechend verfährt das Assembler-Unterprogramm. Ein Zeichen wird aus dem Bildschirmspeicher gelesen. Anschließend wird getestet, ob in FLAG ein Wert ungleich null enthalten ist. Wenn ja, soll die Routine invertieren und das Zeichen wird mit $80 »geORt«, um Bit 7 zu setzen. Im entgegengesetzten Fall — keine Angabe von FLAG oder Übergabe des Wertes 0 — wird durch eine AND-Verknüpfung mit $7F das siebte Bit des Zeichens gelöscht und das betreffende Zeichen normalisiert.</p>
+
+        <p>Noch einmal der Aufruf der Routine:</p>
+
+        <pre><code>SYS 52992,(SPALTE),(ZEILE),(BREITE),(LÄNGE)[,(FLAG)]</code></pre>
+
+        <p>Die eckigen Klammern sollen verdeutlichen, daß es sich bei FLAG um einen optionalen Parameter handelt. Wird er nicht angegeben (oder aber mit dem Wert 0), normalisiert die Routine den angegebenen Ausschnitt. Wollen Sie Zeichen invertieren, geben Sie als Wert für diesen Parameter eine beliebige Zahl zwischen 1 und 255 an.</p>
+
+        <p>Die Werte für SPALTE und ZEILE gehen von den Ausgangskoordinaten 0/0 (HOME-Position) aus. Für SPALTE können Sie Werte zwischen 0 und 39, für ZEILE Werte zwischen 0 und 24 verwenden.</p>
+
+        <p>Beispiele:</p>
+
+        <ol>
+            <li>SYS 52992,1,3,40,10,1: Invertieren eines Rechtecks mit der oberen linken Ecke 1/3, der Länge 10 Zeilen und einer Breite von 40 Spalten.</li>
+            <li>SYS 52992,10,5,20,5: Normalisieren eines Teils des unter Punkt 1 invertierten Rechtecks, genauer: Eines Ausschnitts mit der oberen linken Ecke 10/5, einer Länge von 5 Zeilen und einer Breite von 20 Spalten.</li>
+        </ol>
+
+
+        <p>Das vorgestellte Unterprogramm ist übrigens flexibler als es auf den ersten Blick erscheinen mag. Wenn Sie das Hauptprogramm ändern, können Sie einen angegebenen Bildschirmausschnitt auf beliebige andere Weise behandeln. Denkbar wäre zum Beispiel die Erstellung einer »Windowing«-Routine.</p>
+
+        <h2>Windowing</h2>
+
+        <p>Anstatt den Ausschnitt zu normalisieren, könnte man ihn in eine Art »Pufferbereich« retten. Wird die Routine mit der optionalen Angabe FLAG erneut aufgerufen, wird der Ausschnitt aus dem Puffer auf den Bildschirm zurückgeschrieben.</p>
+
+        <p>Es ist kein Problem, die Routine entsprechend zu ändern. Fügen Sie bitte die Label in Listing 7 am Programmanfang ein, wenn Sie anstelle des Invertierens beziehungsweise Normalisierens den Bildschirmausschnitt in einen Pufferbereich »retten« möchten. Als Puffer wird der Bereich ab $E000 verwendet, der sich unter dem Kernel befindet und normalerweise völlig unbenutzt ist. Um auf diesen Bereich zuzugreifen, muß jedoch die Speicherkonfiguration geändert werden. Zu Beginn des Hauptprogramms wird das ROM aus- und der darunterliegende RAM-Bereich eingeblendet. Ebenfalls am Anfang des Hauptprogramms wird ein Zeiger auf diesen Pufferbereich eingerichtet.</p>
+
+        <figure>
+            <pre>191 -.EQ PUFFERPTR = $F8   ;ZEIGER AUF PUFFERBEREICH
+192 -.EQ PUFFER    = $E000 ;PUFFERBEREICH
+193 -.EQ INTCTRL   = $DC0E ;INTERRUPT-KONTROLL-REGISTER
+194 -.EQ KONFIG    = $01   ;KONFIGURATIONS-REGISTER
+195 -;</pre>
+            <figcaption>Listing 7. Die folgenden Label sind erforderlich, wenn das Programm den Ausschnitt in einen Pufferbereich schreiben soll</figcaption>
+        </figure>
+
+        <p>Das geänderte Hauptprogramm beginnt mit Listing 8. Der folgende Hauptteil (Listing 9) unterscheidet sich kaum von unserer Invertier-/Normalisier-Routine. Der rechteckige Ausschnitt wird Zeichen für Zeichen entweder in den Puffer übertragen (der Parameter FLAG wird nicht angegeben) oder umgekehrt aus dem Puffer auf den Bildschirm zurückgeschrieben (für FLAG wurde ein Wert zwischen 1 und 255 angegeben).</p>
+
+        <figure>
+            <pre>610     -;*** HAUPTPROGRAMM ***
+620     -MAINPROG       LDA ⟨(PUFFER) ;ZEIGER AUF DEN
+630     -       STA PUFFERPTR   ;PUFFERBEREICH
+640     -       LDA &gt;(PUFFER)  ;EINRICHTEN
+650     -       STA PUFFERPTR+1
+660     -;
+670     -       LDA INTCTRL     ;INTERRUPTS VERHINDERN
+680     -       AND #$FE       ;UND ANSCHLIESSEND
+690     -       STA INTCTRL     ;SPEICHERKONFIGURATION
+700     -       LDA #$34       ;AENDERN (ROM
+710     -       STA KONFIG      ;AUSBLENDEN)
+720     -;</pre>
+            <figcaption>Listing 8. Der Beginn des veränderten Hauptprogrammes</figcaption>
+        </figure>
+        <figure>
+            <pre>730    -       LDX LAENGE      ;ZEILENANZAHL
+740    -MAIN1  LDY BREITE      ;ZEICHEN PRO ZEILE
+750    -       DEY             ;KORREKTUR
+760    -MAIN2  LDA FLAG        ;AUSSCHNITT RETTEN?
+770    -       BNE HOLEN       ;NEIN =⟩
+780    -       LDA (LINEPTR),Y ;SONST ZEICHEN VOM
+                               SCREEN LESEN
+790    -       STA (PUFFERPTR),Y      ;UND IN PUFFER
+                               KOPIEREN
+800    -       JMP OKAY
+810    -HOLEN  LDA (PUFFERPTR),Y      ;HOLEN: ZEICHEN
+                               AUS PUFFER AUF
+820    -       STA (LINEPTR),Y ;SCREEN ZURUECKSCHREIBEN
+830    -OKAY   DEY     ;ZEILE BEHANDELT?
+840    -       BPL MAIN2       ;NEIN =⟩
+850    -;
+860    -       LDA LINEPTR     ;ZEIGER AUF BILDSCHIRM
+870    -       CLC     ;UM 40 ERHOEHEN
+880    -       ADC #40
+890    -       STA LINEPTR
+900    -       BCC MAIN3
+910    -       INC LINEPTR+1
+920    -MAIN3  LDA PUFFERPTR   ;ZEIGER AUF PUFFER
+930    -       CLC     ;UM 'BREITE' ERHOEHEN
+940    -       ADC BREITE
+950    -       STA PUFFERPTR
+960    -       BCC MAIN4
+970    -       INC PUFFERPTR+1
+980    -MAIN4  DEX     ;ALLE ZEILEN BEHANDELT?
+990    -       BNE MAIN1       ;NEIN =⟩
+1000   -;</pre>
+            <figcaption>Listing 9. Der Hauptteil des Programmes zum »Retten« eines Bildschirmausschnitts</figcaption>
+        </figure>
+
+        <p>Nach jeder behandelten Zeile wird der Zeiger auf den Bildschirm wie gewohnt um 40 erhöht. Der Zeiger auf den Puffer wird nur um die tatsächlich übertragene Zeichenanzahl BREITE erhöht. Wenn der Kopiervorgang beendet ist, wird die Standardkonfiguration wiederhergestellt (Listing 10) und mit RTS nach Basic zurückgekehrt. Sie sollten sich die Eingabe dieser Variation unseres Programms ersparen. Wenn Sie sich noch einige Monate gedulden, erhalten Sie als einen der Höhepunkte unseres Kurses ein komplettes Paket verschiedener Routinen, die professionelles Windowing und sogar die Verwaltung sogenannter »Pull-Down-Menüs« erlauben.</p>
+
+        <figure>
+            <pre>1010    -       LDA #$37       ;ROM WIEDER EINBLENDEN
+1020    -       STA KONFIG
+1030    -       LDA INTCTRL     ;UND ANSCHLIESSEND
+1040    -       ORA #$01       ;INTERRUPTS WIEDER
+1050    -       STA INTCTRL     ;ZULASSEN
+1060    -       RTS     ;=⟩ BASIC
+1070 -.EN</pre>
+            <figcaption>Listing 10. Die ROM-Anfangskonfiguration wird wiederhergestellt</figcaption>
+        </figure>
+
+        <p>Das geänderte Hauptprogramm sollte demonstrieren, daß bereits die einfachen Routinen CHKKOM und GETBYT äußerst effektiv eingesetzt werden können. Welche Routinen zur Unterstützung von Basic-Programmen Sie mit diesem »Handwerkszeug« erstellen, bleibt Ihrem Einfallsreichtum überlassen.</p>
+
+        <p>Sie wissen nun, wie ein Basic-Programm höchst elegant eine beliebige Anzahl von Ein-Byte-Integer-Werten übergeben kann. Was tun wir jedoch, wenn wir ein völlig anderes Problem haben und Werte übergeben müssen, die größer als 255 sind?</p>
+
+        <p>Nun, auch für diese Fälle enthält der Interpreter die entsprechenden Routinen, die er selbst benötigt, zum Beispiel um einen POKE-Befehl auszuführen. Dem POKE-Befehl wird ein Ein-Byte-(zu »POKEender« Wert) und ein Zwei-Byte-Wert (Adresse der Speicherzelle) als Parameter angegeben.</p>
+
+        <p>Um die Adresse zu lesen, verwendet der Interpreter die Routine ADRFOR ($B7F7) zusammen mit der bereits bekannten Routine FRMNUM. Wir wissen, daß FRMNUM einen beliebigen Ausdruck auswertet und das Resultat im Fließkomma-Akkumulator übergibt. Die Routine ADRFOR wandelt eine Fließkommazahl, die sich im Akkumulator befindet, in das »Adreßformat« um, also in einen 16-Bit-Wert, der als Low- und High-Byte dargestellt wird. ADRFOR übergibt diese »Adresse« im Y-Register (Low-Byte) und im Akkumulator (High-Byte). Ein Aufruf wie zum Beispiel SYS (STARTADRESSE), (INTEGERWERT) kann daher mit einem Programmsegment wie Listing 11 verarbeitet werden. Eingabefähige Versionen der Assembler-Listings sind Listing 12 und 13.</p>
+
+        <figure>
+            <pre>JSR CHKKOM  ;KOMMA LESEN
+JSR FRMNUM  ;NUMERISCHEN AUSDRUCK AUSWERTEN
+JSR ADRFOR  ;UND IN ZWEI-BYTE-INTEGER WANDELN</pre>
+            <figcaption>Listing 11. Durch dieses Programmsegment kann ein Integer-Wert an ein Assembler-Programm übergeben werden</figcaption>
+        </figure>
+
+        <p>Nach dem Aufruf von ADRFOR befindet sich der übergebene Integerwert wie beschrieben im Y-Register (Low-) und im Akkumulator (High-Byte).</p>
+
+        <h2>Zusammenfassung</h2>
+
+        <p>Für die erste Folge wurde Ihnen sicher genug Stoff angeboten. Wie in jeder kommenden Folge werden die behandelten Routinen in einer Übersicht zusammengefaßt (Tabelle 1). Beachten Sie bitte, daß ADRFOR keine Zeichen aus dem Basic-Text liest, jedoch manchmal sehr effektiv zusammen mit FRMNUM eingesetzt werden kann. Die Routinen CHKKOM, GETBYT und FRMNUM erhöhen alle beim Lesen den Text-Pointer, der anschließend auf das dem Komma oder dem numerischen Ausdruck folgende Zeichen weist.</p>
+
+        <figure>
+            <table>
+                <tr>
+                    <th>CHRGET ($0073):</th>
+                    <td>Inkrementiert den Text-Pointer ($7A/$7B) und liest das nächste Zeichen aus dem Basic-Text ein.</td>
+                </tr>
+                <tr>
+                    <th>CHRGOT ($0079):</th>
+                    <td>Liest das aktuelle Zeichen aus dem Basic-Text ein; der Text-Pointer wird nicht verändert.</td>
+                </tr>
+                <tr>
+                    <th>CHKKOM ($AEFD):</th>
+                    <td>Liest das aktuelle Zeichen — auf das der Text-Pointer weist — und prüft, ob es sich um ein Komma handelt.</td>
+                </tr>
+                <tr>
+                    <th>FRMNUM ($AD8A):</th>
+                    <td>Wertet einen beliebigen numerischen Ausdruck im Basic-Text aus und übergibt das Ergebnis im Fließkommaformat im FAC.</td>
+                </tr>
+                <tr>
+                    <th>GETBYT ($B79E):</th>
+                    <td>Wertet einen beliebigen numerischen Ausdruck im Bereich 0 bis 255 aus, der sich im Basic-Text befindet und übergibt den resultierenden Ein-Byte-Wert im X-Register.</td>
+                </tr>
+                <tr>
+                    <th>ADRFOR ($B7F7):</th>
+                    <td>Wandelt eine Fließkommazahl — die sich im FAC befinden muß — ins »Adreßformat« (Low-Byte/High-Byte) und übergibt das Ergebnis im Y-Register und im Akkumulator.</td>
+                </tr>
+            </table>
+            <figcaption>Tabelle 1. Ubersicht der in diesem Teil des Kurses verwendeten Betriebssystem-Routinen des C 64</figcaption>
+        </figure>
+
+        <p>Diese erste Folge unseres Kurses besitzt einführenden Charakter und ist noch recht harmlos. Um Ihren Appetit anzuregen und Ihnen einen kleinen Vorgeschmack zu geben: In der nächsten Folge beschäftigen wir uns intensiver mit der Variablenverwaltung des Interpreters. Anschließend werden Sie in der Lage sein, nicht nur lesend auf numerische und Stringvariablen zuzugreifen, sondern sogar Variablen von Maschinensprache aus anzulegen!</p>
+
+        <address class="author">(Said Baloui/bj)</address>
+
+        <figure>
+            <pre data-filename="umkehrung.obj.prg" data-name="Umkehrung.obj" data-mse=mse1></pre>
+            <figcaption>Listing 12. »Umkehrung.obj« ist das ablauffähige Programm zum Invertieren und Normalisieren eines Bildschirmausschnitts</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="umkehrung.obj.prg" data-name="Umkehrung.obj"></div>
+        <div class="binary_download" data-filename="umkehrung.src.prg" data-name="umkehrung.src"></div>
+        <figure>
+            <pre data-filename="window.obj.prg" data-name="Window.obj" data-mse=mse1></pre>
+            <figcaption>Listing 13. »Window.obj« ist die veränderte Version zum Verschieben eines Bildschirmteils. Bitte verwenden Sie zur Eingabe den MSE.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="window.obj.prg" data-name="Window.obj"></div>
+        <div class="binary_download" data-filename="window.src.prg" data-name="window.src"></div>
+    </article>
+</body>
+
+</html>

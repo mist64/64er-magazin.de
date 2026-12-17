@@ -1,0 +1,49 @@
+# 8704/128 Assemblerunterstuetzte Basic-Programmierung (Teil 1) -- Listings 1-11 transcribed inline from the print, 2026-12-10 19:16 (r170, part B).
+# All eleven are fragments (partial listings, no checksums) -> inline <pre>, no prg/ file.  Listings 12/13 (MSE) were already placed from the disk.
+# Page images: masters600/131.png (L1-L6) and 132.png (L7-L11); all eleven boxes sit on pp131-132, none on pp128-130.
+#
+# listing  page  master crop (WxH+X+Y, 600 dpi)   rows typed / rows on page (row segmentation of the crop, independent of the text)
+# L1       131   2250x1050+60+2800                  4 /  4
+# L2       131   2250x1050+60+2800                  3 /  3
+# L3       131   2250x2630+60+4020 (two halves)    29 / 29   (28 numbered + continuation 'INITIALIS.')
+# L4       131   2150x1130+2410+410                10 / 10
+# L5       131   2150x1660+2410+1850               16 / 16   (13 numbered + 3 continuations)
+# L6       131   2150x2870+2410+3770 (two halves)  30 / 30   (28 numbered + 2 continuations)
+# L7       132   2120x520+390+540                   5 /  5
+# L8       132   2120x1110+390+1480                12 / 12
+# L9       132   2120x2800+390+2830 (two halves)   31 / 31   (28 numbered + 3 continuations)
+# L10      132   2120x720+390+5830                  7 /  7
+# L11      132   2160x360+2600+540                  3 /  3
+#
+# How each is known (no printed checksum exists for any of them):
+#  R1  typed by eye from the 300 dpi crops (master halved), one read per crop.
+#  R2  GLM-OCR-8bit (mlx_vlm API, "Text Recognition:", temp 0) on the same crops: agrees with R1 on all 150 lines after
+#      whitespace normalisation, except the two glyph classes below.
+#  R3  the instruction fields (label, mnemonic, operand) of L3-L6 and L7-L10 against the disk sources prg/umkehrung.src.prg
+#      and prg/window.src.prg (Hypra-Ass lines decoded): identical instruction for instruction, except L3 line 340 (below).
+#      The disk sources carry no comments; the printed fragments are a commented version, and L6 is numbered +10 against
+#      umkehrung.src from line 650 on (print has '-;' lines at 650 and 780 the disk lacks); L8-L10 are numbered differently
+#      from window.src (print 610-720/730-1000/1010-1070, disk 610-666/670-957).  Same program, different numbering.
+#
+# Glyph decisions, each against a control in the same strip:
+#  L3/340  'STX LAENGE,X' -- PRINTED X.  600 dpi check crop (131 1350x760+820+5690): the glyph equals STX's X and differs
+#          from the Y of TYA, ;Y-REGISTER, ;ALTEN Y-INHALT in the same strip.  R2 also reads X.  Disk source has ',Y', and
+#          the MSE binary (Listing 12) has 96 FA = STX zp,Y; STX zp,X does not exist on the 6502.  A print error, left as printed.
+#  '=⟩'    L4/420, L6/690,770,860,870, L9/770,840,990, L10/1060: a narrow, pointed, descending angle bracket.  Not the round ')'
+#          of '(LINEPTR)'/'(=' in the same strip (check crop 131 1900x1060+2410+4750), not the wide '>' of L3/360 '=>LESEN'
+#          and L8/640 'LDA >(PUFFER)'.  Typed U+27E9, the corpus's glyph for printed angle brackets.  R2 reads it ')' or '>'.
+#  '⟨'     L8/620 'LDA ⟨(PUFFER)': the matching narrow left bracket, beside 640's wide '>' (check crop 132 1500x260+700+1590).
+#          Typed U+27E8 as printed; window.src has '<' there.
+#  0 / O   $CF00, $FFF0, $E000, $DC0E: the font's 0 and O measure the same (31-32 px wide at 600 dpi; O of KONFIG 32, zeros of
+#          $E000 31-32, the glyph in $DC?E 32), so the glyph cannot decide.  Hex context and the disk source give 0.  R2 read 'DCOE'.
+#          'OKAY' (L6/750, L9) is the letter.
+#  L7/194  ';KONFIGURATIONS-REGISTER': semicolon (lower part descends 9 px below the baseline, as in 192/193), not a colon.
+#
+# Spacing: monospace columns reconstructed from the character grid of each box (pitch 37.0-37.5 px at 600 dpi, measured from
+# glyph centres).  The print is typeset, not a printer dump: '#', '>' are wide, comments sit on tab stops that are not
+# whole character cells, so positions carry up to ~0.5 cell of jitter.  Rule used: code fields rounded to the box's own
+# grid; comment starts (and continuation lines) that the page aligns within half a cell share one column; words inside a
+# comment keep their measured distance; at least one space between tokens; '#' and the following operand are typed adjacent
+# ('LDY #$03', 'CMP #","'), as are '=>LESEN' and '>(PUFFER)', because the gap there is the wide glyph, not a space.
+# Glyph counts per row (sum over tokens) equal the typed counts except +1 on rows with a wide '#' and -1 on rows where two
+# letters touch (STA, TYA, TAY, $FA, JMP) -- no row has a missing or extra character.

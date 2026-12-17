@@ -1,0 +1,95 @@
+8704 -- measurements made BEFORE the cut (2026-12-09), all read-only on /Volumes/S/png/8704/NNN.png
+================================================================================================
+Nothing was cut; no ~/DNB/8704 tree exists. Scripts were throwaway, outputs are quoted here.
+
+1. OVERLAP (the sheet test's constant), measured per block, conjugate pairs, mean |difference| of the shared strip
+   600 dpi raws  : pairs 100/085, 070/115, 060/125, 054/131 -> overlap 1000 px, dy 0, difference 0.0 on all four
+                   (999 and 1001 px: 5.7-8.5 grey levels). The two files are identical pixels in the overlap.
+   2400 dpi raws : pairs 020/165, 040/145 (reduced 4:1) -> overlap 4000 raw = 1000 px at 600, dy 0, difference 0.0 on both.
+   => 42.33 mm in BOTH blocks, equal to 8703's. PAIR_SUM_MM (999 px, 42.291 mm) is therefore the same in both blocks, and
+   a per-block constant is NOT needed. (6 pairs, 2 per resolution block at the most; a sample, not the issue.)
+   Cross-check on the clip holes: x distances of one pair sum to 42.3 mm (p100 23.6 + p085 18.7; p060 19.0 + p125 23.3).
+
+2. BINDING = spread CONFIRMED: clip punches exist at the fold, 17-25 mm in from the frame edge, six per page.
+   find_holes() with a 28 mm band on 600 dpi raws 054..132 (22 pages) and 2400 dpi raws 030 040 140 150 (reduced 4:1).
+   Template (medians over the 600 block, 6 slots; spread per slot 0.9-1.6 mm over all pages):
+     y mm from frame top  53.7  66.6  148.2  161.7  227.3  240.2
+     relative to hole 1   0     12.9  94.5   108.0  173.6  186.5
+   The 2400 block lands on the same y (54.0-54.5, 67.0, 148.1-148.6, 162.0, 227.1-227.3, 240.5-240.7): ONE clip, both blocks.
+   THIS IS NOT 8703'S TEMPLATE (0 13.56 82.29 95.79 161.86 174.77; y0 62.6): the pair-to-pair gap is 94.5 here against
+   82.3 there, y0 is 53.7 against 62.6. An inherited clip would not have fitted. Written to issue.json `clip`
+   (hole_band_mm 28 and fold_cert_mm [14,27] kept from 8703 because the cut is the same 21 mm; the measured holes lie 17-25 mm in).
+   Unmeasured: a fold FIT on the levelled sheet (that is r005 measure); y0 here is on the unlevelled raw.
+
+3. PAPER, the two blocks, on the operator's thumbs (NOT the chain's own thumbs: provisional), lum>170 & chroma<40
+   inside the body box, covers/cards (1-4, 181-184) excluded. 600 block pp 053-132 (87.9 Mpx), 2400 block pp 005-052,133-180 (75.6 Mpx):
+                 p0.5          p2            p5            p50
+     600 block   179 171 166   185 176 171   193 183 176   206 196 190
+     2400 block  164 169 156   178 171 159   190 174 162   203 187 178
+   per-page p2 median: 600 block 186 177 172, 2400 block 188.5 173.5 164 (the 2400 spread is wide: 146..195 in R).
+   The blocks differ most in BLUE (pooled p2 by 12, per-page median by 8; p50 by 12), R by 7 and G by 5.
+   Possible cause: the 2400 block is the colour sheets (glossier/other stock, coloured grounds contribute pale pixels).
+   NOT RESOLVED. A tolerance should be stated BEFORE the measurement and it was not (control to rule): proposed 6 levels
+   per channel on the pooled p2; against that the BLUE channel exceeds it.
+
+4. SHEETS 3/4 (003/182 vs 004/181) -- CLOSED by owner ruling of 2026-12-09: configuration A, the numbering as delivered.
+   Owner's answer, verbatim: "all cards are after/before the cover".
+   WHAT THE RULING RESTS ON (it is a ruling on a question the scan could not answer, NOT a proof): his sentence places cards
+   immediately behind the front cover and immediately before the back cover, never in the middle; under A the short card leaf is at
+   003/004 and the full order-card leaf at 181/182, both ends, as stated. Strictly his sentence rules out a card leaf in the MIDDLE and
+   does not by itself exclude B (a short leaf at 181/182 is also near a cover); what separates A from B is his sentence together with
+   (i) the Voelkner order card on 182 beside the Voelkner inside-back ad on 183, and (ii) 8703's pattern (card sheets at 3/4 and
+   189/190). All three point to A and nothing points to B.
+   IF HE MEANT SOMETHING NARROWER: the thing that would change is only the page NUMBERS of the four card files (003<->181 and
+   004<->182 content swap under B: file 003 would be p181, file 182 would be p4); no cut or master depends on it, so a rename
+   upstream plus a re-derivation of the NNN-keyed stores (r000 "A RENUMBER MUST REACH EVERY PER-PAGE INPUT") is the whole fix.
+   The measurements that made the question necessary follow, unchanged.
+
+   - Gutter slivers: 003's left edge carries 182's text ("Wir moechten Sie naeher kennenlernen"), 004's right edge 181's
+     ("BESTELLKARTE") -> {003,182} and {004,181} are two scan sides, as the naming says. That is by construction of the split.
+   - 003 and 004 are the SHORT card leaf (black bed over half the frame); 181 and 182 are full height.
+   - 182 is the Voelkner order card ("Voelkner electronic -Bestellkarte", 64er 4/87); 183 is the Voelkner inside-back ad.
+     Voelkner next to Voelkner supports 182 as numbered. Everything else on {003,182}/{004,181} is symmetric under the swap.
+   - THE README DESCRIBES 003/004 AND SILENTLY INCLUDES 181/182. Dark-bed fraction (lum<45) and bed columns, thumbs:
+       003 44.6 % / 604 of 1406     004 42.4 % / 557 of 1364     (the short card leaf)
+       181  5.4 % /  41 of 1406     182  3.0 % /   0 of 1364     (full sheets; an ordinary page 100: 10.8 % / 0)
+     "sheets 3,4 (003/004 and 181/182) ... SHORT sheet" is true of 003/004 only. Two configurations fit every measurement:
+     (A) as delivered, card leaf = pp 3/4; (B) card leaf = pp 181/182 (file 003 would be p181, file 182 would be p4).
+     Put to the owner by control (2026-12-09): is the reply card just behind the cover or near the back.
+   => SUPPORTED by one thematic adjacency, NOT PROVEN. No folio, no gutter geometry separates the two sides. A proof would
+      be the physical copy (is the short card leaf on the page-3/4 side or the 181/182 side of the sheet), which only the owner has.
+
+5. DRY RUN (measure only, no cut), 600 dpi pages 054 070 085 100 131, serial. Outputs kept in ~/DNB/8704/dryrun/ (graded with the
+   built-in anchors, NOT this issue's profile, so not usable as masters). masters2400 empty as designed; all geometry at reduce 1.
+     p054 even fold d 20.10 mm certified, 5/5     p131 odd d 22.19 certified 5/5     p070 even d 21.27 certified 6/6
+     p054 + p131 = 42.29 mm = PAIR_SUM_MM (a third independent instrument for the constant).
+     p100 even d 3.00 mm tilt -1.36 deg, n=55, NOT certified; p085 odd d 6.56 mm, n=82, NOT certified: FALSE COLUMNS on the dense
+     Kleinanzeigen page (real punches at 23.6 / 18.7 mm by the raw hole search). Both conjugates false -> nothing to take -> fold
+     fallback. fit_fold unchanged; to be counted on the full measure first. When fixed: RANK in-band candidates above out-of-band
+     ones and RECORD the best out-of-band one as a diagnostic (never restrict the search to the band); own commit and test.
+
+6. THE PAIR-SUM CONSTANT, FOUR INSTRUMENTS (2026-12-10, after `measure` of the 2400 dpi block, 104 pages)
+   Over the 45 pairs whose two halves both have a CERTIFIED HOLE FOLD, d(even) + d(odd) = 42.292 mm mean, sd 0.031, min 42.20, max 42.41,
+   against PAIR_SUM_MM 42.291. Four independent measurements of the same constant now agree: (1) the overlap strips of 6 pairs (1000 px at
+   600 dpi, difference 0.0, item 1); (2) the hole-x sums of two raw pairs (42.3); (3) the dry run's p054 + p131 folds (42.29); (4) these 45
+   pairs. The sd of 0.031 over 45 pairs is tighter than 8703's 0.052 over 86. This is the strongest statement the issue can make about its own
+   geometry: the sheet test's constant is measured, not inherited, and it is the same in both resolution blocks.
+   (The 600 dpi block's folds are added to this count when its measure has finished.)
+
+7. FOLD COUNTS, 2400 block (104 pages): holes 95, colour boundary 5, none 4; "FOLD not found" 4 (pp 10, 31, 139, 165); uncertified 12
+   (none 4: 10 31 139 165; colour fallback 5: 20 40 46 144 145; false hole column 3: 148 154 175). Pairs with an uncertified half: 7;
+   37/148 and 41/144 are rescued by a fold TAKEN from the certified partner; 5 pairs have neither half certified (10/175, 20/165, 31/154,
+   40/145, 46/139): ten pages whose fold the cut places by fallback. They are listed in reviewed/fold-lookat.txt.
+   fit_fold unchanged: the ranking fix (in-band candidates ranked above out-of-band, the best out-of-band recorded, never discarded) waits for
+   the 600 block's count.
+
+8. THE TWO BLOCKS AGREE ON THE CONSTANT (2026-12-10, all 184 pages measured). Over the certified pairs of the 600 dpi block: 22 pairs, d(even) + d(odd)
+   = 42.296 mm, sd 0.023; over the 2400 dpi block: 45 pairs, 42.292 mm, sd 0.031. The two blocks agree to four thousandths of a millimetre, so the
+   sheet test reads the same through both paths; the mixed-resolution worry is answered by measurement, not by the patch passing its tests.
+   (All 67 certified pairs before the ranking fix: mean 42.293, sd 0.029, min 42.20, max 42.41; PAIR_SUM_MM 42.291.)
+
+9. AFTER THE fit_fold RANKING FIX (rules commit 69700a06, docstring amended in db012cc6): certified folds 145 -> 161 of 184. PREDICTED BEFORE THE CHANGE
+   (floortest/PREDICTION_fit_fold_ranking.txt, a scratch file): 16 of the 39 uncertified certify. RESULT on the module's own code replayed on the stored
+   candidates of all 184 pages (the old ranking first reproducing all 184 recorded folds): gained exactly 66 76 84 85 91 93 97 98 100 113 118 119 128 129 130
+   148, none extra, none lost, no other page's line moved, the six controls (54 70 131 30 140 150) unchanged. The real-path re-measure of those 22 pages gave
+   the same d values and left every control's polynomial, inliers and template rows IDENTICAL. The remaining 23 are in reviewed/fold-lookat.txt.

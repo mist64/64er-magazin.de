@@ -1,0 +1,58 @@
+# 8704 step 006 -- which pages ship BILEVEL (600 dpi JBIG2) and which CONTONE (150 dpi JPEG): the builder's PROPOSAL
+# from pageclass.tsv plus the r006 gates.  The assembly's FORCE lists are read from the two lines below and nowhere
+# else; the N/M gate checks the built PDF against them.   STATUS: RULED by control, 2026-12-16 (FORCE_CONTONE="018 139" approved, with the class A and class C measurements below and their stated blind spots).
+#
+# BASE: pageclass.tsv = make_issue_pdf_mixed.sh's own classify_one (function body copied from 8703's trial/classify_one.sh, itself extracted from the script),
+#   run over masters600, serial -> <tmp>/trial/pageclass.tsv, 184 rows: 83 contone (incl. 001, the cover, which is always contone) / 101 bilevel
+#   (blurred colour measure < 0.002 AND dot-level measure < 0.002).
+# GATES (all figures EDGE-BAND-ONLY: 8704 has no stored paper mask; r006 recipe, 3x3 opening, 4 mm band; <tmp>/trial/gates.py -> gates.tsv, serial):
+#   colour = largest blob >= 50.0 mm2 OR strong chroma (>= 60) >= 10 mm2.  Bilevel pages it calls colour: 018 139 (below).  Contone pages it does NOT call colour: 175 only --
+#     its colour is the red "Tolle Preise zu gewinnen!" badge (strong chroma 7.8 mm2, below the 10 bar; blob 1.8 mm2), contone by the classifier AND by eye (the badge is in the master page even though 175-0 was left out of the figures); it stays contone.
+#   neutral screen (r006: 8x8 box mean 140..215, >= 3 mm both ways): present on 99 bilevel pages; on the 85 with a region >= 300 mm2 the screen was run through the build's own
+#     -colorspace Gray -threshold 35% and the share of its cells that stay black counted (<tmp>/trial scratch): EVERY screen SURVIVES AS DOTS (lowest 082 at 0.038 and 161 at 0.060, 065 0.057, 114 0.070, 036 0.065, 079 0.070; none below 0.02 = none goes white,
+#     none above 0.4 = none goes solid).  Read by eye on contact sheets: 065 (a grey-tinted key table), 079 (the grey Checksummer MSE box), 036 (the grey "Markt Uebersicht" badge), 114 (an ad with a screened drawing), 082 (a grey drawing), 161 (the same badge): decoration or a screened box, not data
+#     that the 35 % threshold erases; the head bars (black on white) and the halftone ads stay bilevel (r006 classes B and C). Class A -- screened boxes whose grey CARRIES MEANING -- : none found; NOT looked at 1:1 beyond these.
+#   dpi witness: pages 001-052 and 133-184 are 2400 dpi masters, 053-132 are 600 dpi masters (mixed-resolution.txt): the floor is the 600 dpi.
+#   hand marks: owner input 3, the marks census -- ANSWERED 2026-12-16, verbatim "keep all": nothing is repainted, no hand anywhere, THE MASTERS DO NOT CHANGE, so this list stands as derived. No page is forced for a marking.
+#   NOT APPLIED field stamps (r006 'NO CONTONE PAGE SHIPS WHOSE MASTER SAYS THE FIELD WAS NOT APPLIED'): grep -l 'NOT APPLIED' masters600/*.stamp.txt over the final masters, 2026-12-16: 0 hits in 184 stamps.
+#   punched holes on every page proposed contone (<tmp>/trial/holes.py: every interior 255 region >= 5 mm2 vs sheets600 at the stamp's sheet-box; control window chosen on printed page from the master alone; no declared fills in 8704):
+#     85 of 85 pass, EXIT 0, every control window 100.0000 % identical, worst region identical 100.0000 %.  PLANT (a 14 x 30 mm 255 rectangle in memory at 011 x2440,y1334, inside the picture 10-x1): 011 -> HOLE (0.0094 % identical), 012 -> pass: it can fail.
+#
+# PROPOSED (space-separated page numbers, no ranges):
+# FINAL (control, 2026-12-17): p120 moves to contone after the bilevel-vs-contone comparison (reviewed/p120_bilevel_vs_contone.png); p095 STAYS BILEVEL (class C, reviewed/p095_bilevel_vs_contone.png). See pdf-build-record.txt.
+FORCE_CONTONE="018 139 120"
+FORCE_BILEVEL=""
+# => bilevel 98 pages @600dpi JBIG2, contone 86 pages @150dpi.
+#
+# DEPARTURES FROM pageclass.tsv (one line each: what was seen)
+018	bilevel -> CONTONE	the "Tips" icon (a rounded box lettered "Tips") is a printed PALE BLUE halftone (blob 109.2 mm2 at x456-784, y996-1216 master px, mean RGB 222/237/247, strong chroma 0.0 -- too pale; the SH10 p020 / 8703 p024 blind spot)
+139	bilevel -> CONTONE	the red "64'er" Test badge, printed (blob 75.6 mm2 at x216-644, y4400-4580, mean RGB 164/48/67, strong chroma 67.4 mm2)
+#
+# NOT A DEPARTURE, RECORDED SO IT IS NOT ASKED A THIRD TIME
+036 038 039 063 065 079 099 110 117 139(text part) 161 162 163 164	bilevel (as pageclass)	grey-tinted tables/boxes and halftone ads: the screen survives the 35 % threshold as dots (numbers above); decoration, not data
+175	contone (as pageclass)	the red badge stays in the page master although 175-0 was left out of the figures
+#
+# BILEVEL PAGES (99): 015 036 038 039 052 053 054 055 056 057 058 059 060 061 062 063 064 065 066 067 068 069 070 071 072 073 074 075 076 077 078 079 080 081 082 083 084 085 086 087 088 089 090 091 092 093 094 095 096 097 098 099 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 134 136 148 152 153 155 161 162 163 164 165 167 172 176
+# CONTONE PAGES (85): 001 002 003 004 005 006 007 008 009 010 011 012 013 014 016 017 018 019 020 021 022 023 024 025 026 027 028 029 030 031 032 033 034 035 037 040 041 042 043 044 045 046 047 048 049 050 051 133 135 137 138 139 140 141 142 143 144 145 146 147 149 150 151 154 156 157 158 159 160 166 168 169 170 171 173 174 175 177 178 179 180 181 182 183 184
+#
+# ---- CONTROL'S TWO MEASUREMENTS (2026-12-16), made on the masters as they stand; a changed master re-derives the whole list ----
+# CLASS A (grey that carries meaning = TWO OR MORE DISTINCT TINTS in one figure), MEASURED, not looked at: <tmp>/trial/classAC.py -> classA.tsv, all 99 bilevel pages.
+#   Tint cells: 16 x 16 px blocks at 300 dpi with mean 120..238, pixel std >= 20 (dots; paper is flat), neighbourhood std of the block means <= 8 (flat: text edges and rules are not);
+#   a figure = tint cells within 4 blocks; levels = components of >= 9 cells, merged within 10 grey levels; CANDIDATE = >= 2 levels separated by > 12 levels, each component's own spread <= 6.
+#   55 of the 99 bilevel pages have at least one tint region; ONLY TWO PAGES HOLD TWO DENSITIES:
+#     063  levels 178 (13 cells) + 223 (34 cells): the parts-list table (a uniform grey ground, ~223, with rules); the 178 patch is a small region beside the text; looked at 1:1: ONE tint = a ground, class B, bilevel.
+#     073  levels 146 (20 cells) + 219 (235 cells): the Markt&Technik "128er-Software" ad: a 219 screen ground and the big grey lettering "Produkt" at 146; looked at 1:1: artwork inside an AD, the lettering is legible at the 35 % threshold (its dots survive, the light ground thins), no data told apart by grey -> bilevel, a cost named under class C below.
+#   Every other page's tint regions hold ONE density (a ground or a tint): class B, bilevel by the rule.  No page is forced contone for class A.
+# CLASS C (bilevel pages with a halftone-photographic region >= 25 % of the page), MEASURED: 75 dpi block means < 235, opened 5 x 5, components >= 25 % of the page, tonal std >= 35 and >= 8 % of cells darker than 100:
+#     page  area mm2  % page   bbox600 (x0,y0,x1,y1)      what it is (looked at on a contact sheet)
+#     092   19481     31       2592,544,4728,6672         NOT a photograph: the "64'er Extra" black logo and the Mailbox table type (the std comes from type and the black logo); no cost
+#     095   21375     34       232,3544,4600,6656         STAYS BILEVEL (ruled 2026-12-17: the page is for its type, the crushed product-shot halftones are a named, accepted cost). An AD page (SFX-Musik / C 64-C 128 Amiga ad): small halftone product photographs and black display type; their shadows crush at 35 %: a KNOWN, ACCEPTED cost
+#     120   23823     38       1072,1288,4776,6096        MOVED TO CONTONE (ruled 2026-12-17: the cover reproduction is the picture; its contone stream is also 200,110 bytes smaller than its JBIG2). The "64'er"-Sonderheft 15 AD: a large halftone reproduction of the Sonderheft cover
+#   plus, named though under the bar: 073's grey lettering (above) and 114's halftone drawing on the ad "Finanzbuchhaltung" (screened flowchart). The measure finds regions >= 25 % of the page only; a smaller halftone photograph on a bilevel page is NOT listed.
+#
+# THE METHODS' OWN BLIND SPOTS (control 2026-12-16: stated so that the limits are in the file, not only in a message):
+#   CLASS A test: a tint component counts only at >= 9 cells of 16 x 16 px at 300 dpi (1.35 mm), i.e. roughly >= 16 mm2; a tint region smaller than that CANNOT become a candidate. It also needs the tint to be FLAT (neighbourhood std of the block means <= 8) and
+#     DOTTED (pixel std >= 20), so a tint with strong internal variation or a very fine/very pale screen (block mean outside 120..238) is not seen.
+#   CLASS C measure: sees only connected halftone-photographic regions >= 25 % of the page (>= ~15,600 mm2); a smaller halftone photograph on a bilevel page is not listed, and a photograph that touches type or a ground into one large component is listed with it (092 is such a false alarm).
+# COSTS FOR THE SIGN-OFF (control 2026-12-16): 095 and 120 ship BILEVEL with their halftones crushing (r006 class C; precedent 8703's p065, accepted by the owner in writing); 092 is not a cost; 073 and 114 are named below the bar.
+# CONTINGENCY, AFTER THE BUILD ONLY (control): if the finished PDF is <= ~95 MB, MEASURE what forcing 095 and 120 to contone would add (two pages re-rendered at the chosen q, bytes) and report it. The class list we build from is the one the rule produces: 095 and 120 are NOT forced now.

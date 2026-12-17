@@ -1,0 +1,87 @@
+
+
+;kernal c128 copy.prg ==1c01==
+;version=70
+  100 rem  *************************
+  110 rem  *                       *
+  120 rem  *         c 128         *
+  130 rem  *                       *
+  140 rem  *  kernal  $c000-$ffff  *
+  150 rem  *  (rom  steckpl. u35)  *
+  160 rem  *   auslesen und nach   *
+  170 rem  *  bank 1  $2000-$5fff  *
+  180 rem  *       kopieren        *
+  190 rem  *                       *
+  200 rem  *     von h. bueche     *
+  210 rem  *                       *
+  220 rem  *************************
+  230 rem
+ 1000 rem **  z80 rom auslesen   **
+ 1001 rem       ($d000-$dfff)
+ 1002 rem     und kopieren nach
+ 1003 rem     bank0 $3000-$3fff
+ 1004 rem
+ 1010 for i=0 to 47:reada$
+ 1020 pokedec("2f00")+i,dec(a$)
+ 1030 next
+ 1040 sysdec("2f00")
+ 1050 rem
+ 2000 rem **  kernal  kopieren   **
+ 2001 rem          nach
+ 2002 rem     bank1 $2000-$5fff
+ 2003 rem
+ 2010 n$="t fc000 fcfff 12000"
+ 2020 gosub 50000
+ 2030 n$="t 03000 03fff 13000"
+ 2040 gosub 50000
+ 2050 n$="t fe000 fffff 14000"
+ 2060 gosub 50000
+ 2070 rem
+ 2100 rem **  funktionstasten    **
+ 2101 rem      belegung ins
+ 2102 rem     kernal schreiben
+ 2103 rem
+ 2110 print"f-tasten ins kernal?"
+ 2120 getkey e$:ife$<>"j"then 2200
+ 2130 bank 1
+ 2140 for i=0 to 10:reada$
+ 2150 pokedec("2111")+i,dec(a$)
+ 2160 next
+ 2170 n$="t 01000 010ff 12ea8"
+ 2180 gosub 50000
+ 2190 rem
+ 2200 rem **  kernal speichern   **
+ 2210 rem
+ 2220 print"kernal speichern?"
+ 2230 getkey e$:ife$<>"j"then end
+ 2240 n$="kernal c128 ($2)"
+ 2250 bsave(n$),on b1,p8192top24576
+ 2260 end
+ 2270 *
+ 3000 data a9,c3,a2,1d,a0,2f,8d,ee
+ 3010 data ff,8e,ef,ff,8c,f0,ff,78
+ 3020 data a9,3e,8d,00,ff,a9,b0,8d
+ 3030 data 05,d5,ea,60,00,3e,3f,32
+ 3040 data 00,ff,21,00,00,11,00,30
+ 3050 data 01,00,10,ed,b0,c3,e0,ff
+ 3060 *
+ 3070 data a2,00,bd,a8,ce,9d,00,10
+ 3080 data e8,d0,f7
+ 3090 *
+50000 rem  **  monitor-aufruf  **
+50001 rem
+50002 rem  monitor-befehl in n$ !
+50003 rem
+50004 rem  ( befehle 'x' und 'g'
+50005 rem    nicht verwendbar! )
+50006 rem
+50010 fori=1tolen(n$)
+50020 poke 511+i,asc(mid$(n$,i,1))
+50030 next
+50040 poke 511+i,0
+50050 zl%=peek(804):zh%=peek(805)
+50060 poke 804,108 :poke 805,151
+50070 bank15: sysdec("b0a6")
+50080 poke 804,zl% :poke 805,zh%
+50090 return
+

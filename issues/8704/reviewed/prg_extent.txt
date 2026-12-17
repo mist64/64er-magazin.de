@@ -1,0 +1,60 @@
+# r120 check 5: the printed extent of each raw binary.  8704, read at step 120 off masters600 (2026-12-10).
+# <filename> TAB $start-$end        end INCLUSIVE (the last byte of the program)
+# <filename> TAB $start-$end excl   end AS THE HEADER PRINTS IT, one past the last byte
+# <filename> TAB $start-$end disasm  span off the FIRST and LAST printed address (no `Name :` header)
+# <filename> TAB not printed        not in the magazine at all -- a disk-only extra
+# <filename> TAB not machine code; <what is printed, and where>
+# <filename> TAB no span <reason>   printed, extent NOT established -- stays red
+# ... TAB $start-$end ; <reason>    the spans disagree and the difference is disposed of; the reason is the evidence
+#
+# before the first separator: the input-help box in "Tips und Tricks zum C 16 und Plus/4" says
+# Checksummer and MSE were last printed in 1/87 p70; no `Name : mse` header anywhere in 8704
+mse.prg	not printed
+# p020, "Tips und Tricks": MSE header `Name : bitsetter.obj c000 c05f`
+bitsetter.obj.prg	$C000-$C05F excl
+# p054, Listing 1 of "Der C 64 geht fremd": `Name : proterm v6.0 0801 360a`
+proterm v6.0.prg	$0801-$360A excl
+# p065, "Mit dem C 64 auf Kurzwellenjagd": `Name : bonito-rca-64 8000 a000`
+bonito-rca-64.prg	$8000-$A000 excl
+# p071 Listing 2 `Name : fractale 9.0 8000 8c7e`; p072 Listings 3/4 `Name : biene/maus cb80 cc00`, `Name : menuezeile 7200 7368`
+fractale 9.0.prg	$8000-$8C7E excl
+biene_maus.prg	$CB80-$CC00 excl
+menuezeile.prg	$7200-$7368 excl
+# the assembler source of Fractale 9.0 (an own-token assembler: $C0 is its comment, not BASIC): p069 names
+# Listings 1-4 only (Fractals.bas 1.4, Fractale 9.0, Biene/Maus, Menüzeile), and p070-072 print exactly those four
+fractale 9.0.src.prg	not printed
+# the 16 KB KERNAL image that Listing 2 (p074-075, "kernal c128 copy") SAVEs as N$="KERNAL C128 ($2)"
+kernal c128 ($2).prg	not printed
+# p076, Listing 3: `Name : gr80.patch 0c00 0d56`
+gr80.patch.prg	$0C00-$0D56 excl
+# p081, Listing 1: `Name : screens.gen 0801 0b7f` -- a generator; the disk holds what it produces
+64 screens.prg	$0801-$0B7F excl ; RULED (control, 2026-12-10): the ARTICLE shows the generator the plate printed, the DOWNLOAD stays the disk file. p081 prints the GENERATOR "screens.gen" ($0801-$0B7E: SYS stub and code to $0876, then $0877-$0B7E); the disk holds only its product "64 screens" at $00F7-$03FE, the autostart file the article describes ("im Bereich von $f7 bis $3ff"). $0877-$0B7E is 776 bytes, exactly the disk file's length, and the OCR'd printed bytes agree with the disk file at that offset (57 of 125) against at most 12 at any other offset. The agreement at that offset (57/125 against <=12 anywhere else) identifies them as generator and output, not as rivals. Two forms of one program, not a truncation; screens.gen itself is not on the disk
+# p082: `Name : farb-hardcopy 0801 0bb9`
+farb-hardcopy.prg	$0801-$0BB9 excl
+# p083, "Mäuse-Malerei": Listing 1 `Name : hi-maus 0801 0add`; Listing 3 `Name : hi-joymaus 0801 08f1`.
+# Listings 2 and 4 print the SAME headers over only the changed lines (08e9 for the Amiga mouse; 0881/0889 for
+# the Amiga joystick mouse), to be typed over Listing 1/3; the disk's .amiga files are the merged programs and
+# differ from hi-maus / hi-joymaus in exactly those printed lines (bytes $08E9-$08EA, $0888-$0889)
+hi-maus.prg	$0801-$0ADD excl
+hi-maus.amiga.prg	$0801-$0ADD excl
+hi-joymaus.prg	$0801-$08F1 excl
+hi-joymaus.amiga.prg	$0801-$08F1 excl
+# p085, "Master-Text": Listing 1 `Name : drucker d bd00 c000`, Listing 2 `Name : umlaut2 9a00 9c1c`
+gp 700 vc      d.prg	$BD00-$C000 excl
+umlaut gp 700 vc.prg	$9A00-$9C1C excl
+# p087-088, "Vizawrite (Teil 12)" Listing 1: `Name : vizacalc 5dbc 6e03`, last printed line `6dfc : 67 67 64 64 64 65 2f 6e`.
+# DECLARED (control, 2026-12-10): a known divergence between the printed program and the disk's, NOT a Futureteufelchen -- we do not know which of the two is the odd one. The ARTICLE typesets the printed hex dump (r170); the DOWNLOAD stays the disk file. "Disk wins" applies only where disk and print are the same program (byte agreement); here agreement is below chance. The disk file is not the printed program: 6 bytes short at the end, and its CONTENT differs
+# from the third byte on -- print 5dbc `53 ff 00 00 ba 8e 02 6f`, 5dc4 `ad 70 0c c9 30 f0 01 60` (code);
+# disk 5dbc `53 ff 02 9a 22 16 64 f6`, 5dc4 `35 e8 94 51 a8 68 99 f8`; 1 of 696 OCR'd printed bytes agrees
+vizacalc 64.prg	$5DBC-$6E03 excl ; DECLARED divergence: disk $5DBC-$6DFC (6 bytes short), content differs from the third byte on, 1 of 696 printed bytes agrees (chance); article = print, download = disk
+# p132, "Assemblerunterstützte Basic-Programmierung (Teil 1)": Listing 12 `Name : umkehrung.obj cf00 cf61`,
+# Listing 13 `Name : window.obj cf00 cf8a`
+umkehrung.obj.prg	$CF00-$CF61 excl
+window.obj.prg	$CF00-$CF8A excl
+umkehrung.src.prg	not machine code; the assembler SOURCE (.BA $CF00 ... .EN, no comments) as line-linked ASCII at $1FD8; p131 prints it commented and in fragments, Listings 3-6 (100 .BA $CF00 ... 880 .EN)
+window.src.prg	not machine code; the assembler SOURCE (.BA $CF00 ... .EN, no comments) as line-linked ASCII at $1FD8; p131-132 print it commented and in fragments, the Umkehrung parts plus Listings 7-10 (to 1070 .EN)
+# p148-149, "Der Schlüssel zu Geos (Teil 3)"
+geos-lib.prg	not machine code; a Hypra-Ass SOURCE as line-linked text at $1FD8 (10000 ;**** ... 50000 .EN), printed as Listing 2 »GEOS-LIB« on p149
+# r170 (2026-12-10 18:56): the two printed MSE programs the disk does not hold in printed form, recreated from the page
+screens-gen.prg	$0801-$0B7F excl; the PRINTED generator »screens.gen« (p081), every row proven against its printed MSE1 sum (reviewed/screens-gen-proof.txt); the last printed row 0b79 is padded with a9 21, not reproduced (r170). screens-gen.prg[$0877-$0B7E] equals 64 screens.prg byte for byte
+vizacalc-gedruckt.prg	$5DBC-$6E03 excl; the PRINTED Vizacalc (p087-088), every row proven against its printed MSE1 sum (reviewed/vizacalc-gedruckt-proof.txt); the last printed row 6dfc is padded with 6e, not reproduced (r170). The article shows this file; the download stays vizacalc 64.prg (control 2026-12-10)

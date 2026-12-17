@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Tips und Tricks</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="tr, Manfred Larcher, C. H. Scholz, Kurt Smoczyk, Markus Beinlich, Stefan Pohl, F. Siebert, Thomas Bayer, A. Schilling, og">
+    <meta name="64er.issue" content="4/87">
+    <meta name="64er.pages" content="18,20">
+    <meta name="64er.head1" content="Einsteiger">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Einsteiger-Teil">
+    <meta name="64er.toc_title" content="Tips &amp; Tricks für Einsteiger">
+    <meta name="64er.index_title" content="Berechnung des Wochentages">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Mathematik">
+    <meta name="64er.index_title" content="Binär/Dezimal-Umrechnung">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Programmieren">
+    <meta name="64er.index_title" content="Buntes REM">
+    <meta name="64er.index_title" content="Mehr Blocks für Sprites">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Grafik">
+    <meta name="64er.index_title" content="Zusammenfügen von zwei Programmen">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Programmieren">
+    <meta name="64er.index_title" content="Bitsetter statt POKEs">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Assembler">
+    <meta name="64er.index_title" content="Die Mini-Textverarbeitung">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Textverarbeitung">
+    <meta name="64er.index_title" content="Einzelne Bits setzen">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Programmieren">
+    <meta name="64er.index_title" content="Hex-Dez-Umwandlung">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Programmieren">
+    <meta name="64er.id" content="tips_einsteiger">
+</head>
+
+<body>
+    <article>
+        <h1>Tips und Tricks</h1>
+        <p class="intro">Für die Einsteiger unter unseren Lesern bringen wir diesmal zwei Beiträge zum Thema »Zahlensysteme«, eine Routine zum Berechnen eines Wochentages und vieles mehr.</p>
+
+        <p>Es gibt eine Frage, die häufig von unseren Lesern gestellt wird: »Wie kann ich innerhalb eines Programms feststellen, ob mein Drucker eingeschaltet ist?« Das Problem läßt sich ohne Maschinensprache oder große POKE-Orgien lösen:</p>
+
+        <pre><code>10 OPEN 1,4,1:CLOSE 1: IF ST=-128 THEN PRINT "DRUCKER!": GOTO 10
+</code></pre>
+
+        <p>Natürlich können Sie auch jede andere Zeilennummer verwenden oder in ein Unterprogramm springen.</p>
+
+        <address class="author">(tr)</address>
+
+        <h2>Berechnung des Wochentages</h2>
+
+        <p>Ich habe das Programm »Berechnung des Wochentages«, das in der Ausgabe 3/86 vorgestellt wurde, stark verbessert. Dieses Programm (Listing 1) stimmt genau bis ins Jahr 3333. Es wird auch berücksichtigt, daß das Jahr 1996 kein Schaltjahr ist.</p>
+
+        <p>Zuerst gibt man das Jahr und den Tag ein (01.01.0001) und drückt &lt;RETURN&gt;. Kurz darauf erscheint auf dem Bildschirm der Wochentag.</p>
+
+        <address class="author">(Manfred Larcher/tr)</address>
+
+        <figure>
+            <pre data-filename="wochentag" data-name="Berechnung des Wochentages" data-checksummer="3"></pre>
+            <figcaption>Listing 1. Berechnet aus einem eingegebenen Datum den Wochentag</figcaption>
+        </figure>
+
+        <h2>Mehr Blocks für Sprites</h2>
+
+        <p>Normalerweise bringt man seine Spritedaten im Kassettenpuffer unter oder man setzt den Basic-Anfang vor dem Laden des eigentlichen Programms hoch. Mein Programm (Listing 2) setzt den Basic-Anfang hoch, so daß fünf zusätzliche Blöcke frei werden.</p>
+
+        <address class="author">(C. H. Scholz/tr)</address>
+
+        <figure>
+            <pre data-filename="mehr sprites" data-name="Ladeprogramm" data-checksummer="3"></pre>
+            <figcaption>Listing 2. Ein Ladeprogramm, um mehr Platz für Sprites zu schaffen</figcaption>
+        </figure>
+
+        <h2>Binär-/Dezimalumrechnung</h2>
+
+        <p>1) Dezimalzahl in Binärzahl umwandeln.<br>
+            5 B$="":N=16:FOR T=1 TO N:A=(Z&lt;2↑(N-T))+1:B$=B$+CHR$(A+48):Z=Z-A*2↑(N-T):NEXT<br>
+            N = Anzahl der Stellen im Binärformat<br>
+            B$ = Binärzahl im Stringformat<br>
+            Z = Dezimalzahl (muß vor der Routine festgelegt werden)</p>
+
+        <p>2) Binärzahl in Dezimalzahl umformen.<br>
+            5 Z=0:A=LEN(B$)-1:FOR T=0 TO A:Z=Z+VAL(MID$(B$,A+1-T,1))*2↑T:NEXT<br>
+            B$ = Binärzahl im Stringformat (muß vorher festgelegt werden)<br>
+            Z = Dezimalzahl</p>
+
+        <address class="author">(Kurt Smoczyk/tr)</address>
+
+        <h2>Zusammenfügen von zwei Programmen</h2>
+
+        <p>Mit der folgenden Routine sind Sie in der Lage, zwei Programme miteinander zu verbinden. Es muß nur darauf geachtet werden, daß die erste Programmzeile des zweiten Programmes höher ist als die letzte des ersten. Gehen Sie folgendermaßen vor:</p>
+
+        <ol>
+            <li>erstes Programm laden</li>
+            <li>PRINT PEEK (43), PEEK (44) eingeben. In diesen beiden Speicherzellen befindet sich die Anfangsadresse des Basic-Programms. Notieren Sie die beiden angezeigten Zahlen!</li>
+            <li>POKE 43, (PEEK(45) + 256*PEEK(46)-2)AND255 eingeben</li>
+            <li>POKE 44, (PEEK(45) + 256*PEEK(46)-2)/256 eingeben<br>
+                (in den Speicherzellen 45 und 46 befindet sich die Endadresse des Basic-Programms)</li>
+            <li>zweites Programm laden</li>
+            <li>POKE 43, erste notierte Zahl</li>
+            <li>POKE 44, zweite notierte Zahl</li>
+        </ol>
+
+
+        <p>Wenn Sie alle Schritte ordnungsgemäß ausgeführt haben, ist nach dem LIST-Kommando nun nur noch ein einziges Programm zu sehen.</p>
+
+        <address class="author">(Markus Beinlich/tr)</address>
+
+        <h2>Buntes REM</h2>
+
+        <pre><code>10 DATA169,11,141,8,3,169,192,141,9,3,96
+20 DATA32,115,0,201,143,240,6,32,121,0,76,231,167,238,32,208,76,18,192
+30 FORA=49152TO49181:READX:POKEA,X:NEXT:SYS 49152
+</code></pre>
+
+        <p>Das folgende kleine Programm bewirkt, daß beim Programmablauf bei einem REM im Programm die Rahmenfarbe um eins erhöht wird. Dadurch kann man während einer längeren Routine ohne Bildschirmausgaben feststellen, ob der Computer noch arbeitet oder sich »verabschiedet« hat. Außerdem lassen sich einige andere Effekte erzielen, die untenstehende Demoprogramme verdeutlichen:</p>
+
+        <p>Demo 1:</p>
+
+        <pre><code>10 REM
+20 REM
+30 REM
+40 REM
+50 REM
+60 REM
+70 REM
+80 REM
+90 REM
+100 REM
+110 REM
+120 REM
+130 GOTO 10
+</code></pre>
+
+        <p>Demo 2:</p>
+
+        <pre><code>10 X=X+1000
+20 FORA=1TOX
+30 REM
+40 REM
+50 REM
+60 REM
+70 NEXT
+80 IFX=1000THEN10
+</code></pre>
+
+        <p>Demo 3:</p>
+
+        <pre><code>10 REM
+20 REM
+30 GETA$:IFA$=""THEN10
+</code></pre>
+
+        <p>Demo 4:</p>
+
+        <pre><code>10 REM
+20 REM
+30 REM
+40 REM
+50 REM
+60 GETA$:IFA$=""THEN10
+</code></pre>
+
+        <p>Mit ein wenig Fantasie lassen sich auch noch einige andere Effekte erzielen. Einfach ausprobieren.</p>
+
+        <address class="author">(Stefan Pohl/tr)</address>
+
+        <h2>Hex-Dex-Umwandlung</h2>
+
+        <p>Zur Umwandlung einer Hexadezimalzahl in eine Dezimalzahl werden oft mehrere Zeilen benötigt. Im folgenden Einzeiler geschieht dies für eine beliebige Hex-Zahl (H$) in nur einer Zeile.</p>
+
+        <pre><code>10 D=0:A=LEN(H$):FORI=1TOA:B=ASC(MID$(H$,I)):D=D+(B-48+7*(B&gt;64))*16(A-I):NEXT
+</code></pre>
+
+        <p>Wenn man die Befehle abkürzt, kann man auch große Zeilennummern nehmen und noch ein &lt;RETURN&gt; unterbringen. Im Programm wird zuerst die Dezimalzahl D auf 0 gesetzt. In der Schleife wird dann nacheinander der ASCII-Wert jeder Ziffer in B gespeichert. Durch Abziehen von 48 und, falls B größer 64 ist, zusätzlich sieben, wird der Wert der Ziffer berechnet. Er wird nun mit der zugehörigen sechzehner Potenz multipliziert und zu D addiert. Im nächsten Listing geschieht das Gegenteil. Es sollte in eine Zeile passen,</p>
+
+        <pre><code>1 H$="":FORI=DTO-1:A=INT(I/16)*16-IAND15:H$=CHR$(48+A-7*(A&gt;9))+H$:I=I/16-1:NEXT
+</code></pre>
+
+        <p>weshalb als Zeilennumer eine 1 genommen wurde. Wie im ersten Einzeiler wird die Dezimalzahl in D und die Hexadezimalzahl in H$ gespeichert.</p>
+
+        <address class="author">(F. Siebert/tr)</address>
+
+        <h2>Die Mini-Textverarbeitung</h2>
+
+        <p>Wenn man kein Textverarbeitungsprogramm besitzt und dringend einen Text ausdrucken muß, kann man dies mit einem simplen Trick. Als erstes verfaßt man den Text und schreibt vor jede (Text-)Zeile eine Zeilennummer (zum Beispiel 10 Die 64'er ist spitze). Dann kommt der eigentliche Trick:</p>
+
+        <p>1.) Drucker einschalten</p>
+
+        <p>2.) »POKE 22,35:OPEN 4,4:CMD4:LIST« eingeben</p>
+
+        <p>3.) »PRINT#4:CLOSE 4:XXX« eingeben</p>
+
+        <p>»XXX« erzeugt einen Syntax-Error, der den Computer wieder in den Normalzustand versetzt. Fertig ist der Text. Einziger Nachteil: Am Anfang einer (Text-)Zeile darf keine Zahl stehen!</p>
+
+        <address class="author">(Thomas Bayer/tr)</address>
+
+        <h2>Einzelne Bits setzen</h2>
+
+        <p>Bitsetter ist eine Befehlserweiterung für den C 64. Es erweitert das Commodore-Basic um den Befehl BIT, welcher dazu dient dem Einsteiger das Löschen und Setzen einzelner Bits zu erleichtern.</p>
+
+        <p>Ein Beispiel:</p>
+
+        <p>Das Umschalten in den Blockgrafik-Multicolormodus funktionierte bisher so...</p>
+
+        <pre><code>POKE 53248+22,PEEK (53248+22) OR 16
+</code></pre>
+
+
+        <p>Im Grafikregister 22 wurde Bit 4 gesetzt. Mit dem BIT-Befehl geht das einfacher ...</p>
+
+        <pre><code>BIT,53248+22,4
+</code></pre>
+
+
+        <p>Damit ist ein Problem vieler Einsteiger, das Beherrschen der logischen Operatoren, behoben. Man gibt nur noch das Byte an und das Bit welches verändert werden soll, das ist alles.</p>
+
+        <h2>Bitsetter statt POKEs</h2>
+
+        <p>Geladen wird das Programm mit LOAD "BITSETTER.OBJ", 8,1. Gestartet wird es mit SYS 49152. Vorher sollten Sie aber NEW eingeben. Der neue Befehl ist sowohl im Direktmodus als auch im Programm zu verwenden.</p>
+
+        <pre><code>Syntax: BIT,Speicherstelle,Bit
+</code></pre>
+
+
+        <p>Beispiel:</p>
+
+        <p>Sie wollen Sprite 5 einschalten. Dies ging bisher mit</p>
+
+        <pre><code>POKE53248+21,PEEK(53248+21)OR32
+</code></pre>
+
+        <p>Der entsprechende BIT-Befehl sieht so aus:</p>
+
+        <pre><code>BIT,53248+21,5
+</code></pre>
+
+        <p>Ist Bit 5 gesetzt, wird es gelöscht, ist es gelöscht, wird es gesetzt. Auf diese Weise benötigt man für beide Operationen nur einen Befehl. Das angegebene Bit wird jeweils umgeschaltet. Wollen Sie das Sprite also wieder ausschalten, genügt es, denselben Befehl nochmals einzugeben. Die Anwendungsmöglichkeiten sind wohl unbegrenzt.</p>
+
+        <address class="author">(A. Schilling/og)</address>
+
+        <figure>
+            <pre data-filename="bitsetter.obj.prg" data-name="Bitsetter" data-mse=mse1></pre>
+            <figcaption>Listing »Bitsetter«. Bitte mit MSE eingeben.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="bitsetter.obj.prg" data-name="Bitsetter"></div>
+    </article>
+</body>
+
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Mäuse-Malerei</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="W. Stappert, og">
+    <meta name="64er.issue" content="4/87">
+    <meta name="64er.pages" content="83">
+    <meta name="64er.head1" content="Tips &amp; Tricks">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Tips & Tricks">
+    <meta name="64er.toc_title" content="Maus-Treiber für Hi-Eddi">
+    <meta name="64er.index_title" content="Mäuse-Malerei">
+    <meta name="64er.index_category" content="Listings zum Abtippen|Grafik">
+    <meta name="64er.id" content="hi-maus">
+</head>
+
+<body>
+    <article>
+        <h1>Mäuse-Malerei</h1>
+        <p class="intro">Hi-Eddi mit Mausbetrieb ist eine feine Sache. Dazu läßt sich jede Maus hernehmen, sei es die des Amiga, des Atari oder die Maus für den C 64, VC 1351.</p>
+
+        <p>Um in den Genuß der Maussteuerung bei Hi-Eddi zu kommen, benötigen Sie eine Anpassung, die die Signale der Maus in Einzelschritte des Cursors umwandelt. Vier Möglichkeiten gibt es: die Amiga-, Atari-, oder eine Joystick simulierende Maus (wie die VC 1351). Da alle mit verschiedenen Signalen beziehungsweise Anschlüssen arbeiten, sind auch spezifische Anpassungen notwendig. Listing 1 ist für die Atari-Maus. Listing 2 ist für die Amiga-Maus und im Bedarfsfall in Listing 1 einzufügen. Listing 3 kann für die Joystick-simulierende Maus genommen werden. Falls die Belegung dann nicht stimmt, sind die zwei Zeilen aus Listing 4 in Listing 3 einzufügen. Bedienungsanleitung:</p>
+
+        <p>Um Hi-Maus zu starten, sind folgende Befehle nötig:</p>
+
+        <p>1) LOAD "HI-MAUS",8 &lt;RETURN&gt;</p>
+
+        <p>2) Diskette mit Hi-Eddi einlegen (am besten kopiert man Hi-Maus auf die Hi-Eddi-Diskette)</p>
+
+        <p>3) RUN &lt;RETURN&gt;</p>
+
+        <p>4) Maus anschließen (Port 2)</p>
+
+        <p>Hi-Maus lädt jetzt Hi-Eddi nach, ändert und startet es. Hi-Eddi fragt nun wie immer nach der Betriebsart, wobei die beste Möglichkeit schon vorgegeben wird (193=Farb-Betrieb, Menü-Eingabe, nichts löschen). Es muß also nur noch &lt;RETURN&gt; gedrückt werden, um Hi-Eddi zu starten. Die Betriebsart »nichts löschen« muß gewählt werden, da sonst auch Hi-Maus gelöscht wird. Ebenso muß im Farb-Betrieb gearbeitet werden. Dadurch geht zwar einer der sieben möglichen Bildschirmspeicher, der jetzt als Farbspeicher zur Verfügung steht, verloren, aber nur so ist genug Speicherplatz für Hi-Maus frei. Außerdem sollte mit Menü-Eingabe gearbeitet werden, weil die Maus die Tastaturabfrage stört, was durch Streifen am unteren Bildschirmrand angezeigt wird.</p>
+
+        <p>Hi-Maus belegt folgende Tasten, die von der Maus nicht gestört werden, mit neuen Befehlen:</p>
+
+        <p>—: Die Mausübersetzung wird halbiert, das heißt der (kreuzförmige) Cursor wird langsamer.</p>
+
+        <p>+: Die Mausübersetzung wird verdoppelt, das heißt der Cursor wird schneller.</p>
+
+        <p>9: größte Cursor-Geschwindigkeit.</p>
+
+        <p>0: kleinste Cursor-Geschwindigkeit.</p>
+
+        <p>*: gleiche Funktion wie Draw, da die Taste &lt;D&gt; durch die Maus gestört wird.</p>
+
+        <p>=: Die &lt;F1&gt;-Schrittweite wird horizontal und vertikal auf Eins gesetzt.</p>
+
+        <p>£: Spray-Funktion.</p>
+
+        <p>Dem Feuerknopf am Joystick entspricht die linke Maustaste, die rechte kann nicht abgefragt werden.</p>
+
+        <p>Hier noch zwei POKEs für Hi-Maus: »POKE 2124,4« bewirkt ein »Durchstarten« von Hi-Eddi, das heißt die Betriebsart-Eingabe 193 wird automatisch übernommen. Durch »POKE 2301, 169« werden am unteren Bildschirmrand keine Streifen, die die Störung der Tastaturabfrage anzeigen, erzeugt.</p>
+
+        <p>Das Programm Hi-Joymaus (Listing 2) wird auf die gleiche Weise wie Hi-Maus gestartet. Es stellt keine neuen Befehle zur Verfügung und ist deshalb so kurz, daß es im Stack untergebracht werden konnte. Dadurch können alle Betriebsarten von Hi-Eddi genutzt werden. Sogar durch einen Reset wird Hi-Joymaus nicht gelöscht. Nur mit der Paint-Funktion dürfen keine komplizierten Flächen ausgefüllt werden, weil dann der Stack stark beansprucht wird und Hi-Joymaus überschrieben werden könnte.</p>
+
+        <address class="author">(W. Stappert/og)</address>
+
+        <figure>
+            <pre data-filename="hi-maus.prg" data-name="Hi-Maus" data-mse=mse1></pre>
+            <figcaption>Listing 1. »Hi-Maus« für Hi-Eddi geben Sie bitte mit dem MSE ein</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="hi-maus.prg" data-name="Hi-Maus"></div>
+        <figure>
+            <pre>Name : hi-maus.amiga     0801 0add
+----------------------------------
+08e9 : 85 a7 6a 6a 6a 6a 08 46  d0</pre>
+            <figcaption>Listing 2. Zusatz für die Amiga-Maus</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="hi-maus.amiga.prg" data-name="Hi-Maus (Amiga)"></div>
+        <figure>
+            <pre data-filename="hi-joymaus.prg" data-name="Hi-Joymaus" data-mse=mse1></pre>
+            <figcaption>Listing 3. Für Mäuse, die einen Joystick simulieren</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="hi-joymaus.prg" data-name="Hi-Joymaus"></div>
+        <figure>
+            <pre>Name : hi-joymaus.amiga  0801 08f1
+----------------------------------
+0881 : 05 dc 58 60 ad 00 dc 85  70
+0889 : aa 6a 6a 6a 6a 08 46 aa  a6</pre>
+            <figcaption>Listing 4. Änderungen zu Listing 3</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="hi-joymaus.amiga.prg" data-name="Hi-Joymaus (Amiga)"></div>
+    </article>
+</body>
+
+</html>

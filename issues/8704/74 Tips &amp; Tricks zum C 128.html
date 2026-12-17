@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Tips &amp; Tricks zum C 128</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="dm, Helmut Büche, F.-Chr. Krügel, Sascha Ferber">
+    <meta name="64er.issue" content="4/87">
+    <meta name="64er.pages" content="74-76">
+    <meta name="64er.head1" content="Tips &amp; Tricks">
+    <meta name="64er.head2" content="C 128">
+    <meta name="64er.toc_category" content="Tips & Tricks">
+    <meta name="64er.toc_title" content="Tips &amp; Tricks zum C 128: Monitor-Routinen von Basic aus nutzen / Erweiterung zu Grafik 80 / Koalapainter-Bilder konvertieren">
+    <meta name="64er.index_title" content="Kernel des C 128 kopieren">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 128">
+    <meta name="64er.index_title" content="Monitor-Routinen in Basic nutzen">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 128">
+    <meta name="64er.index_title" content="Erweiterung zu »Grafik 80«">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 128">
+    <meta name="64er.index_title" content="Koalapainter-Bilder konvertieren">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|C 128">
+    <meta name="64er.id" content="tips_c128">
+</head>
+
+<body>
+    <article>
+        <h1>Tips &amp; Tricks zum C 128</h1>
+        <p class="intro">Auch Koalapainter-Bilder lassen sich im C 128-Modus bearbeiten und anzeigen. Hier zeigen wir Ihnen, wie so etwas gemacht wird. Außerdem finden Sie noch weitere Tips &amp; Tricks zur Grafik und Änderung des Betriebssystems.</p>
+
+        <p>Gelegentlich ergibt sich die Situation, daß von Basic aus ein Speicherbereich in einen anderen kopiert werden muß. Zwar existiert im Basic-Interpreter eine Blockverschieberoutine ($7C6D), aber diese kann nur Speicherbereiche innerhalb der Speicherbank 0 kopieren. Wesentlich mächtiger ist der Transferbefehl (T) des Maschinensprache-Monitors, der das Kopieren beliebiger Speicherbereiche aus und in verschiedene Bänke ermöglicht. Allerdings ist diese Routine von Basic aus nicht ganz einfach zu erreichen. Im Ausgabe 7/86, Seite 86, wurde zum Aufruf der Monitorbefehle der Umweg über den programmierten Direktmodus beschritten. Diese Methode hat leider zwei Nachteile: Erstens kann der programmierte Direktmodus nicht innerhalb eines Unterprogramms verwendet werden. Zweitens ist es nicht möglich, den programmierten Direktmodus zu compilieren, da ein Rücksprung vom Direktmodus in das compilierte Programm meist nicht (oder nur sehr schwierig) zu realisieren ist.</p>
+
+        <h2>Monitor-Routinen in Basic nutzen</h2>
+
+        <p>Die nachstehende Methode weist diese Nachteile nicht auf. Die Routine »Monitor-Aufruf« (Listing 1) ist als Unterprogramm ausgelegt. Bei Aufruf dieser Routine wird ein Monitorbefehl, der in String »N$« zu übergeben ist, ausgeführt. Der Aufruf ist auch im Direktmodus möglich.</p>
+
+        <p>Beispiele:</p>
+
+        <pre><code>N$="T 01000 010FF F2000" :GOSUB 50000
+N$="F 1300 1CFF EA"      :GOSUB 50000
+N$="D F7C6D"             :GOSUB 50000
+N$="A 01300  LDA #00"    :GOSUB 50000</code></pre>
+
+
+        <p>Die Monitorbefehle »G« und »X« können nicht verwendet werden, sind aber auch aus Basic heraus nicht unbedingt notwendig. Die Funktionsweise des Programmes Monitor-Aufruf ist wie folgt:</p>
+
+        <p>Zeilen 50010 bis 50040:</p>
+
+        <p>Der auszuführende Monitorbefehl wird im Monitor-Eingabepuffer abgelegt. Die Befehlssequenz schließt mit einer Null ab.</p>
+
+        <p>Zeile 50070:</p>
+
+        <p>Einsprung in den Monitor zur Befehlsausführung.</p>
+
+        <p>Anschließend würde der C 128 in der Monitoreingabeschleife bei $B092 auf die nächste Eingabe warten, denn dort erfolgt ein JSR $FFCF, welcher über den Zeiger $0324/$0325 (= 804/805) zur Basic-Routine des Kernel führt.</p>
+
+        <p>In Zeile 50060 jedoch wurde dieser Zeiger auf $976C gesetzt. Dort wird der Einsprung JSR $FFCF annulliert. Anschließend erfolgt die Rückkehr ins Basic.</p>
+
+        <p>Zeile 50080:</p>
+
+        <p>Der Zeiger $0324/$0325 wird immer auf den alten Wert gebracht, der in Zeile 50050 gerettet wurde.</p>
+
+        <p>Wie diese Technik effektiv eingesetzt werden kann, soll am Beispiel der Herstellung eines Programms zum Brennen eines EPROMs mit Interpreter und Betriebssystem des C 128 gezeigt werden.</p>
+
+        <h2>Kernel des C 128 kopieren</h2>
+
+        <p>Jeder C 128-Programmierer wird die freie Belegbarkeit der Funktionstasten sehr begrüßen. Und so wird jeder seine Lieblingsbelegung haben. Lästig ist nur, daß nach jedem Reset die Belegung wieder neu eingegeben werden muß.</p>
+
+        <p>Um dies zu umgehen, bieten sich nun zwei Möglichkeiten an. Die eine ist, daß man den Funktionstastenpuffer ($1000-$10FF) auf Diskette speichert und nach dem Reset mittels des BLOAD-Befehls wieder lädt, wobei es etwas komfortabler ist, die Belegung zu booten.</p>
+
+        <p>Die zweite und bequemere Möglichkeit wäre die, wenn diese Belegung im Kernel bereits fest installiert wäre. Dies zu realisieren ist kein Problem. Man braucht lediglich das EPROM (Typ 27128, Steckplatz U35), in dem das Kernel untergebracht ist, mit der gewünschten Funktionstastenbelegung neu zu »brennen«. Dabei ist die neue Belegung ab $CEA8 abzulegen und bei $C112 die Länge neu einzugeben.</p>
+
+        <p>Um das EPROM zu programmieren, braucht man den Inhalt des C 128-Interpreters und des Betriebssystems. Hier beginnt das Problem. Die eine Methode ist die, daß man das EPROM aus dem Computer nimmt und mittels eines EPROMers ausliest. Hierzu ist jedoch ein zweiter Computer notwendig, da der eigene ja funktionsunfähig ist. Die andere Methode besteht darin, daß man mit Hilfe des Monitors den Bereich, den das EPROM umfaßt, nämlich $C000-$FFFF, in einen freien Bereich kopiert, zum Beispiel in den Bereich $2000-$5FFF. Allerdings erhält man auf diese Weise nicht den originalen Inhalt des EPROMs. Wie im Handbuch nachzulesen ist, wird der Bereich $D000-$DFFF durch die MMU (Memory Management Unit) mehrfach verwaltet. In diesen Bereich kann im C 128-Modus der I/O-Bereich oder der Zeichengenerator oder schlicht das RAM eingeblendet werden, aber nicht das, was sich innerhalb des EPROMs im korrespondierenden Bereich befindet. Was befindet sich nun im EPROM? Es findet sich dort die Software zum Booten der Programme im CP/M-Modus, also Z80-Code. Diese 4 KByte ROM werden beim Einschalten der Z80-CPU eingeblendet und nach $0000 gespiegelt. Mittels weniger Z80-Befehle kann der Bereich $0000-$0FFF in einen anderen Bereich kopiert werden. Genau dies wird durch das nachstehende Programm verwirklicht.</p>
+
+        <p>Hier eine kurze Beschreibung des Programms »Kernel C 128 Copy« (Listing 2):</p>
+
+        <p>Zeilen 1010-1040:</p>
+
+        <p>Ein kleines Maschinenprogramm wird generiert und in Zeile 1040 gestartet. Es besteht aus 8502- und Z80-Code. Zunächst wird bei $FFEE ein Einsprung in das eigene Z80-Programm installiert, danach die Z80-CPU eingeschaltet. Nach der Initialisierung arbeitet der Z80-Prozessor nun das winzige Programm (vier Befehle) ab, das lediglich den Bereich $0000-$0FFF in den freien Bereich $3000-$3FFF kopiert. Anschließend wird der 8502 wieder aktiviert.</p>
+
+        <p>Zeilen 2010-2060:</p>
+
+        <p>Mit Hilfe des Monitor-Befehls T erfolgt die Übertragung des Bereiches $3000-$3FFF in BANK 1 und das Kopieren der übrigen Bereiche, so daß der gesamte Inhalt des EPROMs nun in BANK 1 steht.</p>
+
+        <p>Zeile 2110-2180:</p>
+
+        <p>Hier besteht die Möglichkeit, die eigene Funktionstastenbelegung in das kopierte Betriebssystem zu schreiben.</p>
+
+        <p>Zeilen 2220-2250:</p>
+
+        <p>Wenn Sie möchten, kann das kopierte Betriebssystem auf Diskette gespeichert werden.</p>
+
+        <p>Ist nur ein EPROMer für den C 64-Modus vorhanden, wechselt man in diesen Modus, lädt das neue C 128-Betriebssystem von Diskette und kann bequem den Bereich $2000-$5FFF in ein neues EPROM brennen.</p>
+
+        <address class="author">(Helmut Büche/dm)</address>
+
+        <figure>
+            <pre data-filename="monitor-aufruf" data-name="Monitor-Aufruf"></pre>
+            <figcaption>Listing 1. Beispielprogramm für den Monitor-Aufruf</figcaption>
+        </figure>
+        <figure>
+            <pre data-filename="kernal c128 copy" data-name="Kernel C 128 Copy"></pre>
+            <figcaption>Listing 2. Dieses Programm ermöglicht das Verschieben des gesamten Kernels in den Speicherbereich ab $2000</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="kernal c128 ($2).prg" data-name="KERNAL C128 ($2)"></div>
+
+        <h2>Erweiterung zu »Grafik 80« (Sonderheft 10)</h2>
+
+        <p>Aus Versehen stieß ich auf eine bisher nicht voll genutzte Eigenart des VDC. Beim Umschalten auf die 80-Zeichen-Grafik ließ ich versehentlich das Bit 6 des Registers 25 gesetzt und stellte fest, daß der Attributspeicher auch im Grafikmodus, wenn auch mit Einschränkungen, funktioniert:</p>
+
+        <table class="plain">
+            <tr>
+                <th>Bit</th>
+                <th>7</th>
+                <th>6</th>
+                <th>5</th>
+                <th>4</th>
+                <th>3</th>
+                <th>2</th>
+                <th>1</th>
+                <th>0</th>
+            </tr>
+            <tr>
+                <td></td>
+                <td>RED</td>
+                <td>GRN</td>
+                <td>BLU</td>
+                <td>INT</td>
+                <td>RED</td>
+                <td>GRN</td>
+                <td>BLU</td>
+                <td>INT</td>
+            </tr>
+            <tr>
+                <td></td>
+                <td colspan="4">(Hintergrund)</td>
+                <td colspan="4">(Vordergrund)</td>
+            </tr>
+        </table>
+
+        <p>Jetzt blieb nur noch zu klären, wohin der Farbspeicher gelegt werden sollte, da die Bitmap schon den kompletten VDC-Speicher belegt. Deshalb wurde einfach der sichtbare Bildschirmausschnitt auf 176 Zeilen (anstelle von 200) verkleinert und der dadurch freigewordene Speicher ab Adresse 14336 im VDC-RAM für den Farbspeicher genutzt.</p>
+
+        <p>Um auch die 80-Zeichen-Farbgrafik einfach programmieren zu können, wurde das in den beiden C 128-Sonderheften erschienene Grafikpaket »Grafik 80« erweitert.</p>
+
+        <p>Nach dem Laden und Starten des Programms »Gr80.Patch« (Listing 3, Start mit SYS 3072) wird das Grafikpaket, das sich beim Start schon im Speicher befinden muß, so verändert, daß nun mit dem Mehrfarbenmodus gearbeitet werden kann.</p>
+
+        <p>Die Hintergrundfarbe wird nun mit »COLOR 2,X«, die Vordergrundfarbe mit »COLOR 3,X« gesetzt, wobei »X« eine Zahl zwischen 1 und 16 sein kann. Für die Zuordnung der Zahlen zu den Farben gilt:</p>
+
+        <p>1 Schwarz<br>
+            2 Dunkelgrau<br>
+            3 Dunkelblau<br>
+            4 Hellblau<br>
+            5 Dunkelgrün<br>
+            6 Hellgrün<br>
+            7 Dunkeltürkis<br>
+            8 Helltürkis<br>
+            9 Dunkelrot<br>
+            10 Hellrot<br>
+            11 Lila<br>
+            12 Violett<br>
+            13 Braun<br>
+            14 Gelb<br>
+            15 Hellgrau<br>
+            16 Weiß</p>
+
+        <p>Zu beachten ist:</p>
+
+        <p>— Vor einem »GRAPHIC 6, 1«-Befehl müssen erst die Farben gesetzt werden.</p>
+
+        <p>— Wie beim Hires-Modus des VIC können auch hier die Farben nur für 8 x 8-Pixel-Blöcke unabhängig voneinander gewählt werden. Setzt man beispielsweise einen grünen Punkt, während im gleichen 8x 8-Feld schon blaue Punkte vorhanden sind, werden dort alle Punkte grün!</p>
+
+        <p>— Diese Erweiterung läuft auch mit der Erweiterung »Character-80« aus Sonderheft 10.</p>
+
+        <p>— Sollen das Grafikpaket und die Mehrfarben-Erweiterung gleich beim Programmstart geladen und gestartet werden, muß folgendes am Programmanfang stehen:</p>
+
+        <pre><code>10 BLOAD"GRAPHIC80.CHAR":SYS 4867
+20 BLOAD"GR80.PATCH":SYS 3072
+30 FAST
+...</code></pre>
+
+        <p>Die angegebene Reihenfolge (zuerst Grafikpaket, anschließend Mehrfarben-Erweiterung) ist unbedingt einzuhalten!</p>
+
+        <address class="author">(F.-Chr. Krügel/dm)</address>
+
+        <figure>
+            <pre data-filename="gr80.patch.prg" data-name="Gr80.Patch" data-mse=mse1></pre>
+            <figcaption>Listing 3. »Gr80.Patch« — Attribute auch im 80-Zeichen-Grafikmodus des C 128</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="gr80.patch.prg" data-name="Gr80.Patch"></div>
+
+        <h2>Koalapainter-Bilder konvertieren</h2>
+
+        <p>Die folgenden Programme ermöglichen die Darstellung von Koalapainter-Bildern im C 128-Modus. Es handelt sich um die Routine »Transfer« (Listing 4) und »Load« (Listing 5).</p>
+
+        <p>Bilder konvertieren:</p>
+
+        <p>Zuerst ist das Programm »Transfer« im C 128-Modus zu laden und zu starten. Das Programm fragt Sie nun nach dem Namen des Koalapainter-Bildes. Geben Sie nur den Namen des Bildes ohne »PIC ?« ein. Das Bild wird nun in den Variablenspeicher des C 128 geladen (ab Adresse $6000). Anschließend ist die Diskette einzulegen, auf der das konvertierte Bild gespeichert werden soll. Nach einem Tastendruck schreibt die Routine die Bilddaten mit folgendem Aufbau auf eine eingelegte Diskette:</p>
+
+        <p>— die Bitmap (32 Blöcke)</p>
+
+        <p>— Color 1 (4 Blöcke)</p>
+
+        <p>— Color 2 (4 Blöcke)</p>
+
+        <p>Hiermit ist das Bild in einem für den C 128 brauchbaren Format abgelegt und die Arbeit des Transfer-Programms ist beendet. (Anmerkung: das Bild wird unter dem vorher eingegebenen Namen gespeichert.)</p>
+
+        <p>Will man nun das Bild im C 128-Modus laden, ist das Programm »Load« (Listing 5) zu starten. Man gibt wieder den Namen ein, legt die richtige Diskette ein und drückt eine Taste. Das Programm lädt die Bitmap (ab Adresse 8192), Color 1 (ab Adresse 7168) und Color 2 (ab Adresse 55296) und schaltet die Grafik ein.</p>
+
+        <p>Will man die Laderoutine in eigenen Programmen verwenden, werden nur die Zeilen 122 und 124 bis 128 aus Listing 5 benötigt.</p>
+
+        <address class="author">(Sascha Ferber/dm)</address>
+
+        <figure>
+            <pre data-filename="transfer" data-name="Transfer"></pre>
+            <figcaption>Listing 4. Dieses Programm paßt Koalapainter-Bilder auf den C 128-Speicher an</figcaption>
+        </figure>
+        <figure>
+            <pre data-filename="load" data-name="Load"></pre>
+            <figcaption>Listing 5. Hiermit laden Sie die mit Listing 4 konvertierten Koala-Grafiken in den C 128-Speicher</figcaption>
+        </figure>
+    </article>
+</body>
+
+</html>

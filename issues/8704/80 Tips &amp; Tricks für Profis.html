@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Tips &amp; Tricks für Profis</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="og, D. Gorrera, A. Plewe, F. Behrens, Peter Kreutz, A. Beermann">
+    <meta name="64er.issue" content="4/87">
+    <meta name="64er.pages" content="80-81">
+    <meta name="64er.head1" content="Tips &amp; Tricks">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Tips & Tricks">
+    <meta name="64er.toc_title" content="Tips &amp; Tricks für Profis: Keine Spuren auf dem Bildschirm / Bilderklau / Schwarz auf weiß / Lösung des Filterproblems">
+    <meta name="64er.index_title" content="Der Bilderklau">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Grafik">
+    <meta name="64er.index_title" content="Keine Spuren auf dem Bildschirm">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Programmieren">
+    <meta name="64er.index_title" content="Schwarz auf Weiß">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Drucker">
+    <meta name="64er.index_title" content="Lösung des Filterproblems">
+    <meta name="64er.index_category" content="Tips &amp; Tricks|Musik">
+    <meta name="64er.id" content="tips_profis">
+</head>
+
+<body>
+    <article>
+        <h1>Tips &amp; Tricks für Profis</h1>
+        <p class="intro">»Dreht euch nicht um, der Bilderklau geht um«. Aus fast jedem Spiel, das mit Zeichensatz-Änderungen arbeitet, wandeln wir die Bilder in Hires-Grafiken. Auch mit etwas Hardware wollen wir uns diesmal beschäftigen: Wir zeigen Ihnen, wie Sie problemlos alte Druckerfarbbänder wieder auffrischen, und aus Ihrem C 64 mehr Sound rausholen können.</p>
+
+        <p>Ein guter Directory-Schutz ist Gold wert, auch wenn eigentlich keiner so genau weiß warum. Je einfacher ein Schutz ist, desto erfolgreicher ist er. Speichern Sie doch einmal ein normales Programm unter dem Namen »,« auf Diskette. Schon ist das Laden zum Problem geworden. Denn »LOAD ",",8« geht nicht. Also muß der Joker herhalten: Es geht nur noch mit »LOAD "?",8« oder »LOAD "*",8«, wenn es ganz am Anfang steht. Doch wehe, wenn der File-Namen auf der Diskette nur aus einem Buchstaben besteht. Dann viel Vergnügen mit dem Komma-File, das sich weder laden, löschen oder umbenennen läßt.</p>
+
+        <address class="author">(D. Gorrera/og)</address>
+
+        <h2>Keine Spuren auf dem Bildschirm</h2>
+
+        <p>Es stört, daß bei der Aktivierung der Garbage-Collection-Routine aus Ausgabe 2/86 und Sonderheft 7/86 das Zeichen rechts unten am Bildschirm durch ein Leerzeichen ersetzt wird, was eventuell eine Maske zerstückeln kann.</p>
+
+        <p>Es wird zunächst die Farbe des aktuellen Bildschirmrahmens in Adresse 2, die im Normalfall unbenutzt ist, abgelegt. Anschließend wird die Rahmenfarbe auf weiß umgeschaltet, die Routine fortgeführt und zum Schluß die Rahmenfarbe wieder durch den Wert in Adresse 2 ersetzt.</p>
+
+        <p>Bei der Version aus 2/86 müssen folgende Zeilen ersetzt werden. Die abweichenden Bytes sind unterstrichen:</p>
+
+        <pre><code>C708 : 8d 84 c9 <u>ad</u> <u>20</u> <u>d0</u> <u>85</u> <u>02</u> <u>a2</u>
+C710 : <u>a9</u> <u>01</u> <u>8d</u> <u>20</u> <u>d0</u> a0 14 b9 <u>77</u>
+C910 : 00 88 d0 f7 <u>a5</u> <u>02</u> <u>8d</u> <u>20</u> <u>68</u>
+C918 : <u>d0</u> ad 84 c9 85 01 68 aa <u>70</u></code></pre>
+
+
+        <p>Den Farbcode für den Rahmen kann man in Adresse $C711 beziehungsweise 50961 ändern. Bei der Version aus Sonderheft 7/86 müssen folgende Zeilen ersetzt werden.</p>
+
+        <pre><code>C708 : <u>ad</u> <u>20</u> <u>d0</u> <u>85</u> <u>02</u> <u>a9</u> <u>01</u> <u>8d</u> <u>37</u>
+C710 : <u>20</u> <u>d0</u> a6 37 a5 38 86 59 <u>12</u>
+C848 : c8 <u>a5</u> <u>02</u> <u>8d</u> <u>20</u> <u>d0</u> a5 60 <u>f5</u></code></pre>
+
+
+        <p>Den Farbcode für den Rahmen kann man in Adresse $C70E beziehungsweise 50958 ändern.</p>
+
+        <address class="author">(A. Plewe/og)</address>
+
+        <h2>Der Bilderklau</h2>
+
+        <p>Viele Spiele haben tolle Grafiken, von welchen man eine Hardcopy haben möchte. Wenn man wie ich die Anschaffung eines teuren Hardcopymoduls vermeiden will, bleibt nur der Weg, einen Reset zu geben und mit Programmen wie Hi-Eddi Hardmaker oder Koalacopy den Speicher nach den Grafikbildern abzusuchen. Das funktioniert aber nur dann, wenn die Spiele wirklich Hires-Grafiken und keine Lores-Bildschirme mit verändertem Zeichensatz verwenden, was aber in letzter Zeit fast nur noch der Fall ist. Das Aufspüren und Sichern dieser Bildschirme samt den dazugehörigen Zeichensätzen erledigt nun das Programm (Listing 1).</p>
+
+        <p>Alle 64 Bildschirme können mit allen 32 Zeichensätzen kombiniert betrachtet werden, obwohl einige Kombinationen wie zum Beispiel Schirm und/oder Zeichensatz mit der Startadresse Null (Zeropage) nicht besonders sinnvoll sind. Man kann unter anderem Textbildschirme als Hires-Bilder speichern, die dann zum Beispiel mit Hi-Eddi weiterverarbeitet und ausgedruckt werden können. Damit das Programm beim Laden keine Bildschirme überschreibt, wurde es als Autostartfile konzipiert, welches im Bereich von $f7 bis $3ff liegt und daher nichts zerstört, was durch den Reset vorher nicht schon zerstört worden wäre. Ein Reset vor dem Laden ist nötig, um<br>
+            a) aus dem Spiel herauszukommen und<br>
+            b) um den Stack zu bereinigen, da das Programm ihm nur 48 Byte Platz läßt. Sichtbar ist immer der normale Bildschirm ab 1024/$400; alle anderen Bildschirme werden in diesen hineinkopiert. Zeichensätze werden in den Bereich ab 2048/$800 kopiert. Zu den Funktionen des Programms:</p>
+
+        <table class="plain mono right0 right2">
+            <tr>
+                <td>+:</td>
+                <td>Einen Bildschirm vorwärtsblättern</td>
+                <td>(+1024 Byte)</td>
+            </tr>
+            <tr>
+                <td>-:</td>
+                <td>Einen Bildschirm zurückblättern</td>
+                <td>(-1024 Byte)</td>
+            </tr>
+            <tr>
+                <td>Shift +:</td>
+                <td>Einen Zeichensatz vorwärtsblättern</td>
+                <td>(+2048 Byte)</td>
+            </tr>
+            <tr>
+                <td>Shift -:</td>
+                <td>Einen Zeichensatz zurückblättern</td>
+                <td>(-2048 Byte)</td>
+            </tr>
+            <tr>
+                <td>Cursor down:</td>
+                <td>Bildschirm 1 Zeile nach oben scrollen</td>
+                <td>(+40 Byte)</td>
+            </tr>
+            <tr>
+                <td>Cursor right:</td>
+                <td>Bildschirm 1 Byte nach rechts scrollen</td>
+                <td>(+1 Byte)</td>
+            </tr>
+            <tr>
+                <td>Cursor up:</td>
+                <td>Bildschirm 1 Zeile nach unten scrollen</td>
+                <td>(-40 Byte)</td>
+            </tr>
+            <tr>
+                <td>Cursor left:</td>
+                <td>Bildschirm 1 Byte nach links scrollen</td>
+                <td>(-1 Byte)</td>
+            </tr>
+        </table>
+
+        <table class="plain mono">
+            <tr>
+                <td>D:</td>
+                <td>(Data) zeigt die Startadressen vom aktuellen Schirm und Zeichensatz in der obersten Bildschirmzeile an.</td>
+            </tr>
+            <tr>
+                <td>S:</td>
+                <td>(Save) Speichern von aktuellem Schirm und Zeichensatz. Dem File-Namen wird ein ».bs« für Bildschirm und ein ».zs« für Zeichensatz angehängt.</td>
+            </tr>
+            <tr>
+                <td>T:</td>
+                <td>(Transpose to Hires) Wandelt den aktuellen Schirm anhand des aktuellen Zeichensatzes in ein Hires-Bild um, welches direkt zur Floppy geschickt wird. An die Filenamen wird ein ».pi« angehängt.</td>
+            </tr>
+            <tr>
+                <td>M:</td>
+                <td>Multicolor-Darstellung ein/ausschalten.</td>
+            </tr>
+            <tr>
+                <td>O:</td>
+                <td>(Old) Schaltet Multicolor aus und auf den Original-Zeichensatz um.</td>
+            </tr>
+            <tr>
+                <td>Q:</td>
+                <td>(Quit) Programmende mit Reset.</td>
+            </tr>
+        </table>
+
+        <p>Ein Umschalten zwischen Klein/Groß- und Groß/Grafik-Zeichensatz ist weiterhin möglich, jedoch nur sichtbar, wenn vorher der Original-Zeichensatz mit &lt;0> angewählt wurde.</p>
+
+        <p>Wie arbeitet man nun am effektivsten mit dem Programm?</p>
+
+        <p>Zuerst sollte mit Hi-Eddi oder Hardmaker geprüft werden, ob das jeweilige Spiel nicht doch über Hires-Bilder verfügt. Falls nicht, kommt »64 Screen« zum Einsatz. Heraus aus dem Spiel mit Reset und Laden von »64 Screen«. Dann zunächst zweimal auf &lt;+> drücken, um den Bereich von 2048 bis 4096 zu prüfen. Dortige Bilder sollten sofort gespeichert werden, da die Zeichensätze in diesen Bereich hineinkopiert werden. Dann geht man mit &lt;+> und &lt;-> den ganzen Speicher durch, wobei Spielebildschirme am besten anhand ihrer Struktur zu identifizieren sind. Hat man etwas gefunden, was ein Schirm sein könnte, blättert man die Zeichensätze durch (eventuell vorher oder nachher noch auf &lt;M&gt; drücken). Jetzt noch eine Feinverschiebung mit den Cursortasten und die Spielszene ist fertig zum Speichern. Bei Spielen, die von oben nach unten scrollen, wie zum Beispiel »Commando« oder »Gyroscope« kann man die ganze Landschaft betrachten. Bei seitwärts (»Uridium«) oder in alle 4 Richtungen (»Rambo II«) scrollende Spiele ist leider höchstens die letzte Szene vor dem Reset zu finden, da diese Spiele eine völlig andere Speicherorganisation besitzen.</p>
+
+        <address class="author">(F. Behrens/og)</address>
+
+        <figure>
+            <pre data-filename="screens-gen.prg" data-name="SCREENS.GEN" data-mse=mse1 data-mse-name="screens.gen"></pre>
+            <figcaption>Listing. «SCREENS.GEN« erzeugt das mit Autostart versehene Programm »SCREEN 64«</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="64 screens.prg" data-name="64 Screen"></div>
+
+        <h2>Schwarz auf weiß</h2>
+
+        <p>Jeder Besitzer eines GP 100 VC wird das leidige Thema kennen. Kaum hat er zehn Seiten Text oder zwei Seiten Print-Shop-Zauber zu Papier bringen lassen, schon erbleicht das Gesicht des eben noch frohen Besitzers, weil das eben teuer gekaufte, neue Farbband dasselbe tut. Geht man nun zum Fachmann und fragt ihn, wo man sein Farbband vielleicht auffüllen könne, so antwortet dieser dann sehr überzeugend — aber falsch — daß das leider nicht möglich sei, da das Farbband ja durch die Matrixnadeln zerstochen würde.</p>
+
+        <p>Tatsächlich aber ist es möglich, und das ohne Kosten! Und zwar muß man nur das linke Farbbandgehäuse vorsichtig mit einem Schraubenzieher (oder ähnlichem) öffnen. Dort sieht man, daß das Farbband nur von einem winzigen Zahnrad getränkt wird. Also hat das Farbband nie einen direkten Kontakt mit dem Farbschwamm (Bild 1). Man braucht also nur das Farbband zwischen Zahnrad und Schwamm vorbeiziehen zu lassen, und schon bekommt das Farbband mehr Farbe.</p>
+
+        <figure>
+        <img src="80-1.png" alt="Zwei Zeichnungen des Farbbandgehäuses mit Zahnrad und Farbschwamm: links läuft das Farbband am Schwamm vorbei, rechts liegt es am Schwamm an">
+        <figcaption>Links: Normalstellung, rechts: Jetzt wird das Farbband frisch getränkt.</figcaption>
+        </figure>
+
+        <p>Wichtig: Das Zahnrad ist schwer einzusetzen, wenn das Farbband zwischen dem Rädchen und dem Schwamm liegt; es muß aber unbedingt wieder eingesetzt werden, damit es das Farbband gegen das Schwämmchen drückt (Bild 2).</p>
+
+        <p>Nachdem man das Gehäuse wieder zusammengesetzt hat, sollte man das Farbband ein paarmal von Hand durch das Gehäuse ziehen. Tip: Nun die Hände waschen!</p>
+
+        <p>Nach 10 bis 15 Textdruckseiten kann man das Farbband wieder in die Ausgangsposition bringen, da es dann wie neu getränkt ist. Man kann das Farbband natürlich auch so lassen.</p>
+
+        <address class="author">(Peter Kreutz/og)</address>
+
+        <h2>Lösung des Filterproblems</h2>
+
+        <p>Viele Programme für den C 64 nutzen auch die hervorragenden Sound-Möglichkeiten, die dieser Computer besitzt. Doch leider gerade dort, wo sich besonders schöne Ergebnisse erzielen lassen, nämlich bei der Filterung der Tonsignale durch den im SID integrierten Analogfilter, gibt es Probleme. Es ist nämlich bei weitem kein C 64 gleich dem anderen. Es gibt Unterschiede in der Bestückung zweier Kondensatoren, die für die Filter verantwortlich sind. So finden sich als C10 und C11 bei älteren C 64 Werte von 470pF oder 2,2nF. Selbst die Schaltpläne, die in diversen Büchern und Zeitschriften veröffentlicht wurden, weisen in diesem Punkt Unterschiede auf. Der Grund in diesem Verwirrspiel liegt darin, daß Commodore bei der Entwicklung des C 64 zunächst einen Wert von 470pF eingeplant hat. Dieser Wert ist aber viel zu klein bemessen. Der Frequenzbereich, in dem der Filter wirkt, liegt nur zum kleinen Teil in dem Frequenzbereich, den der SID liefert. Abhilfe würde hier ein größerer Wert schaffen (zum Beispiel 2,2nF). Wahrscheinlich war dies der Grund für Commodore, den Schaltplan des C 64 zu ändern. Wer nun in seinem C 64 zwei 470pF-Kondensatoren als C10 und C11 findet, kann seinen Computer recht leicht an den neuen »Standard« anpassen: Es muß lediglich zu jedem der beiden Kondensatoren ein weiterer parallel geschaltet werden. Als Wert für diese beiden zusätzlichen Kondensatoren bietet sich 1,5nF an. Es ergibt sich dann ein Gesamtwert von jeweils 1,97nF, was also in etwa 2,2nF entspricht. Die Bauform der Kondensatoren ist im Prinzip egal. Es dürfen jedoch keine Elektrolytkondensatoren (Elkos) verwendet werden! Am günstigsten für den Einbau sind Styroflex- oder Keramikkondensatoren. Der Einbau läuft nun wie folgt ab: Erst schraubt man natürlich den C 64 auf (Achtung, Garantieverlust). Dann sucht man auf der Platine die beiden Kondensatoren, neben denen auf der Platine C10 und C11 gedruckt ist. Sie befinden sich neben der linken, oberen Ecke des SID. Man schaut nun auf den Aufdruck der Kondensatoren und prüft, ob es sich um 470pF- oder 2,2nF-Kondensatoren handelt (es steht meistens nur irgend etwas mit 47 beziehungsweise 22 da!). Ist letzteres der Fall, kann man seinen C 64 getrost wieder zuschrauben, denn er hat bereits den richtigen Kondensatortyp eingebaut. Andernfalls lötet man nun vorsichtig jeweils einen 1,5nF-Kondensator an die Pins des jeweiligen 470pF Kondensators. Dann kann man den Computer wieder zuschrauben und sich über den neuen Sound freuen, der jetzt bei Programmen wie »Shades« oder »Falcon Patrol« erklingt.</p>
+
+        <p>Der Einbau ist normalerweise vollkommen unkritisch, falls man über genügend Löterfahrung verfügt!</p>
+
+        <address class="author">(A. Beermann/og)</address>
+    </article>
+</body>
+
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <title>Der Schlüssel zu Geos (Teil 3)</title>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../style.css">
+    <meta name="author" content="Thorsten Petrowski, sk">
+    <meta name="64er.issue" content="4/87">
+    <meta name="64er.pages" content="148-150">
+    <meta name="64er.head1" content="Software-Hilfe">
+    <meta name="64er.head2" content="C 64">
+    <meta name="64er.toc_category" content="Software-Hilfen">
+    <meta name="64er.toc_title" content="Der Schlüssel zu Geos (3)">
+    <meta name="64er.index_title" content="Der Schlüssel zu Geos (Teil 3)">
+    <meta name="64er.index_category" content="Software-Hilfen|Geos">
+    <meta name="64er.id" content="geos">
+</head>
+
+<body>
+    <article>
+        <h1>Der Schlüssel zu Geos (Teil 3)</h1>
+        <p class="intro">Jetzt ist es soweit: Nicht nur Basic-Programme in Geos einbinden, sondern eigene Programme direkt unter Geos schreiben! Den Einstieg in diese Materie wollen wir Ihnen in diesem Teil unseres Kurses anhand der Textausgabe unter Geos vermitteln.</p>
+
+        <p>Zuvor jedoch soll dem »Geos File Linker« aus der letzten Ausgabe des 64'er-Magazins noch die Fähigkeit gegeben werden, hexadezimale Zahlen zu verarbeiten. Laden Sie den GFL, und geben Sie die in Listing 1 geänderten beziehungsweise neuen Zeilen ein. Danach kann der geänderte GFL als »GFL V1.1« gespeichert werden. Sollen jetzt bei der Angabe der Start- und Endadressen eines Programms hexadezimale Zahlen eingegeben werden, so ist diesen ein »$« voranzustellen.</p>
+
+        <h2>Baukastenprinzip beim Programmieren</h2>
+
+        <p>Natürlich kann in dem begrenzten Umfang dieser Artikelserie keine vollständige Beschreibung aller Geos-Routinen gegeben werden. Wenn Sie aber die höheren Weihen der Geos-Programmierung empfangen möchten, so sei Ihnen das Buch »Alles über Geos« des Markt &amp; Technik-Verlages empfohlen. Die Autoren haben Geos in diesem Buch bis zum letzten Byte auseinandergenommen und analysiert.</p>
+
+        <p>Um Ihnen aber das Programmieren von Geos auf möglichst einfache Art und Weise nahezubringen, wird schrittweise eine Programmbibliothek aufgebaut, deren Funktionen beim Programmieren nur noch aufgerufen werden müssen. So kann man sich beim Schreiben von Programmen auf das Wesentliche konzentrieren, ohne das Rad jeweils neu erfinden zu müssen.</p>
+
+        <p>Dieses Mal wollen wir uns mit Geos-Routinen befassen, die eine sehr wichtige Aufgabe erledigen: Die Textausgabe. Doch bevor es ans Programmieren geht, sollen einige grundsätzliche Fragen zur Speicherbelegung geklärt werden:</p>
+
+        <p>Geos benötigt durch seine umfassenden Routinen ziemlich viel Speicherplatz. Dem Programmierer steht aber immer noch der Bereich $0400-$5fff, also etwa 23 KByte zur Verfügung.</p>
+
+        <p>Der Hypra-Ass benötigt aber mindestens den Bereich bis $2000, also bleiben noch 16 KByte übrig, in denen auch noch der Quelltext abgelegt werden muß. Unter dem Strich können also Maschinenprogramme von etwa 10 KByte Quellcode-Länge entwickelt werden. Um beim Speicherplatz zu bleiben: Legen Sie den Programmstart (durch den Pseudobefehl ».ba«; Begin of Assembly) immer möglichst hoch, damit es keine Probleme mit Überlappungen von Quelltext und Maschinencode gibt. Sollte der Hypra-Ass dennoch in den Bereich ab $6000 assemblieren, so kann der .ba-Bereich ja immer noch heruntergesetzt werden.</p>
+
+        <p>Das Beispielprogramm, das hier entwickelt werden soll, ist nicht sehr lang. Deshalb kann der Programmstart nach 20000 ($4e20 hex.) gelegt werden. Die erste Zeile des Quellcodes lautet demnach:<br>10 -.ba 20000</p>
+
+        <p>Geos ist ein sehr umfassendes Betriebssystem, welches viele Routinen enhält. Natürlich müssen all diese Routinen beim Aufruf mit Parametern versorgt werden. Dies ist zwar nicht schwer, dafür aber etwas umständlich. Deshalb wurden für die wichtigsten Funktionen Makros geschrieben, die die Routinen mit Parametern versorgen. Ein Makro ist eine mit einem eigenen Namen versehene Folge von Befehlen, die eine bestimmte Funktion ausführt. Beim Assemblieren wird das Makro über seinen Namen aufgerufen.</p>
+
+        <h2>Es geht los!</h2>
+
+        <p>Den ersten Teil dieser Makro-Bibliothek finden Sie als Listing 2. Laden und starten Sie also den Hypra-Ass, tippen Listing 2 ab und speichern es als »GEOS-LIB« (/S "GEOS-LIB"). Dieses Bibliotheks-File wird vor dem Assemblieren an das Programm angebunden. Nun aber zum eigentlichen Quelltext: Zuerst muß die Funktionsbibliothek beim Hypra-Ass »angemeldet« werden. Das geschieht durch den Makro-Aufruf:<br>20- ...init-lib</p>
+
+        <p>Dieses Makro importiert alle wichtigen Konstanten und Sprungadressen von Geos als Labels. Bei der Textausgabe unter Geos sind eine Reihe von Extrafunktionen möglich. Vor der Textausgabe muß natürlich zuerst der Bildschirm gelöscht werden. Dafür gibt es das Makro »CLS«, das wie alle Hypra-Ass-Makros aufgerufen wird. Die nächste Zeile lautet deshalb:<br>25- ...cls</p>
+
+        <p>Nun beginnt es diffizil zu werden: Geos arbeitet mit einer anderen Zeichensatz-Codierung. Deshalb müssen alle Texte vor der Ausgabe umcodiert werden. Um die Arbeit beim Programmieren zu erleichtern, gibt es auch dafür eine Makro-Funktion, die über die Bibliothek abgerufen werden kann. Die Zeile, in der der auszugebende Text steht, wird später als Label DEMOTEXT definiert. Hierfür lautet der Aufruf:<br>30- ... execlib (demotext, convert)</p>
+
+        <p>Es wird also zuerst die Textadresse per Label »demotext« und dann der Aufruf »convert« übergeben. Daran erkennt die Bibliothek, daß der Text in den Geos-Zeichensatz konvertiert werden soll.</p>
+
+        <p>Bei der Textausgabe selbst wird die »Inline«-Funktion von Geos benutzt. Dies ist eine Eigenschaft von Geos, die das Programmieren wesentlich erleichtert: Nach dem Aufruf einer Routine folgen die Parameter als Tabelle direkt im Maschinencode (beim Hypra-Ass über die Pseudobefehle .by, .wo, .tx ). Geos liest diese Werte ein, und setzt die Abarbeitung des Maschinenprogramms nach der Tabelle fort. Das ist wesentlich einfacher, als ständig irgendwelche Geos-Register zu laden oder diesen mit »STA $xxxx« Werte zuzuweisen.</p>
+
+        <p>Die Geos-Routine zur Textausgabe hat in der Funktionsbibliothek das Label »IPUTSTRING« mit der Adresse $C1AE. Also:<br>- jsr iputstring<br>Es wird dann folgende Tabelle erwartet:<br>.wo x-position ; x: 0 bis 319<br>.by y-position ; y: 0 bis 199<br>.tx "text"<br>.by null ; null ist eine Konstante (0).</p>
+
+        <p>Die Null markiert hier das Ende der Tabelle. Die Angaben x- und y-position sind in Bildschirmpunkten anzugeben. Sofern die x/y-Werte hinterher nicht mehr manipuliert werden müssen, kann auch das Makro »- ... putstring (x-position, y-position)« verwendet werden.</p>
+
+        <p>Die Tabelle verkürzt sich dann auf:<br>- .tx text<br>- .by null</p>
+
+        <p>Das Beispiel erweitert sich also folgendermaßen:<br>40 - ... putstring (10,10)<br>50 - .tx (hier folgt der Text)<br>60 - .by null</p>
+
+        <p>Das ist im wesentlichen schon das ganze Programm. Danach folgt in den Zeilen 70 bis 112 eine Verzögerungsschleife von etwa 10 Sekunden. Im Anschluß daran springt das Programm in Zeile 115 mit JMP $C22C zum Desktop zurück.</p>
+
+        <p>Nun war von Sonderfunktionen bei der Textausgabe die Rede. Es sind folgende Steuerzeichen möglich:</p>
+
+        <h3>1. Cursor- und Textpositionierung.</h3>
+
+        <p>BACKSPC (8): Löscht das letzte Zeichen. Achtung: Ohne Unterstützung durch das Programm kann nur ein Zeichen gelöscht werden.</p>
+
+        <p>FWDSPC (9): Ein Zeichen nach rechts.</p>
+
+        <p>LF (10): Springt eine Zeile nach unten, bleibt aber in der gleichen Spalte.</p>
+
+        <p>UPL (12): Eine Zeile nach oben.</p>
+
+        <p>CR (13): Carriage Return. Bewegt den Cursor an den Anfang der nächsten Zeile, wobei der x-Abstand wieder auf 0 gesetzt wird.</p>
+
+        <h3>2. Steuerzeichen zum Umschalten der Schriftstile:</h3>
+
+        <p>UNDERLINEON (14): Unterstreichen ein.</p>
+
+        <p>UNDERLINEOFF (15): Unterstreichen aus.</p>
+
+        <p>REVERSEON (18): Revers ein</p>
+
+        <p>REVERSEOFF (19): Revers aus</p>
+
+        <p>GOTOX (20): Interpretiert das nächste Wort (16 Bit in Low/High-Format) als x-Position:<br>- .by gotox<br>- .wo x ; (0 bis 319)</p>
+
+        <p>GOTOY (21): Das nächste Byte gibt die Y-Position an. Da nur Werte bis 199 sinnvoll sind, reicht die Parameterübergabe per ».by«:<br>- .by gotoy<br>- .by y ; (0-199)</p>
+
+        <p>GOTOXY (22): Setzt den Cursor auf die folgenden x/y-Werte. Eine Kombination der beiden letzten Steuerzeichen. Die Parameterübergabe erfolgt wie oben:<br>- .by gotoxy<br>- .wo x<br>- .by y</p>
+
+        <p>BOLDON (24): Schaltet Fettschrift an.</p>
+
+        <p>ITALICON (25): Schaltet Kursivschrift an.</p>
+
+        <p>OUTLINE (26): Schaltet auf umrissene Schrift.</p>
+
+        <p>PLAINTEXT (27): Schaltet alle Schriftstil-Modifikationen aus.</p>
+
+        <p>COMMODORE (128): Gibt das Commodore-Logo aus.</p>
+
+        <p>Diese Steuerzeichen werden jeweils als Byte mit dem .by Pseudobefehl übergeben.</p>
+
+        <p>Den kompletten Hypra-Ass Quellcode des Demo-Programms finden Sie im Listing 3. Ein unter Geos lauffähiges Maschinenprogramm wird daraus nun folgendermaßen generiert:</p>
+
+        <ol>
+            <li>Hypra-Ass starten.</li>
+            <li>Quelltext eingeben . Dabei die Initialisierung init-lib nicht vergessen.</li>
+            <li>Den Quelltext speichern (hier: /S "DEMO-SRC")</li>
+            <li>Mit dem Merge-Befehl von Hypra-Ass die Funktions-Bibliothek mit dem Demo-Programm verketten: /M "GEOS-LIB"</li>
+            <li>Die Assemblierung mit RUN starten. Eventuelle Fehler korrigieren und die Adressen, die am Ende des Assembler-Laufs (»Base« und»Last Byte at $Adresse« notieren.</li>
+            <li>Wurde fehlerfrei assembliert, muß nach dem »-.ba«-Befehl das Kommando zum Assemblieren auf Diskette eingefügt werden:<br>15 - .OB "DEMO1-ASS,P,W"</li>
+            <li>Das Programm erneut assemblieren. Der Maschinencode wird nun auf Diskette geschrieben.</li>
+            <li>Den GFL laden und »DEMO1-ASS« als das zu linkende File angeben. Als Geos-Filetyp ist »Applikation« anzugeben.</li>
+            <li>Ein Icon für das Testprogramm entwerfen</li>
+            <li>Als Start- und Endadresse werden die von Hypra-Ass angezeigten Werte eingegeben Beim hier angeführten Beispiel ist die Start- und Einsprungadresse $4e20, die Endadresse $4eee.</li>
+        </ol>
+
+
+        <p>Addieren Sie zur »LAST BYTE«-Angabe noch den Wert 2, um sicher zu stellen, daß Geos das Programm auch wirklich korrekt lädt.</p>
+
+        <p>Zum Test des Programms wird dessen Icon wie gewohnt doppelgeklickt. Es erscheint der im Quellcode festgelegte Text in verschiedenen Schriftarten auf dem Monitor (Bild 1). Nach dem Durchlaufen der Verzögerungsschleife (etwa 10 Sekunden) springt das Programm wieder zum Desktop zurück und mit Geos kann wie gewohnt weitergearbeitet werden.</p>
+
+        <figure>
+        <img src="148-1.png" alt="Bildschirmfoto: blauer Bildschirm mit »Hierbei 10/10 faengt's an.«, dem umrandeten Schriftzug »DER 64'ER GEOS-KURS«, einer kursiven unterstrichenen Zeile und »STILL ALIVE !« in inverser Schrift">
+        <figcaption>Bild 1. Kleines Programm — aber dafür große Wirkung. Solche Ergebnisse ermutigen zu weiteren Experimenten.</figcaption>
+        </figure>
+
+        <p>Alle Routinen und Makros funktionieren nur mit Geos V 1.2. Die Routinen werden aber bei weiteren Versionen von Geos funktionieren.</p>
+
+        <p>Die Funktion »CLS« (Bildschirm löschen) ist nicht in der Sprungtabelle von Geos enthalten. Hierfür kann also keine Kompatibilität zu späteren Versionen garantiert werden.</p>
+
+        <address class="author">(Thorsten Petrowski/sk)</address>
+
+        <figure>
+            <pre data-filename="gfl v1.1" data-name="GFL V1.1" data-range="35,175-179" data-checksummer="3"></pre>
+            <figcaption>Listing 1. Diese Zeilen in den »GFL« einfügen. Es können dann hexadezimale Eingaben verarbeitet werden.</figcaption>
+        </figure>
+        <!-- Die Kommentarzeilen 10000 bis 10018 sind nur in der Diskettenversion enthalten. -->
+        <figure>
+            <pre data-filename="geos-lib" data-name="GEOS-LIB" data-assembler="hypra-ass" data-charset="lower"></pre>
+            <figcaption>Listing 2. »GEOS-LIB«. Die Geos-Bibliothek Teil 1. Bitte mit dem Hypra-Ass eingeben.</figcaption>
+        </figure>
+        <div class="binary_download" data-filename="geos-lib.prg" data-name="GEOS-LIB"></div>
+        <figure>
+            <pre>10   -          .ba 20000
+20   -          ... init-lib
+25   -          ... cls
+30   -          ... execlib(demotext,convert)
+40   -          ... putstring(10,10)
+41   -demotext  .tx "Hier,bei 10/10 faengt's an.."
+42   -          .by gotoxy
+43   -          .wo 100
+44   -          .by 100
+45   -          .by outline
+46   -          .by boldon
+47   -          .tx "Der 64'er GEOS-Kurs"
+48   -          .by cr
+49   -          .by plaintext
+50   -          .by cr
+51   -          .by italicon
+52   -          .tx "           Italic "
+53   -          .by underlineon
+54   -          .tx "Unterstrichen!"
+55   -          .by cr
+56   -          .by plaintext
+57   -          .by gotox
+58   -          .wo 100
+59   -          .by commodore
+60   -          .by reverseon
+61   -          .tx " Test  Test  !!"
+62   -          .by null
+70   -          lda #30
+75   -          ldx #00
+80   -          ldy #00
+85   -schleife  dey
+90   -          bne schleife
+95   -          dex
+100  -          bne schleife
+105  -          sec
+110  -          sbc #01
+112  -          bne schleife
+115  -          jmp $c22c      ; zum desktop</pre>
+            <figcaption>Listing 3. Hypra-Ass-Quellcodelisting. Demo zur Textausgabe.</figcaption>
+        </figure>
+    </article>
+</body>
+
+</html>

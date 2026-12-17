@@ -143,3 +143,12 @@ The gate is unaffected — it counts by class, not by key. Pre-split copies:
 
 
 2026-11-18: the Checksummer/MSE box was split out of `52 Nie wieder Probleme mit Kurvendiskussionen.html` into its own article `66 Checksummer MSE.html` (`64er.id` `checksummer`, as 8611/99; owner ruling on the Inhalt line »Eingabehinweise« p66). The measurements above were taken while the box was inside 52; the shared text and the PARTIAL verdicts are unchanged. Records renamed `reviewed/r330-52-*` → `reviewed/r330-66-*`.
+
+**THE `66` VERDICTS ARE STALE AGAINST THE SPLIT (noted 2026-12-04, from 8703's step 330).**
+The three `66` pairs above were VERDICTED as PARTIAL while the box was still measured inside `52`.
+"Partial" then meant "only the box is shared, not the article". Since the split, `66` IS the box. So the
+pair against a printing where the box is also its own article (8611/99, `checksummer`) is a whole-article
+match, CONFIRMED by the same reasoning. 8703 recorded its own `79 ← 8611/99` and `79 ← 8702/66` as
+CONFIRMED for exactly this reason (8703/REPRINTS.md, Step 1). 8609/46 and 8612/74 stay PARTIAL: there the
+box sits inside a larger article. NOT re-verdicted here: the records still say PARTIAL. Changing them is a
+re-run of 8702's 330 body for those pairs, and this line exists so nobody reads the old value as a finding.

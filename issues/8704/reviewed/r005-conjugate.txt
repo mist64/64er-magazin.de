@@ -1,0 +1,38 @@
+# 8704 r005: the CONJUGATE test of the gutter edge, all 184 pages (2026-12-17).  Scripts: ~/DNB/8704/tmp/spine/{conj.py,depth.py}; raw: conj_8704.json, conj_class.json, depth2.json.
+# QUESTION: is the ink in page n's outermost gutter strip the content of its CONJUGATE 185 - n (the page past the fold)?  The spread neighbour n+-1 is never in the window.
+# METHOD: per 400-row block (rows 600-6400), TEMPLATE = n's outermost 24 px at the gutter edge (native orientation, gray, high-passed sigma 6); SEARCH = the conjugate's own gutter-most 250 px, rows +-80;
+#   score = zero-mean normalised cross-correlation; a window of grey sd < 1.5 scores nothing.  NULL = the same template against two unrelated pages' gutter strips.
+# RULE, fixed after the null was seen: a block COUNTS at NCC >= 0.60, dx <= 130 px, |dy| <= 40 px.  Over 390 template blocks with >= 3 % non-paper: null 5/780 = 0.6 %, conjugate 39/390 = 10.0 %.
+#   Page FOREIGN = >= 2 counting blocks, or one at NCC >= 0.8.  ONE-BLOCK = one counting block under 0.8.  CLEAN-TESTED = no ink at the edge while the conjugate has ink there.  UNTESTABLE = nothing at the edge
+#   and the conjugate blank there too (an overrun would be invisible).  INK-NO-MATCH = ink at the edge that is not the conjugate's.
+# DEPTH: in the matching blocks, rows whose outermost 48 px are >= 10 % neutral non-paper; per-column share over those rows; band = contiguous run >= 5 % (start tolerated up to 30 px in); depth = the run's end from the edge.
+# A BAND THAT RUNS ON INTO THE PAGE (unbounded: the page's own tinted table, art) is the ORIGIN of the pattern, not the carried copy -- the match is symmetric, the boundedness says which side it is foreign on (164, 162, 160, 174 are origins).
+# RESULT (184 pages): UNTESTABLE 130, INK-NO-MATCH 31, FOREIGN 10, CLEAN-TESTED 9, ONE-BLOCK 4.
+#   Foreign bands measured (px from the edge, mm): 012 23 (0.97) | 020 47 (2.0) | 021 41 (1.7) | 022 45 (1.9) | 023 30 (1.3) | 025 35 (1.5) | 026 36 (1.5) | 042 33 (1.4) | 043 35 (1.5) | 154 12 (0.5).
+#   NOT A CONSTANT: 12 .. 47 px, median 35.  The depths of 020 021 022 (40-47 px) and of 023 025 026 (30-36 px) are two groups; 154 and 012 are shallower.
+# LIMIT, plainly: 130 of 184 pages are UNTESTABLE -- their conjugate is blank at the gutter, so the test says nothing about whether their window overruns.  It can only see an overrun where the conjugate has ink.
+# CONTROLS: 042/043 against 143/142 were foreign by COLOUR (flat yellow carries no structure: NCC 0.62 on one block, nothing on 043).  024 and 161: both blank at the edge: UNTESTABLE, not shown clean.
+#   016/017 against 169/168: edge bands have NO match (the Earth photograph crosses the spread; it is not carried from 185 - n).
+# --------------------------------------------------------------------------------------------------------------------------------------------------
+# THE HONEST BOUND OF EVERYTHING THIS FILE CLAIMS ABOUT THE SPINE OF 8704 (quote it whole):
+#   130 of the 184 pages are UNTESTABLE: the conjugate's edge is blank there, so an overrun is invisible on them.  The test can only ever find an overrun
+#   where the conjugate HAS INK at the gutter.  "Clean" is therefore claimed for 9 pages (CLEAN-TESTED) and for no others; for the 130 the statement is "nothing visible, and nothing could be".
+# AFTER THE RULING (2026-12-17, control): the pull is the 14 pages of r005-gutter-pull.txt: 008 009 011 012 020 021 022 023 025 026 042 043 154 177 (12..49 px).
+#   008 009 011 177 were added after looking at each (their own design has nothing at those rows near the gutter): 008 009 177 a fibrous dark edge band, pulled on the shape; 011 the conjugate 174's
+#   light-blue form tint carried in.  176 was looked at and NOT pulled (a black dashed vertical rule 4.6 mm in, the page's own design).  160 162 164 174 are origins (the band runs on into the page).
+# CHECKS BEFORE THE CUT: (1) no census specimen (marks.txt #03-#20) on any of the 14 pages; the addendum's p022 speck is in column 1 at the outer side, not at the gutter band.
+#   (2) no figure crop within 10 px of a band: the nearest crop edge to a gutter on the 14 pages is 273 px (25-3, page 026) against a 38 px band; 18 crops sit on these pages.
+#   (3) the pull is applied in cut() as master[:, W-pull:] = 255 (even) / master[:, :pull] = 255 (odd) on the master array in place, after the window is placed: same grid, no crop coordinate, no page box moves.
+# THE CUT: masters600 changed for exactly those 14 pages (28 files with their stamps, 340 other files (masters and stamps) sha-identical against a before-manifest); in each, 0 pixels differ outside the pulled columns and every pulled column is 255.
+# THE PDF: 14 guetzli streams and 14 OCR layers re-made, every other stream kept; class measures of the 14 unchanged (all stay contone); stale-cache check (cache vs page, AE 0) on 183 pages: 0 stale.
+#   stamped 89,830,659 bytes (was 89,966,839, -136,180); assembled 89,826,551; rebuild from issues/8704/pdf/ alone byte-identical, both plants exit 1.
+
+# THE DEPTHS DO NOT CLUSTER: the 14 pulls are 12 to 49 px, 0.5 to 2.1 mm.  This was fourteen separate overruns, not one systematic offset; nothing licenses a uniform pull on the next issue.
+# 017 AND 018 (owner asked), looked at 2026-12-17.  018: clean, no ink in its gutter strip (p_ink 0.0003 at most).  017: NOT PULLED.  Two adjacent blocks agree on dx 75-76 / dy 60-66 at NCC 0.58-0.59 (2.7-2.9 x their
+#   nulls, just under the 3 x rule).  At that offset 168's grey tint would have to run into 017 from about 45 px inward; those columns are WHITE.  That is a positive disproof, not a failed test.  What 017 does carry is a
+#   0.4 mm dotted fringe at its gutter edge, UNATTRIBUTED (the leaf's own edge, or the rim of 168's tint), LEFT AS PRINTED.  A precautionary 12 px pull was refused: 017 carries the spread photograph to the gutter
+#   (p_ink 0.6-0.94 over its upper two thirds), so it would cut 0.5 mm off the photograph to remove a rim we cannot attribute.  We do not take content to tidy an edge.
+# THE RE-SWEEP WITHOUT A WINDOW (agreement rule: >= 2 blocks at NCC >= 0.5 and >= 3 x their nulls, agreeing on dx and dy within 15 px): only 031, 142, 159, 162, 164, 165 fire besides the pulled 020-023, and every one of
+#   the six is the ORIGIN partner of a page already pulled (154, 043, 026, 023, 021, 020).  Nothing new appeared in 184 pages.  This is as close to a completeness statement as the instrument gives, WITH ITS WEAKNESS:
+#   the rule fires on unrelated pages at 0.5-2.7 % against the conjugate's 5.4 %, so it is only about twice as selective as noise; its search was bounded at dx 0-226 px and dy +-80 rows, a peak outside was never looked for;
+#   and the 130 untestable pages (above) are untestable by it as by every other instrument.

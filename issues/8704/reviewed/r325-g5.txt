@@ -1,0 +1,67 @@
+r325 read for sense -- reader g5 -- 8704 pages 138-150
+files: 138 Dela-Drucker | 139 Speicher, Speicher über alles! | 141 DFÜ unter CP/M | 144a Z80-Assembler für Einsteiger |
+       144b Der Sound macht die Musik | 146 Laßt die Vektoren sausen! | 147 Flugsimulation: AH 64-A Apache | 148 Der Schlüssel zu Geos (Teil 3)
+crops: masters600 at 600 dpi, 8 reads (8 contact sheets, 47 regions), each read once; crops read 8 / seen 8; none missing
+reading notes: /Users/mist/DNB/8704/tmp/r325/g5_notes.txt (sheets /Users/mist/DNB/8704/tmp/r325/g5/s01..s08.png)
+locator: tesseract deu TSV over masters600 (g5/loc.py), used only to find line boxes; never as evidence
+
+FIX (was -> is, page, crop)
+139 Speicher   p140  source "Telefon: 0202/61201"  ->  "Telefon: 02 02/61 20 11"
+                     (plate prints six digits after the slash, grouped "61 20 11"; ours had dropped a 1; grouping as printed; s02)
+144b Sound     p144  source "Telefon: 089/3118458"  ->  "Telefon: 089/3 11 54 58"
+                     (plate "3 11 54 58": 5 where ours had 8; grouping as printed; s03)
+148 Geos       p148  "Bei der Textausgabe unter. Geos"  ->  "Bei der Textausgabe unter Geos"
+                     (measured, no extra image: the dot after "unter" is 4x6 px, 16 px of ink, against 8x10 px / 61 px for the full
+                      stop of "Labels." one line above, same face -- a speck; a mid-sentence full stop also makes no sense;
+                      optical + linguistic; s04)
+
+PRINT (seen on the crop, left as printed)
+138 p138 "Einzelbätter" (no l)
+138 p139 "erhält der Anwender eine, voll dem Stand der Technik entsprechenden Matrixdrucker" (comma, eine)
+138 p139 prose "25 Zeichen im Schönschriftmodus" vs table "NLQ-Schrift Praxistest: 28 Zeichen/Sekunde" -- both printed;
+         prose "1:40 Minuten" vs table "1,40 Minuten" both printed (table r160)
+139 p140 "BMS-Betriebssysstem"; "38 KByte unbenutzen Speichers, der für eignene Programme"; "Das BMS-System, ist";
+         "die trotz ihrer Leistungsfähigkeit recht teuer ist" (odd sense, printed); p139 "in Speicherbank 1 auf einem Textverarbeitungsprogramm"
+139 p140 heading "Funktionen über Tastatur" interrupts the sentence "Wie wir bereits erwähnt haben, / lassen sich ..." -- the plate
+         sets it there; ours equals the plate
+141 p141 "ein gelungene Einführung"; "Wer Vorliebe für eine bestimmte Mailbox"
+141/144a source lines: 141 "Albert-Schweitzer-Ring 9, 2000 Hamburg", 144a "Albert-Schweitzer-Ring 15, 2000 Hamburg 70" -- both printed
+146 p146 "Den Arcticfox, ein 38-Tonnen-Panzer" (case)
+147 p147 "Plioten", "Hubschrauberpliot"; "60-mm-Kanone" (6 clear on the plate)
+148 p148 "enhält"; p150 "REVERSEON (18): Revers ein" / "REVERSEOFF (19): Revers aus" (no full stops);
+         "Quelltext eingeben . Dabei" (space before stop); "(»Base« und»Last Byte at $Adresse« notieren." (no space, paren unclosed);
+         "Ein Icon für das Testprogramm entwerfen" (no stop); "angezeigten Werte eingegeben Beim hier angeführten" (no stop);
+         "funktionieren nur mit Geos V 1.2. Die Routinen werden aber bei weiteren Versionen funktionieren." (sense, printed)
+
+CONFIRMED (suspect from OCR or sense, our text equals the plate)
+138 p138 "Abdeckplatte" (OCR 'Abdeckeplatte'); "(ESC!n)"; intro "MP/I/180" (capital I)
+139 p140 "PRINT $C7 + %00110011" / "POKE $C000,%00000001" (hand-typed <pre>, spacing as ours); "an-/standlos" = anstandlos;
+         »Ä«, »Ö«, »Ü« with umlauts (OCR dropped them); "nurmehr"
+141 p141 "<CTRL C>"
+146 p146 "E.T.'s"; "2500 urads"
+147 p147 "Der AH-64 A ist"
+148 p148 code-in-prose: "10 -.ba 20000", "20- ...init-lib", "25- ...cls", "30- ... execlib (demotext, convert)" (wraps after the comma),
+         "- jsr iputstring", "Adresse $C1AE"; p150 the iputstring table (".wo x-position ; x: 0 bis 319" .. ".by null ; null ist eine
+         Konstante (0)."), "»- ... putstring (x-position, y-position)«", "- .tx text / - .by null", "40 - ... putstring (10,10) /
+         50 - .tx (hier folgt der Text) / 60 - .by null", the GOTOX/GOTOY/GOTOXY parameter lines, "COMMODORE (128)" (tesseract read 28),
+         ".by Pseudobefehl", step list 2-10 incl. "15 - .OB "DEMO1-ASS,P,W"" and »DEMO1-ASS«
+arithmetic / disk witness, no image:
+ 148 prose against prg/geos-lib.prg (petcat): iputstring = $c1ae; control codes null 0, backspc 8, fwdspc 9, lf 10, upl 12, cr 13,
+     underlineon 14, underlineoff 15, reverseon 18, reverseoff 19, gotox 20, gotoy 21, gotoxy 22, boldon 24, italicon 25, outline 26,
+     plaintext 27, commodore 128 -- all equal the prose; macros .ma init-lib, execlib (lable,call), cls, putstring (x,y) and routine
+     "convert" exist as the prose names them; putstring macro = jsr iputstring / .wo x / .by y, as the prose's shortened table says.
+ 148 prose against Listing 3 (r170): lines 10/20/25/30/40 equal the prose's code lines; "Zeilen 70 bis 112" = the delay loop,
+     "Zeile 115 mit JMP $C22C" = L3/115; 20000 = $4e20; $0400-$5fff = 23 KByte; $2000-$5fff = 16 KByte.
+ 138 7 KByte buffer / 15 KByte option, 255 mm / 25,5 cm, 180 cps, 125 cps, 698 Mark consistent between prose and table.
+
+DUMPS
+ISSUE=8704 r325_dump_crosscheck.py issues/8704: "cross-check findings: 0" (prints no parsed count). My group's hand-typed <pre>:
+139 two BASIC lines (read on the crop, s02); 148 Listing 3 (Hypra-Ass source, no byte column: the checker parses 0 of it) was typed
+and proved at r170 and was not re-read, only compared against the prose. 148 Listings 1/2 are <pre data-filename> (disk) -- out of
+scope. 138's data table and the rating boxes of 146/147 are r160-checked and were not re-read.
+
+COVERAGE: every <p>, heading, address, figcaption and list item read in full for sense.
+<p> read: 138 11, 139 20, 141 10, 144a 5, 144b 9, 146 13, 147 10, 148 43 (headings 3/4/4/1/1/1/1/5; 148 10 <li>; 139 2 hand-typed <pre>).
+Every word also diffed (difflib) against <tmp>/ocr/out/NNN.article.txt; each divergence was OCR noise or went to a crop above.
+Verification 4: generate.py --issues 8704 --future --join on a scratch copy with title_source_150.png as title.png: exit 0.
+Hyphen gate ('[a-zäöüß]-</p>') over the group's files: nothing.

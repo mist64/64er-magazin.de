@@ -1,0 +1,44 @@
+8704 step 006 -- the PDF build, its measurements, its class list and what the choices cost.  Written 2026-12-17.
+
+SHIPPED FILE   64er_1987-04.pdf   89,966,839 bytes (stamped; 89,962,731 assembled), 184 pages, all A4 (595.34 x 841.97 pt), 98 bilevel JBIG2 @600 dpi + 86 contone guetzli JPEG @150 dpi, q94.
+               sha256 (stamped) 1d391b5e03c8494869f0e1183132ec81484aae18551e6f82bab3843251ca542f ; sha256 (assembled) 5dde702f9d637a48ae8a50bc68bd3176ade06e17bc20c718148366ead176ce6f.
+               Producer "tesseract 5 + guetzli + jbig2enc + pikepdf"; page 1 against issues/8704/title.png MAE 1.45 grey levels (JPEG error), the text layer real on every page looked at (8, 40, 100, 150, 175).
+               The PDF itself is NOT committed (owner): issues/8704/pdf/{build.json, ocr/ (stripped, 2.34 MB), img/ (98 .jb2 + 86 .jpg)} are, and tools/img/issue_pdf/rebuild_from_repo.py rebuilds it from them.
+REBUILD CHECK  `rebuild_from_repo.py issues/8704 out.pdf` from the committed files ALONE: assembled sha MATCH, stamped sha MATCH, EXIT 0; `cmp` against the shipped file: BYTE-IDENTICAL.
+               Plants: REBUILD_PLANT=stream -> assembled and stamped sha differ, EXIT 1; REBUILD_PLANT=stamp -> stamped sha differs, EXIT 1 (the check can fail).
+               strip_ocr_pdf.py: 184 pages, 2,337,014 bytes, "all checks hold", EXIT 0.
+
+THE CLASS LIST (reviewed/pdf-page-classes.txt): FORCE_CONTONE="018 139 120", FORCE_BILEVEL="".  018 (pale blue "Tips" icon) and 139 (the red "64'er" Test badge) are the classifier's blind spots, found by the gates; 120 is control's ruling below.
+  095 STAYS BILEVEL, ruled by control 2026-12-17.  Both pages were compared from the streams (p095_bilevel_vs_contone.png, p120_bilevel_vs_contone.png in this directory: same physical area, the 150 dpi pixels drawn as 4x4 blocks, no interpolation).
+  p120 -> CONTONE: the bilevel version is a coarse dot field where the sun glare and the cloud gradation are gone, the contone version is the photograph; the lettering (display type, a tilted side text of 47 px = 11.8 px at 150 dpi) stays clean. The picture decides.
+  p095 -> BILEVEL, class C: its photographs are small product shots (decoration), the page is for its TYPE: body text 31 px (7.8 px at 150 dpi) and a white-on-black price list that picks up JPEG noise on the black ground as contone. The crushed halftones of 095 are a NAMED, ACCEPTED COST
+  (beside 8703's 065) in the sign-off. 092 is not a cost (logo and type); 073 and 114 are named below the bar. Rendered resolutions: bilevel 600 dpi = 23.6 px/mm, contone 150 dpi = 5.9 px/mm.
+  FINDING FOR THE CORPUS: p120's contone stream (504,588 bytes) is 200,110 bytes SMALLER than its JBIG2 stream (704,698): A CRUSHED HALFTONE CAN COST MORE AS JBIG2 THAN AS JPEG, so size is not an argument for bilevel on a photographic page. (p095: contone 690,534 against JBIG2 194,775.)
+
+EVERY q MEASURED (guetzli, serial, JOBS=1), the assembled bytes of the guetzli build with the first class list 018 139:
+  q90   76,892,777 (76.89 MB)   pass 19:55:09 - 21:15:34 for the 85 contone pages (~53-55 s per page)
+  q94   90,162,851 (90.16 MB)   pass 21:17:31 - 22:45:12 (87 min 41 s)
+  q96  100,274,138 (100.27 MB)  pass 22:46:42 - ~00:00; OVER the 100 MB ceiling ("even q96 exceeds 100000000")
+  NOT RUN, and why: q95 and q97 and q91-93 -- control's pre-committed stopping rule of 2026-12-16 (q94 below 93.0 MB: ONE more probe pinned at q96, ship the larger of q94/q96 under 100 MB, never q97; three probes is the cap); q96 did not fit, so q94 ships.
+  The script's own binary search had already started q96 when q94 landed; it was stopped and restarted pinned (QMIN=QMAX=96) so no pass ran twice.
+CLASS-LIST PROBES at q94 from the cached streams (every other stream reused, only the changed pages encoded): 018 139 = 90,166,933 ; 018 139 095 120 (the contingency) = 90,462,574 (+295,641: p095 +495,759, p120 -200,110) ; 018 139 120 (SHIPPED) = 89,966,813.
+  Step 2 (the OCR cache and 150 dpi rasters) was built with ENCODER=fast, JOBS=1, in 29 min 17 s (OCR ~4.5 s per page; the script exited 1 afterwards, as on 8703, with the cache complete: 184 NNN.pdf and 184 NNN_150.png, none empty, page 1 MAE 0 against title.png).
+  The mixed build, class split read against the approved list: bilevel 99 / contone 85 for 018 139; 98 / 86 for the shipped 018 139 120.
+THE CENSUS CONDITION (marks.txt: "if r006's FORCE lists move a page between bilevel and contone, re-run cand.py"): re-run, serial, for 018, 139, 095 and 120 (cand.py's own `one()` with the ruled contone set + 095/120): nothing newly survives on 018 or 139; the only newly surviving candidates are three dot-sized
+  paper specks in the margins of 095 (x4718 y3749, 10 x 65 px) and 120 (x4475 y0 75 x 23 and x2887 y6677 25 x 29), looked at at 1:1: dust, the class the owner's "keep all" (2026-12-16) covers; nothing is repainted. 120 was measured on the contone path, which is the shipped path: nothing new for the final list. 095 stays bilevel, its provisional-path result stands.
+NOT-APPLIED field stamps: 0 hits in 184. Punched holes: the 85 contone pages of the first list (83 + 018 + 139) 85 of 85 pass (plant on 011: HOLE; 012 clean); p120, which joined the contone set afterwards, was checked on its own: control window 100.0000 %, worst region 393.49 mm2 100.0000 % identical, pass. The shipped 86 contone pages are therefore all checked.
+
+REBUILT AFTER THE GUTTER PULL, 2026-12-17 (supersedes the SHIPPED FILE / REBUILD CHECK lines above; the class list, q94 and every other measurement stand)
+  Cause: the conjugate's content (the other half of the same A3 sheet, 185 - n) was carried into 14 masters past the fold; r005-gutter-pull.txt, r005-conjugate.txt.
+  14 pages re-cut (008 009 011 012 020 021 022 023 025 026 042 043 154 177), their 14 OCR layers and 14 guetzli q94 streams re-made, every other stream kept; 98 bilevel / 86 contone, FORCE_CONTONE 018 139 120.
+  SHIPPED FILE   64er_1987-04.pdf   89,830,659 bytes stamped (89,826,551 assembled), was 89,966,839 (-136,180).
+                 sha256 stamped d158cc715c4d0edbe0d072a4969e5a0750be876505da7dc0c3505aab84d0cd09 ; assembled 35f5a2c6bb7cd0301b9ca157bdf59215409f46d0405f421249fc251a447a87a1.
+  REBUILD CHECK  rebuild_from_repo.py issues/8704 from the committed files ALONE: both shas MATCH, EXIT 0, cmp BYTE-IDENTICAL; REBUILD_PLANT=stream and =stamp both EXIT 1.
+  Text layers: 11 of the 14 re-OCR'd layers are word-for-word identical to the old ones; 008 (+FEINDBILD, Klar, vorprogrammiert, -4 junk tokens), 009 (-1 junk token), 025 (+ "3") differ by OCR variance.
+  Stale-cache check (cache vs page, AE 0) on 183 pages: 0 stale.  r310: HARD 1 (the known false positive), soft 35, unchanged.
+
+REBUILT AGAIN AFTER THE COLOUR BAR, 2026-12-17 (supersedes the previous SHIPPED FILE line)
+  016 (26 px) and 017 (17 px) re-cut: the printer's colour control bar at the gutter of the Earth photograph (reviewed/r005-gutter-pull.txt).  Their 2 OCR layers and 2 guetzli q94 streams re-made, all other streams kept.
+  SHIPPED FILE   64er_1987-04.pdf   89,825,216 bytes stamped (89,821,108 assembled); sha256 stamped 863b5118ab8bbed01ec663e0445eaea24ab4f09fd1ccdb21afdc97fd7aed40f7, assembled f753e45dda16f65fa255823a5fd23730271498b55e7a9632d04f55d4226be51f.
+  q94 before the first pull 89,966,839 ; q94 after the 14-page pull 89,830,659 ; q94 after the bar 89,825,216 ; q96 after the bar: assembled 100,019,848 -- OVER 100,000,000, so q94 ships.
+  Rebuild from issues/8704/pdf/ alone: both shas MATCH, EXIT 0, byte-identical; REBUILD_PLANT=stream and =stamp EXIT 1.  Stale-cache check on 183 pages: 0.  r310 HARD 1 / soft 35, unchanged.  5c: 69/69, exit 0.

@@ -1,0 +1,82 @@
+8704 -- FOLD LOOK-AT CENSUS: the pages whose fold is NOT a certified hole fold (after the fit_fold ranking fix)
+==============================================================================================================
+Written 2026-12-10, BEFORE the cut, so the pages are met with their numbers already written down (control: on 8703 exactly this
+situation produced a held page, 192, placed from the issue median ~1.8 mm from what its own sheet implied; the owner had to rule it).
+
+Counts: 184 pages; certified 161 (hole fold, >= 4 template rows, in the 14-27 band and its pair complement); UNCERTIFIED 23.
+Issue priors the cut will use (punch_priors over the 168 pages with a hole fold): median d 20.96 mm, p5 17.64 mm.
+FALLBACK RULE (fold_fallback, read from source): a full-bleed/narrow page -> the INK STOP if it lies within 3.0 mm of the median (needs the sheet);
+otherwise a colour fold within 3.0 mm of the median is kept; otherwise the fold is PLACED: at the p5 (17.64 mm) if the page has its wordmark, at the median
+(20.96 mm) if it has none. A page whose partner is certified takes the fold TAKEN from it (supply_folds): d = 42.291 - d(partner).
+
+page  par  source  recorded fold (not trusted) logo      partner (status, d)        fallback if placed             weak hint from the raw: best lines (3 rows < the 4 needed)
+p010  even none    -                      yes       uncertified (holes d 12.13) p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 3 rows at d 18.2
+p020  even colour  d 5.53 (colour, t=0)   yes       uncertified (none)         p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 3 rows at d 19.0
+p031  odd  none    -                      NO        uncertified (holes d 3.36) median 20.96 [edges paper]     in-band: 0 rows at d - | anywhere: 2 rows at d 2.4
+p040  even colour  d 5.67 (colour, t=0)   yes       uncertified (colour d 4.23) p5 17.64 [edges paper]         in-band: 4 rows at d 20.3 | anywhere: 4 rows at d 20.3
+p046  even colour  d 2.85 (colour, t=0)   yes       uncertified (none)         p5 17.64 [edges paper]         in-band: 4 rows at d 20.5 | anywhere: 4 rows at d 1.0
+p059  odd  colour  d 10.89 (colour, t=0)  yes       uncertified (holes d 6.01) p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 3 rows at d 20.0
+p065  odd  none    -                      yes       uncertified (holes d 6.75) p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 3 rows at d 19.4
+p073  odd  holes   d 7.49 (holes, t=5, OUT of band) yes       uncertified (colour d 3.98) p5 17.64 [edges paper]         in-band: 3 rows at d 19.8 | anywhere: 6 rows at d 1.1
+p081  odd  holes   d 2.59 (holes, t=4, OUT of band) yes       uncertified (colour d 2.18) p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 5 rows at d 2.2
+p086  even colour  d 7.35 (colour, t=0)   yes       uncertified (colour d 2.40) p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 3 rows at d 20.7
+p088  even holes   d 1.63 (holes, t=6, OUT of band) yes       CERTIFIED d 19.26 -> TAKEN 23.03 TAKEN from p097                in-band: 3 rows at d 22.6 | anywhere: 6 rows at d 0.9
+p099  odd  colour  d 2.40 (colour, t=0)   NO        uncertified (colour d 7.35) median 20.96 [edges paper]     in-band: 0 rows at d - | anywhere: 3 rows at d 10.9
+p104  even colour  d 2.18 (colour, t=0)   yes       uncertified (holes d 2.59) p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 4 rows at d 6.6
+p109  odd  colour  d 1.77 (colour, t=0)   yes       CERTIFIED d 20.21 -> TAKEN 22.08 TAKEN from p076                in-band: 0 rows at d - | anywhere: 3 rows at d 21.8
+p112  even colour  d 3.98 (colour, t=0)   yes       uncertified (holes d 7.49) p5 17.64 [edges paper]         in-band: 3 rows at d 22.0 | anywhere: 3 rows at d 22.0
+p120  even holes   d 6.75 (holes, t=6, OUT of band) NO        uncertified (none)         median 20.96 [edges paper]     in-band: 0 rows at d - | anywhere: 6 rows at d 5.0
+p126  even holes   d 6.01 (holes, t=6, OUT of band) yes       uncertified (colour d 10.89) p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 6 rows at d 4.3
+p139  odd  none    -                      yes       uncertified (colour d 2.85) p5 17.64 [edges paper]         in-band: 4 rows at d 21.1 | anywhere: 5 rows at d 9.4
+p144  even colour  d 1.75 (colour, t=0)   yes       CERTIFIED d 18.10 -> TAKEN 24.19 TAKEN from p041                in-band: 0 rows at d - | anywhere: 3 rows at d 23.8
+p145  odd  colour  d 4.23 (colour, t=0)   NO        uncertified (colour d 5.67) median 20.96 [edges paper]     in-band: 4 rows at d 21.5 | anywhere: 4 rows at d 21.5
+p154  even holes   d 3.36 (holes, t=4, OUT of band) NO        uncertified (none)         median 20.96 [edges paper]     in-band: 0 rows at d - | anywhere: 4 rows at d 3.6
+p165  odd  none    -                      yes       uncertified (colour d 5.53) p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 3 rows at d 23.1
+p175  odd  holes   d 12.13 (holes, t=4, OUT of band) yes       uncertified (none)         p5 17.64 [edges paper]         in-band: 0 rows at d - | anywhere: 5 rows at d 12.2
+
+The weak hint column is from my leniently-matched raw search (row tolerance 1.2 mm, a free y shift); the MODULE's template (0.75 mm rows, y0 53.7 +-2.0)
+found no 4-row line on these pages, which is why they are uncertified. A 3-row line at an in-band d is not a fold, only a direction.
+p065: 5-6 candidates in all, no colour boundary: nothing to rank (the honest limit of the fix).
+Pages rescued by TAKEN, no entry needed beyond this record: 144 from 41 (d 24.19), 109 from 76 (d 22.08), 88 from 97 (d 23.03); each is a fold TAKEN, not fitted, and is stamped so.
+
+WHAT WAS CHECKED AND DOES NOT HELP (2026-12-10, the module's fit_fold replayed on the stored candidates of all 184 pages): the clip template
+as derived from 26 pages is well calibrated to the 161 certified pages (per-slot median residual -0.31..+0.11 mm, sd 0.21-0.36 mm; the largest
+slot offset is slot 4 at -0.31 mm). Refitting the template, loosening HOLE_TEMPLATE_TOL_MM to 1.0 or 1.2, or loosening FOLD_TOL_MM to 1.0 or 1.2 each
+certifies ZERO additional pages (and the last moves two already-certified folds by 0.5 mm). So the 23 are not tolerance-limited: their punches are
+not in the candidate list as a clean line (inked over, torn off, or not on the page). Nothing further is changed.
+
+AFTER THE FIX: certified 161 of 184; hole-fold pairs with NEITHER half certified: 10 (10/175 20/165 31/154 40/145 46/139 59/126 65/120 73/112 81/104
+86/99): 20 pages that the cut places by the rule above; pairs with exactly one certified half (TAKEN): 3 (41/144, 76/109, 88/97).
+CORRECTION, 2026-12-10, after the cut. This census said: "Seven of the 23 keep an OUT-OF-BAND hole fold that the cut will REPLACE
+(pair_false_columns / fold_fallback): 73 81 88 120 126 154 175." I believed that because fold_fallback's docstring and the pair test between
+them looked like a net for any false hole column. It was true for ONE of the seven (88, whose certified partner 97 supplied a TAKEN fold).
+The pair test flags a false column only when the PARTNER also has a hole fold (the partners of 120 and 154, 65 and 31, have none), and
+fold_fallback returned early for any fold whose source was "holes" -- certified or not. So 73 81 120 126 154 175 kept a false fold as THE
+fold: harmless where a wordmark placed the window (73 81 126 175: only the neighbour-side mask used it), wrong by ~17 mm where there was
+none (120, 154: each master carried its neighbour in the gutter). Found by LOOKING at the cut, not by any gate ("FALSE COLUMNS: none" was
+true and useless). Fixed in 9caa3b1d (a hole fold holds only if certified); the six were re-cut: 73 81 126 175 -> p5 17.64 mm, 120 154 ->
+median 20.96 mm; pixels changed on 73 (404 px), 120 and 154 only, no seventh master moved, 120 and 154 confirmed by eye.
+
+
+FINAL STATE AFTER THE THREE PLACEMENT REFINEMENTS (2026-12-10; control: "TAKE ALL THREE, in this order, then STOP TUNING")
+Each was predicted in writing first, diffed over all 184 masters against a fresh pixel-hash snapshot, and stopped on any master outside the predicted set.
+  (1) punch_priors over CERTIFIED hole folds only (3a5f91c1): median 20.96 -> 21.08, p5 17.64 -> 18.36. File bytes changed on the 20 fallback pages
+      (stamps), pixels on 6 (31 99 112 120 145 154), none outside.
+  (2) parity-aware priors (17a6bcde): even median 21.89 / p5 18.78 / template shift 53.69; odd 20.30 / 18.31 / 53.99 (n = 80 and 81 certified folds; the
+      two medians sum to 42.19: the sheet constant expressing itself). Bytes on the 20, pixels on 8 (31 99 120 145 154 + 10: 100 px, 20: 2979, 104: 255 on
+      the even p5 pages), the odd p5 pages 0 px, none outside.
+  (3) the PAIR derivation (820e3b1d) for exactly 120, 145 and 99 (no wordmark, the conjugate has one): d = 42.291 - the conjugate's window gutter edge:
+      120 22.94 (partner 65, 19.35), 145 23.03 (partner 40, 19.26), 99 22.39 (partner 86, 19.90), as predicted to 0.01 mm. Bytes and pixels on exactly those
+      three, none outside. 31 and 154 (neither half has a wordmark) are untouched by it.
+Final placements of the 20: p5 (15) at 18.78 mm (even: 10 20 40 46 86 104 112 126) or 18.31 mm (odd: 59 65 73 81 139 165 175); median (2): 31 at 20.30, 154 at
+21.89; pair (3): 99 22.39, 120 22.94, 145 23.03; and three folds TAKEN (088 from 097, 109 from 076, 144 from 041).
+Gutter margins after: 99 8.72 mm, 145 9.23 mm, 31 8.30 mm (all now inside 4 sd of their half's mode: 31 left the LOOK AT list); 154 0.68 mm (ink to the gutter, a
+full-bleed ad).
+
+p120 STAYS AN UNRESOLVED LOOK AT: its gutter margin is 12.62 mm against the back half's 9.06 mm baseline (+3.56 mm). None of the three separates "the ad's own
+design has a wide gutter margin" from "the placement is still off", and after the 2 mm move the pair derivation gave it it is still ~3 mm wide. It is a page for the
+owner's eye if anything is and reaches him in the ordinary LOOK AT list, not as a parcel of its own. 175 (4.83 mm, placed at the p5) is likewise unresolved.
+
+STOPPING RULE (control, written here so it is on the record): after these three, FURTHER REFINEMENT OF FALLBACK PLACEMENT GOES TO THE RULES QUEUE, NOT INTO 8704.
+The 20 pages are already recorded as LOOK ATs with their own uncertainty and are being improved by about a millimetre; a placement that cannot be defended to
+within a millimetre is declared as such, and chasing the last millimetre on a page nobody can check is the same error as judging every speck.

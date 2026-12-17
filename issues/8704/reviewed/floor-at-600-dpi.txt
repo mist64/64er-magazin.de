@@ -1,0 +1,45 @@
+8704 -- DOES THE FLAT-FIELD FLOOR WORK ON A 600 dpi SEPARATION?  (measured 2026-12-09, this issue's own pages)
+===============================================================================================================
+Question (control, after the owner: "make it check that 600 really cant do it"): r005_masters.py says the floor "is safe ONLY because the
+separator runs at 2400 dpi ... At 600 dpi the cell is 4.5 px, every dot blurs to a grey, and the two [dot and fibre] are one
+measurement. Never calibrate this on the reduction."  Those numbers were derived on 8611. Here they are re-derived on 8704.
+
+WHAT RUNS AT 600  (read in the code, r005_masters_spread.grade_page -> r005_masters.separate_and_render): the separator runs on the
+levelled scan at ITS OWN resolution, 600 dpi, no upsampling. FLATFIELD=True, FLOOR_K=0.78 (margin 22 % below the LOCAL paper white).
+SIDE FINDING (a bug, small): flatfield() calls paper_field(rgb) WITHOUT dpi, so the field step defaults to SCAN_DPI=2400 -> step 8
+-> a 75 dpi field with 20 mm blocks on a 600 dpi page, not the 300 dpi / 5 mm field the code intends (paper_field's docstring
+says it must be the page's own dpi). Measured effect on p120 is small (light-tone pure white 30.6 % vs 31.0 %).
+
+METHOD. No separator needed: the floor acts on ratio = pixel / local paper, floored when min(ratio) >= FLOOR_K. For regions with a known
+answer, the shortfall s = 1 - min(ratio) was measured (a) on the 2400 dpi raw, (b) on the SAME page reduced 4:1 (what a 600 dpi scan of
+that sheet holds), against the field of each. Pages: 2400 dpi pp 162, 163, 164 (grey-tint table rows, flat tint by thumb std < 6;
+n = 2229 / 255 / 3353 tint samples) and blank paper (n = 11718 at 2400, 35288 / 7721 / 80192 at 600), all inside the body box.
+
+RESULTS.
+ 1. BLANK PAPER vs the floor margin: at 2400 AND at 600 the fibre is not 9-22 % below paper on this stock -- its shortfall has p99 of
+    +0.8 to +2.7 % (i.e. at or above the field). A margin of 5 % already floors 99.6 % (2400) / 99.8 % (600) of blank pixels; 10 % floors
+    99.9-100 %. A gap exists at 600 dpi on this issue.
+ 2. TINT: tint pixels floored at the coded 22 % margin: 2400 dpi 78.5 / 80.1 / 83.1 %, 600 dpi 79.2 / 81.4 / 85.7 % (p163/p162/p164).
+    Tint ink MASS kept (mean shortfall after the floor, % of paper; raw 14.29 / 11.05 / 10.04):
+      2400 floor 22 % then reduced (the TRUTH):  8.67 / 6.33 / 4.85
+      600  floor 22 % (as coded):                7.29 / 5.63 / 3.97     -> 0.84 / 0.89 / 0.82 of the truth
+      600  floor 18 %:                           8.93 / 6.77 / 5.52     -> 1.03 / 1.07 / 1.14
+      600  floor 10 %:                          11.77 / 9.31 / 8.16     -> 1.36 / 1.47 / 1.68 (blank paper still 100 % floored)
+    The coded 22 % margin sits INSIDE the tint's own distribution (median shortfall 7-11 %): it erodes about 40 % of this tint's ink at
+    2400 dpi too. At 600 it erodes 11-18 % MORE than at 2400. That is the cost of the reduction on pages whose 2400 answer is known.
+ 3. ON/OFF on the real separator, 600 dpi, graded with this issue's colors.txt (W 179 171 159):
+    p120 (screened photo of a cover, clouds = light tones): floor OFF -> ON: pure white in the photo box 13.9 % -> 24.8 %; among the
+      "screen pixels" (floor-OFF lum < 240, n = 12.36 M): p5 16->16, p25 37->36, p50 72->70, p95 220->255, pure white 0.0 -> 10.0 %;
+      96.3 % of the pixels floor-OFF renders as light tone (lum 200-249) become pure white. Mid-tones untouched, the light tail collapses.
+      Blank margin: pure white 99.9 % OFF, 100.0 % ON (W alone already clamps the paper; the floor adds nothing there).
+    p093 (grey tint boxes, 6 regions 1.1-6.0 Mpx): pure white OFF 38-47 % -> ON 70-76 %; mean lum +7 to +8 levels.
+    FIELD-ONLY at 600 (field at the page's own dpi, FLOOR_K = 1.0): p120 photo mean 117.2 vs OFF 117.6, light-tone white 15.0 % vs 13.9 %;
+      p093 tint white 38.1 / 42.2 % vs OFF 33.5 / 38.7 %; blank margin 98.8 % white. i.e. the field is harmless at 600; the floor is the loss.
+
+CAVEATS. Three pages, one tint family (the Marktuebersicht rows), one screened photo; no 8703 reduction cross-check was run -- the 2400 dpi
+pages of THIS issue are the ground truth (same sheet, same paper, same screens) and are closer than 8703's. The tint masks are
+thumb-based; sample counts above. The 600 numbers are from reducing a 2400 scan (a box average), not a 600 dpi scanner's own MTF.
+
+ONE SENTENCE: yes, 600 dpi can do it -- the fibre and the tint ARE separable at 600 on this stock (a 5 % margin already floors 99.8 % of
+blank paper), the coded 22 % margin is what erodes light tint (11-18 % more at 600 than at 2400), and a margin of about 18 % (FLOOR_K 0.82)
+reproduces the 2400 result at 600 to within +3..+14 % in tint ink mass.

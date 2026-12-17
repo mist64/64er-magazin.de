@@ -1,0 +1,94 @@
+
+
+;3s-directory.prg ==252b==
+;version=3
+    1 rem  * 3s. - directory *
+    2 rem  *******************
+    6 rem  *  ralf gaertner  *
+    7 rem  *jabacher str. 29a*
+    8 rem  *   6610 lebach   *
+    9 rem  *******************
+   10 poke65301,20:poke65305,10
+   20 print"{clr}{rvon}{home}{down}{down}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{rght}{dblu} 3spalten-directory "
+   40 print"{rght}{rght}{rght}{rght}{rght}{down}{down}{down}========================================"
+   50 print"{down}{rght}{rght}der disketteninhalt wird dreispaltig"
+   60 print"{down}{rght}{rght}{rght}{rght}{rght}auf einem drucker ausgegeben ."
+   90 print"{down}{down}{down}{down}{rght}{rght}{rght}{rvon} 1 _ start {rvof}          {rvon} 4 _ linie * "
+   91 print"{down}{rght}{rght}{rght}{rvon} 2 _ ni-fo {rvof}          {rvon} 5 _ linie # "
+   92 print"{down}{rght}{rght}{rght}{rvon} 3 _ ni-dr {rvof}          {rvon} 6 _  ende   "
+   93 input"{down}{rght}{rght}{rght}welchen menuepunkt";p
+   94 ifp<1orp>6orp<>int(p)then93
+   95 on p goto130,740,601,660,700,800
+  130 input"{clr}{down}{down}{down}{down}{rght}{rght}{rght}gebe disk nr. ein:";xx$
+  140 input"{down}{rght}{rght}{rght}seite a oder b:";zz$
+  150 dimf$(152)
+  160 dimg$(152)
+  170 printchr$(147)chr$(31)chr$(142)
+  180 open9,8,0,"$"
+  190 get#9,a$,b$:n0=0
+  200 get#9,a$,b$:z0=0:x$=""
+  210 ifst<>0then290
+  220 get#9,a$,b$
+  230 n$=chr$(0)
+  240 g$=right$("      "+str$(asc(a$+n$)+asc(b$+n$)*256),6)
+  250 get#9,a$:ifa$=chr$(34)thenz0=sgn(z0+1)
+  260 ifa$=""thenn0=n0+1:n1=n0-1:gosub300:goto200
+  270 ifz0=1theng$=g$+a$
+  280 goto250
+  290 close9:goto410
+  300 ifn0=1then380
+  310 iflen(g$)=6then400
+  320 aa$="":fori=8to24:c$=mid$(g$,i,1):ifc$=chr$(34)theni=24:goto340
+  330 aa$=aa$+c$
+  340 nexti:g$(n1)=left$(aa$+"                  ",18)+left$(g$,6)+"  "+id$
+  350 h1$=mid$(g$(n1),22,3):h2$=left$(g$(n1),16)
+  360 h$=h1$+" "+h2$+" "+mid$(g$,26,3):print"       "h$:a=a+1:f$(a)=h$:printchr$(142)
+  370 return
+  380 cc$=right$(g$,24):id$=mid$(cc$,20,2):print"       {rvon}";cc$:return
+  390 print
+  400 print"    ";g$;" bloecke frei.":cc$=cc$+g$+" bloecke frei.  "+da$:return
+  410 open1,4
+  420 print#1:cmd1:printchr$(27)chr$(15);:printchr$(27)"s"chr$(0);
+  430 print#1,chr$(27)"a"chr$(5);"name : ";mid$(cc$,2,16);
+  440 print#1,"     nr. : ";xx$;
+  450 print#1,"     seite : ";zz$;
+  460 print#1,"      "mid$(cc$,28,16)
+  470 print#1,"==============================================================";
+  480 print#1,"================="
+  490 ifa/3<>int(a/3)anda-3*int(a/3)=2thena=a+3:goto510
+  500 ifa/3<>int(a/3)anda-3*int(a/3)=1thena=a+3:goto510
+  510 forx=1toint(a/3)
+  520 print#1," "f$(x);"   ";
+  530 print#1,f$(x+int(a/3));"   ";
+  540 print#1,f$(x+2*int(a/3))
+  550 next:goto570
+  560 print#1,mid$(cc$,28,16)
+  570 close1
+  580 run20
+  590 end
+  601 input"{clr}{down}{down}{down}{down}{down}{rght}{rght}{rght}gebe disk-nr. und seite (a/b) ein       ";o$
+  602 input"{rght}{rght}{rght}";p$
+  603 input"{rght}{rght}{rght}name d. software";q$
+  609 open1,4:cmd1
+  610 printchr$(14)chr$(16)"18 nr."o$" s."p$"
+  620 printchr$(14)chr$(16)"18 "q$
+  630 printchr$(14)chr$(16)"18 nicht druckbar!!"chr$(15)
+  640 print#1:close1
+  650 goto20
+  660 open1,4:cmd1
+  670 print"********************************************************************************"
+  680 print#1:close1
+  690 goto20
+  700 open1,4:cmd1
+  710 printchr$(14)"########################################"chr$(15)
+  720 print#1:close1
+  730 goto20
+  740 input"{clr}{down}{down}{down}{down}{down}{rght}{rght}{rght}gebe disk nr. und seite (a/b) ein       ";h$
+  741 input"{rght}{rght}{rght}";l$
+  749 open1,4:cmd1
+  750 printchr$(14)chr$(16)"24 nr."h$" s."l$
+  760 printchr$(14)chr$(16)"15**nicht formatiert**"chr$(15)
+  770 print#1:close1
+  780 goto20
+  800 sys65529
+

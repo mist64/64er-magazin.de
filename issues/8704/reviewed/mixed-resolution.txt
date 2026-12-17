@@ -1,0 +1,130 @@
+8704 -- MIXED RESOLUTION: what the 600 dpi block (pp 053-132, 80 pages) changes
+=================================================================================
+Declaration for control to rule. NOTHING IS CUT until it is ruled.
+Written 2026-12-09 from reading rules/code only; no page has been processed.
+
+BLOCKS (measured: IHDR + pHYs of all 184 files; see the audit in the report)
+  2400 dpi  001-052, 133-184   odd 22500x28818, even 21820x28818   (104 pages)
+   600 dpi  053-132            odd  5695x 7203, even  5385x 7203   ( 80 pages)
+  Frame height 305.0 mm in BOTH blocks (28818/2400, 7203/600) -> scan_dpi()'s
+  250-350 mm cross-check passes in both. Odd+even width = 469.0 mm in both
+  blocks (so the pair-sum / 42 mm overlap is the same physical quantity).
+  The cut line differs by 3.0 mm between blocks (README MEDOFF -340@2400 vs
+  -155@600 = -3.6 vs -6.6 mm); that is the operator's choice, not an error, but
+  any constant measured on one block must not be applied to the other.
+
+CORRECTION TO THE BRIEF: mixed resolution is NOT new to the chain. r005_masters_sheet
+already reads the dpi per page (scan_dpi(), reduce = dpi // 600, 1 for a 600 dpi
+page, no masters2400 written) -- SH8602, SH09, SH10, SH11 all ran it. What is
+new is mixed resolution under the SPREAD variant, which r005_masters.py:560
+names as not ruled out and "still reduces by the fixed SCAN_REDUCE".
+
+THE ONE DECISION THAT DRIVES EVERYTHING: WHICH VARIANT
+  Evidence (thumbs 100/085, one leaf, gutter edge at full thumb resolution):
+  every page carries a ~21 mm sliver of its conjugate page at the gutter side
+  (p100's right edge shows p085's text; p101's left edge likewise) -> a facing
+  half is present. Fore edge is a flush cut. 8703 has identical geometry
+  (README: 21 mm per side, 42 mm total, "matching 8703") and is `spread`.
+  issue.json therefore says "spread". It is a DERIVATION FROM ONE LEAF's THUMBS
+  and has not been confirmed on the raw: clip holes and the fold are not yet
+  measured (that is r005's own measure step). If holes are absent the spread
+  variant falls back to the colour-boundary fold; whether that is adequate is
+  unknown until measured on a spread-variant dry run of a few pages.
+  The alternative, `sheet`, handles 600 dpi already but has no facing half and
+  no conjugate fold logic; the sliver would be treated as page content.
+
+WHAT BREAKS UNDER `spread` ON A 600 dpi PAGE (read off r005_masters_spread.py)
+  line 1023  levelled(): f.reduce(SCAN_REDUCE)   -- fixed 4. A 5385 px page
+             becomes 1346 px: a 150 dpi "master600". WRONG BUT NOT AN ERROR
+             until a size check; the geometry then reads in the wrong px/mm.
+  line 1141  same reduce in the separate/render path.
+  line 2622  X = SCAN_REDUCE * (...)  -- raw coordinates for the unknown-region
+             accounting ("not the sheet = unknown") are 4x off.
+  line 2093  OVERLAP_PX_600 = 1000 : 4000 raw px at 2400 dpi. For a 600 dpi page
+             the raw overlap is 1000 raw px = 1000 px@600 -> the same number,
+             so PAIR_SUM_MM (999 px) is right for BOTH blocks AS LONG AS the
+             README's PAD (2000@2400, 500@600) is exact. MEASURE, do not
+             inherit: the sheet test's constant is to be measured per issue and
+             per block (2400 / 600 separately) -- if the two blocks disagree
+             the test needs a per-block constant.
+  DESKEW_SIGN (+1) was settled on 8703 at 2400; the transform is resolution-
+             free (levelled sheet coords), so I expect it to hold, but it is
+             UNTESTED at 600.
+  FIX NEEDED (a PROGRAM FILE change -> goes to the owner first, r000 "Changing a
+  PROGRAM FILE"): thread scan_dpi(scan) through cut(): reduce = dpi//600;
+  skip masters2400 for 600 dpi pages (its render IS the master); scale 2622.
+  I will not make it; control owns the rules. Alternative with no code change:
+  none -- a 600 dpi page cannot be run through the spread cut as is.
+
+STEP BY STEP, CUT TO PDF
+  005 cut/level   600 dpi block: level at 600, reduce 1, no masters2400,
+                  cmyk2400 not made (r005_masters_sheet's own convention).
+                  Rotation interpolates at 600 instead of 2400: expect slightly
+                  softer type on those pages than a 2400-then-reduce page.
+                  Not an error; say so in the log.
+  skew / fold     measured on the 150 dpi thumb: thumbs are generated at 6.25 %
+                  (2400) and 25 % (600) per the README, so both are 150 dpi.
+                  Fine, PROVIDED the thumb generator is the chain's own (r005's
+                  re-derive), not the /Volumes/S/png/8704/thumb one: that
+                  directory is "found beside the scans", not an input.
+  grade/colors    One profile for the whole issue under `spread` (r000: spread
+                  paper is FIXED, wrapper graded with the interior). The 600 dpi
+                  block is b/w by design; the 2400 block is colour and the
+                  covers. One W for both is the spread rule. Confirm it is
+                  intended for a half-b/w issue (8703 was all 2400).
+  masters600      104 pages: 4:1 box reduction of the graded 2400 sheet.
+                  80 pages: the graded 600 sheet itself. The noise floor differs
+                  (box-averaging suppresses scan noise, 600 does not): the
+                  bilevel threshold and every speck/census gate see MORE
+                  specks on the 600 block. Expect the census to be heavier
+                  there; gates are in DELIVERED terms so they stay valid.
+  masters2400     exists for 104 pages only. Anything that says "cut from the
+                  2400 dpi master" (marks census left panel, r000 "THE COLOUR
+                  SCAN MEANS THE 2400 dpi MASTER") has NO 2400 for pp 053-132.
+                  PROPOSAL: for those pages the left panel is the 600 dpi RAW
+                  (the scan as it arrived; the only input), stated in the panel
+                  caption. Control to rule.
+  a4 window       r005_a4_window works on masters600 (300 px = 1200@2400 per its
+                  comment) -- resolution-independent from here on.
+  010-030 OCR     reads masters600: both blocks identical resolution. No change.
+  crops (145/150) cut from sheets600/masters600: all 184 pages are 600 dpi
+                  there. NO CHANGE. The owner's re-cut source is sheets600.
+                  One difference: a 600 dpi-block crop has never had 2400
+                  detail, so contone figures on b/w pages are as sharp as the
+                  scan ever was. Nothing to fix.
+  006 PDF         150 dpi rasters come from masters600 for every page: no
+                  change. The dpi-as-colour witness (2400 = colour, r006) is
+                  now INFORMATIVE: 600 = b/w by owner's scan policy; the 104
+                  pages at 2400 are colour OR cards OR covers. Expect the
+                  classifier to be asked about 600 pages scanned b/w only.
+  marks census    see masters2400 above; survival gate unchanged (delivered
+                  artefact decides).
+  disk space      104 x ~0.5-0.9 GB masters2400 + cmyk2400; preflight (r000
+                  "PREFLIGHT the free space") must count 104 not 184.
+  lanes           LANES=1 JOBS=1 everywhere (owner, 2026-12-09).
+
+PHANTOM / RENUMBER
+  The README's phantom page-0049.tif shift (S=N-1 from 50) is absorbed in
+  _renum2400/_renum600. Input is /Volumes/S/png/8704/NNN.png only. Nothing here
+  needs a tif.
+
+NOT PROVEN (said plainly)
+  - `spread` is derived from one leaf's thumbs; fold and holes unmeasured.
+  - The 8703 PAIR_SUM_MM (999 px) agreeing with 8704 is arithmetic from the
+    README's PAD, not a measurement.
+  - README folio argument for sheets 1,2,3,4,31,90: not yet checked by me.
+
+RULED (control, 2026-12-09)
+  (a) spread: confirmed (every monthly is spread, every Sonderheft sheet); also confirmed by the clip punches measured on the raws
+      (reviewed/pre-cut-measurements.txt item 2).
+  (b) the spread cut is patched by the builder, NOT an owner question (r000 "Changing a PROGRAM FILE" is about prg/*.txt only):
+      tool commit 83f59440 -- per-page reduce from scan_dpi, check_sheet_mm / check_master_mm guards, no masters2400 for a 600 dpi
+      page (a stale one stops it), no_source_mask at the page's reduce, OVERLAP_PX_600 from mm, rule section MIXED RESOLUTION,
+      tests/test_r005_spread_mixed_dpi.py. The sheet test's constant was MEASURED in both blocks: 1000 px at 600 dpi, same as 8703.
+  (c) census left panel for pp 053-132 is the 600 dpi raw, captioned; panels at the same mm/pixel; the specimen threshold is in
+      mm and declared before the census (reviewed/census-threshold.txt).
+  (d) one colours profile for the issue, MEASURED on both blocks on the CHAIN'S OWN thumbs; tolerance 6 levels per channel on
+      the pooled p2, fixed BEFORE the measurement. Within -> pooled profile; outside on any channel -> one profile at the DARKER
+      per-channel values, never averaged, the departure and the block that gave the number recorded. No two-profile `paper` key.
+  Sheets 3/4: see pre-cut-measurements.txt item 4 (README groups 003/004 with 181/182; only 003/004 are short). Not a blocker.
+  The text above is the declaration as first written; where it says "proposal" or "control to rule", the rulings are these.

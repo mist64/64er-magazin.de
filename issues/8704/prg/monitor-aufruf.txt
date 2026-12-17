@@ -1,0 +1,31 @@
+
+
+;monitor-aufruf.prg ==1c01==
+;version=70
+ 1000 rem  beispiel zur routine
+ 1010 rem     monitor-aufruf
+ 1020 :
+ 1030 n$="f 01300 0138f 20"
+ 1040 gosub 50000
+ 1050 n$="t f41bf f4206 01320"
+ 1060 gosub 50000
+ 1070 n$="m 1300 138f"
+ 1080 gosub 50000
+ 1090 end
+50000 rem  **  monitor-aufruf  **
+50001 rem
+50002 rem  monitor-befehl in n$ !
+50003 rem
+50004 rem  ( befehle 'x' und 'g'
+50005 rem    nicht verwendbar! )
+50006 rem
+50010 for i=1 to len(n$)
+50020 poke 511+i,asc(mid$(n$,i,1))
+50030 next
+50040 poke 511+i,0
+50050 zl%=peek(804):zh%=peek(805)
+50060 poke 804,108 :poke 805,151
+50070 bank15: sysdec("b0a6")
+50080 poke 804,zl% :poke 805,zh%
+50090 return
+
