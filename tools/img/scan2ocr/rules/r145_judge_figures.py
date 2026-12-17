@@ -26,7 +26,12 @@ import r010_ocr_blocks as OB
 ISS = r000_issue.load(ISSUE)
 
 OUT = os.path.join(OB.OUT_DIR, "figures")
-LANES = 4
+# `LANES` IN THE ENVIRONMENT OVERRIDES IT, as in r020_classify and r020_evaluate (8704, 2026-12-10): this was a bare constant that ignored the
+# owner's "dont parallelize any work" (step 145 is DISABLED; fixed so nobody re-enabling it inherits the defect).
+try:                                  # unset, empty or malformed -> the default
+    LANES = max(1, int(os.environ["LANES"]))
+except (KeyError, ValueError):
+    LANES = 4
 CAPTION_RE = re.compile(r"^\s*(Bild|Tabelle|Abb\.?)\s*(\d+)", re.I)
 
 # NOT an f-string: this template is .format()ed per page and contains {page}

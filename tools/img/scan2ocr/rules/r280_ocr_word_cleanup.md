@@ -687,6 +687,53 @@ value, a SYS address, a line number, a chip designation like 6510 or a limit
 like 32767) is never gapped, by the magazine or by us, and Pass 2's hex
 exception already covers the machine-readable cases.
 
+## A GLYPH QUESTION IS SETTLED BY A CONTROL IN THE SAME STRIP, NEVER BY THE SHAPE OR THE SIZE
+
+Third of the same family as *IS THAT A WORD SPACE? ASK THE LINE, NOT THE PAGE*
+and *A THOUSANDS GAP IS THE PLATE'S, PER NUMBER*: **the answer is beside the
+question, in the image.** Describing a glyph — "it has serifs", "it looks like
+a one" — is the weak method, and this face defeats it.
+
+**Find a KNOWN instance of each candidate on the same strip** — same face, same
+size, same exposure, same scan row — and compare. A page of digits always has
+one.
+
+8703 ran the trap four times and only the controls ever settled it:
+
+| case | the weak reading | what settled it |
+|---|---|---|
+| 136's `$B0E7` / `$7B0B` | O against 0 by shape | the **printed decimals** 45287 / 31499 — arithmetic |
+| 16's Tabelle 1 `lb` for `1b` | — | `$1B` = the printed 27 beside it |
+| 8610/51 `(111)` for `(↑↑↑)` | three ones | the plate: three up-arrows |
+| 8703/41 `MI8` against `M18` | serifs | **M13, M14, M16 on the SAME STRIP each print the FLAGGED 1; MI8 prints a symmetric unflagged I** |
+| 8703/45 the price dash `198,—` | 46x8 px = **1.7 digit-widths, so "probably en"** | the same row's three ABSENT-value dashes measure **46x8 px exactly**, and those are already set as em |
+
+The last is the general instrument, because it needs nothing but the image:
+**glyph-redundancy**, beside the value-redundancy that settled the first two.
+Where the artefact prints the same value twice in different notations, one
+checks the other; where it prints the same character elsewhere in the same
+strip, that is a control.
+
+**Record which control was used.** `MI8` is kept as printed on the glyph
+against three same-strip siblings, *and the record says the sibling series
+M13/M14/M16 points the other way* — a product name has no internal redundancy,
+so a decision that writes down its own counter-evidence is the only kind a
+later reader can overturn honestly.
+
+**Where no control exists**, say so rather than letting the record imply a
+verification that did not happen.
+
+**IT IS NOT ONLY LETTERS AND DIGITS.** 8703's price dash is the same problem in
+punctuation, and it is the case that proves the method beats measurement. The
+em dash runs two digit-widths on pp38-40 and only **1.7** on p45 — so a width
+ratio carried from one page says "en" there, and says it wrongly. The control
+is in the row: the three dashes that stand for an ABSENT value measure the same
+46x8 px, and they are em. SAME GLYPH, SAME CHARACTER.
+   This is also why *A THOUSANDS GAP IS THE PLATE'S, PER NUMBER* is not enough
+on its own. Measuring per page found the ambiguity on p45; only the in-image
+control resolved it. **A per-page measurement finds WHERE you cannot decide by
+size. A control in the strip decides it.** Run both, in that order.
+
 ## What NOT to touch
 
 Per r280 "it's not a German word, so it must be OCR" and the print-verbatim rule:

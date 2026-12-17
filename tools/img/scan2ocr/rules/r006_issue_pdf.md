@@ -261,6 +261,18 @@ pages the owner cut crops from — but only 001's content was lost.
 master-px.** Repair by re-running r005 `cut`, which is deterministic: 001 came
 back 4961×7016 and the other 199 masters were byte-identical by shasum.
 
+**Except where a master carries a hand change that `cut` cannot derive.** The
+sentence above is true of every page `cut` made and FALSE of a page an owner has
+edited: 8703's 095 and 099 carry two hairs the owner erased himself
+(`issues/8703/reviewed/r005-owner-erase.txt`), the master-px check passes on
+them because the size never moved, and the prescribed repair would have put the
+hairs back with every check green. So r005 `cut` REFUSES a page whose live stamp
+carries `owner-erase`, and says so, with `RECUT_ERASED=1` to proceed anyway --
+the same shape as r005b's `OVERRIDE` guard (*the stamp is the record, so the
+stamp is the guard*), and a variable of its own, because one switch that waves
+both through is a gate disarming another gate. **The repair for such a page is
+re-applying its declaration, not re-cutting it.**
+
 **And tell the owner: export `title.png` to a NEW path, never over the master.**
 
 ## THE COLOUR TEST MISSES THIN COLOURED LINES ON A DARK GROUND
@@ -1311,8 +1323,13 @@ halftone; reach for it when an issue's photographs matter more than its type.
 
 The plain `make_issue_pdf.sh` is **not** the way an issue ships. It has one job
 here: it builds the OCR cache and the 150 dpi rasters the mixed build consumes
-(procedure step 2 below). Shipping from it does not fit a full issue and the
-arithmetic says so twice:
+(procedure step 2 below). **Step 2's exit status says only what step 2 is for:
+the OCR cache is whole** -- 192 `NNN.pdf` and 192 `NNN_150.png`, none empty,
+page 1 from `title.png`. Check THAT, not the script's exit: on 8703 its own
+all-JPEG search died in gs (`/invalidfileaccess` on the ICC, `-dSAFER`) and
+exited 1 after the cache was complete, and re-running step 2 on that would have
+cost hours of OCR that had already succeeded (HARVEST, 8703, 2026-12-09).
+Shipping from it does not fit a full issue and the arithmetic says so twice:
 
 | | pure guetzli at its q84 floor | mixed, `allbw` |
 |---|---|---|
@@ -1749,6 +1766,19 @@ bilevel page cannot carry this fault: its paper is exactly 255 by construction.
    mm: padding it onto A4 would fabricate 53% of the page and tell the reader
    the card is A4-sized, which it is not.
 
+   **THIS CLAUSE IS THE SHEET VARIANT'S.** It applies where the insert is
+   scanned as its OWN leaf with its own dimensions. Under the SPREAD variant
+   (r005 `spread`, the monthlies) a bound-in card arrives inside a whole
+   sheet side, the master is cut to the A4 window, and the bed beyond the
+   card is filled white and COUNTED as unknown in the stamp ("not the sheet =
+   unknown"): the page box stays A4. MEASURED on the published corpus
+   (control, 2026-12-09, MediaBox): SH8601 (sheet) 148 pages at 595.3x842.0
+   and its insert 149-152 at 409.6x581.5; SH11 (sheet) 180 at 595.3x842.0 and
+   181-184 at 428.2x588.5; 8701 (spread) all 192 at 595.3x842.0; 8702
+   (spread) all 184 at 595.3x842.0. 8703's card 003/004 ships A4 the same
+   way. Giving one monthly its own insert box would make it the only one in
+   the archive, and published PDFs are not re-made.
+
    **AND EVERY PAGE OF THAT INSERT IS THE SAME SIZE AS THE OTHERS** — check it
    in the delivered PDF, not only in the masters. SH8601's first delivery shipped
    its four Zahlkarte pages at 407.5, 408.5, 409.3 and 409.6 pt wide by 579.4,
@@ -1948,6 +1978,31 @@ because re-OCR'ing is exactly what *RE-CUTTING A PAGE MEANS RE-OCR'ING IT*
 warns costs a page's geometry. **Measure the stripped set before adopting this
 layout**: if it is not far smaller than the streams it sits beside, say so
 rather than committing it, and bring the number back.
+
+### The tools, and they live in the repo
+
+SH11's pilot proved all of the above with two scripts kept in its `<tmp>`,
+and the sweep took both: the next issue to adopt the layout (8703) found
+neither and had to rebuild the strip from this text (HARVEST, 8703,
+2026-12-09). They now live beside the assembler, each with its checks inside
+and a plant that fails it:
+
+```sh
+# strip: placeholder form, saved raw, deterministic; checks shape, the
+# pdftotext -bbox word boxes against the source, and a byte-identical re-strip
+tools/img/issue_pdf/strip_ocr_pdf.py <tmp>/masters600/.ocrcache issues/<ID>/pdf/ocr 001 002 ...
+#   STRIP_PLANT=shape|text|det  must EXIT 1
+# rebuild from issues/<ID>/pdf/ ALONE: ICC sha, assembly sha, both stamp passes
+# in order, stamped sha -- against build.json's reference
+tools/img/issue_pdf/rebuild_from_repo.py issues/<ID> <scratch>/out.pdf
+#   REBUILD_PLANT=stream|stamp  must EXIT 1
+```
+
+MEASURED 2026-12-09: `rebuild_from_repo.py issues/SH11` reproduces the
+published file from its 369 committed files (assembled `293f861d…a8ed`,
+stamped `ef8b49de…cd35`), and `issues/8703` likewise (`90cdf483…b252`,
+`8d92ff54…b94b`); both plants red on SH11. 8703's stripped set: 2,444,251
+bytes for 192 pages, against 95,620,982 bytes of streams.
 
 ### The cache key, and why the timestamp is part of it
 

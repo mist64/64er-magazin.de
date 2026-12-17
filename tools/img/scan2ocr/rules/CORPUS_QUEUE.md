@@ -411,3 +411,71 @@ nothing waits on it — SH11's own pages are faithful to SH11's own plate, and
 that is what SH11 ships. When he says do it: restore the five plate readings in
 8501's HTML, then `r330:465`/`:475` and
 [[remap-leaves-references-stale]] apply as always.
+
+## 18. generate.py could build the issue PDF from `pdf/` — the committed blob is redundant given the tool
+
+Filed by control's instruction, 2026-12-09 (8703). **Not for the live build; do not touch generate.py from an issue
+build.**
+
+Since 383a42da, `tools/img/issue_pdf/rebuild_from_repo.py issues/<ID> <out.pdf>` rebuilds an issue's PDF from
+`issues/<ID>/pdf/{build.json,ocr/,img/}` plus the committed ICC ALONE, byte for byte, stamp included. So an issue that
+commits `pdf/` also commits its assembled PDF only because `generate.py` does not invoke the tool at build time
+(`copy_and_annotate_issue_pdf`, generate.py:2314, reads `issues/<ID>/<pdf>`). Wiring it in would halve what each
+issue costs the repo from here on — 8703: 195,858,979 bytes committed, of which the PDF is 97,767,066 — and makes the
+`pdf-streams-8702` branch's premise reachable without that branch. Published PDFs stay as they are (owner); this is
+about issues from now on.
+
+**The evidence that it is safe** (re-run it; nothing here is to be taken from memory):
+
+    .venv/bin/python tools/img/issue_pdf/rebuild_from_repo.py issues/SH11 <scratch>/sh11.pdf
+    #   assembled 293f861d…a8ed MATCH, stamped ef8b49de…cd35 MATCH = issues/SH11/64er_Sonderheft_1986-11.pdf
+    .venv/bin/python tools/img/issue_pdf/rebuild_from_repo.py issues/8703 <scratch>/8703.pdf
+    #   assembled 90cdf483…b252 MATCH, stamped 8d92ff54…b94b MATCH = issues/8703/64er_1987-03.pdf
+    REBUILD_PLANT=stream …/rebuild_from_repo.py issues/SH11 <scratch>/p.pdf   # must EXIT 1 (both hashes differ)
+    REBUILD_PLANT=stamp  …/rebuild_from_repo.py issues/SH11 <scratch>/p.pdf   # must EXIT 1 (stamped differs)
+
+**What the change needs that the tool does not give it:** the assembly interpreter (`build.json` names the ocrmypdf
+python with pikepdf 9.7.0 / qpdf 12.2.0; another pikepdf may change bytes — prove it before relying on it), exiftool
+12.76 for the two stamp passes, and a cache keyed on `build.json` and every file it names (r006, *The cache key*).
+Whether the blob then leaves the repo is the owner's decision, not this item's.
+
+
+## 19. A gutter-edge check after the cut: a master's gutter columns must not carry a second page's ink
+
+Filed by control's instruction, 2026-12-10 (8704). **Not for the live build.** The cut's own FOLD GATE prints, on every page whose fold is not
+certified, "the fold is not certified (p5), so nothing checks the gutter edge". The system KNOWS it has no check there, and 8704's first cut
+lived in exactly that blind spot for the one page class where it could do real damage: **pp 120 and 154 each carried ~17 mm of their NEIGHBOUR in
+the gutter** (a table column; the Epromkarte/DELA ad with its own 64K-RAM and Eprom headings) after the window was placed on a false hole fold
+(fixed in 9caa3b1d). No gate saw it; the pair test said "FALSE COLUMNS: none". It was found by looking.
+
+**A cheap check exists** and is not built: after the cut, the gutter-side columns of a master should not contain a second page's ink. Either
+(a) a column-ink profile against the fold's own position (the neighbour's content starts at a hard column; the page's own margin is blank), or
+(b) cross-correlating the master's gutter strip with the CONJUGATE's (file N and 185-N are crops of one scan with an exact 1000 px overlap at
+600 dpi: the strip should match the conjugate's content shifted, i.e. it should NOT be this page's own). Run it on every master, not only the
+uncertified ones: a certified page cannot be wrong this way, and the check proves that rather than assuming it.
+
+**Evidence that it is worth building:** 8704 pp 120 and 154 (before/after crops in ~/DNB/8704/refit_120_before_after.jpg and
+refit_154_before_after.jpg); the 14 pages the cut's GUTTER MARGIN gate listed as LOOK AT (004 008 009 021 031 049 093 124 162 163 175 177 181
+182) are the population such a check would classify.
+
+## Filed by 8704 (build session), 2026-12-10 -- from the HTML chain r040-r325. NOT for the live build; workarounds are recorded in each issue file named.
+20. **A step that spawns agents must inherit the serialisation.** `LANES=1` in the environment does not reach a child an agent decides to create. 8704: the r160 agent spawned a
+    DFÜ child that ran beside its parent (the second breach of "dont parallelize any work" that day; the first was r020_evaluate / r145_judge_figures' bare `LANES = 4`). The brief
+    must say "do not spawn agents", and the rule text for every dispatching step should carry it.
+21. **r160 line 82 vs BOX ANATOMY 1 contradict for the same box** ("Auf einen Blick: ..."): one prescribes a figcaption, the other a `<th colspan>` first row. The corpus does what 8609/22
+    does: figcaption only, no th row, no invented "Tabelle." (8704/138 follows it).
+22. **r310 "<figure> splits the closing run" has no adjudication path** and fires when the last tip of a column is only a table (8704/77; published 8611/48 carries the same class).
+23. **r210 text says Vorschau is excluded**, but 8703 carries head1 + head2 ("Die nächste Ausgabe erscheint am ...") on it; the text should say so.
+24. **r280 verification block cannot run as written** (placeholders, a canary that must be hand-set, no baseline); **r320 has no heading called Verification** (its companion checks had to be assembled).
+25. **r190 "a heading printed mid-sentence stays" vs r320 shape 2 "move the heading after the paragraph" contradict** (8704/16 "Jedes Bit ein Pieps", 139 "Funktionen über Tastatur").
+26. **r300: "(Berichtigung aus Ausgabe M/YYYY, Seite N)"** suffix is on 10 chain-built asides in 8701-8703 and named by no rule; 8704's outbound aside in 8701 (MPS 802) lacks it. Decide which way.
+27. **r220 sweep KNOWN has no 8703 (-1) entry** (8703 p94 removed by control 2026-12-04).
+28. **r150 cutter weakness:** `is_paper` takes a whole-side fraction, so on a tall crop a 30 px glyph stroke counts as paper (8704/175-xb lost the last h of "weiblich"; caught by the mirror check only).
+29. **r325_dump_crosscheck.py prints "findings: 0" without the number of rows it parsed**; it parsed none of 8704's dump forms (Hypra-Ass source, MSE rows in prose), so its silence is no coverage. It should say how many rows it read.
+30. **r120 extractor** (see HARVEST 8704): no `;version=70` tag for C 128 BASIC 7.0; C 16 BASIC 3.5 at $252B goes down the raw-binary path; an assembler source is decoded as BASIC.
+31. **r100 script self-stages with git add** (HAZARD, three sessions share the index).
+32. **r150's trim passes must live in the repo, not in a build's tmp.** The seven passes that satisfied the owner on 8703 (`rule`, `fringe`, `blend`, `nocolour`, `inkbound`,
+    `design`, `outside`, with `trims.tsv` as the per-edge record) exist only in `~/DNB/8703/tmp/tight/`, from a session that has ended; 8704 re-derived them and reproduced the
+    fault (HARVEST 2026-12-15). Promote them beside r150 after 8704's re-cut proves them on a second issue, with the per-edge table as their output contract. Note item 28: the
+    whole-side `is_paper` fraction is a weakness of the OLD cutter and must not travel with them.
+33. **A crushed halftone can cost MORE as JBIG2 than as JPEG, so size is no argument for bilevel on a photographic page.** MEASURED on 8704 p120 (a full advert page carrying a large halftone cover reproduction): contone q94 504,588 bytes against 704,698 as JBIG2, 200,110 bytes smaller and visibly better (sun glare and cloud gradation survive; the 35 % threshold turns them into a coarse dot field). On p095 (small product photographs, type-heavy) the reverse: 690,534 contone against 194,775 JBIG2, and the type softens at 150 dpi -- bilevel stays. r006 class C should say: compare the two renderings at the same physical area (150 dpi pixels drawn 4x4, no interpolation, resolution in the label) before ruling; bytes are not the trade. Evidence: issues/8704/reviewed/p095_bilevel_vs_contone.png, p120_bilevel_vs_contone.png, pdf-build-record.txt.

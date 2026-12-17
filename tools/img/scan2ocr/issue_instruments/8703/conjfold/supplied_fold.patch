@@ -1,0 +1,186 @@
+--- r005_base.py	2026-12-03 18:04:32
++++ r005_patched.py	2026-12-03 22:29:12
+@@ -1582,7 +1582,7 @@
+ def fold_fallback(g, rgb, priors):
+     """Re-place a fold that did not come from the holes; return a NOTE or None."""
+     f = g["fold"]
+-    if f["source"] in ("holes", "inkstop", "p5", "median"):
++    if f["source"] in ("holes", "inkstop", "p5", "median", "taken"):
+         return None                                       # from the holes, or placed by a previous cut
+     w, h = g["sheet_px"]
+     dist_mm = priors[0]
+@@ -1633,7 +1633,7 @@
+     # line, so a +-3 mm window saw NOTHING on all six rows while the census
+     # found every one of them in the delivered PDF.  The same slack the
+     # no-fold case has always used is the right slack for a placed one.
+-    from_holes = bool(f["poly"]) and f.get("source") == "holes"
++    from_holes = bool(f["poly"]) and f.get("source") in ("holes", "taken")   # a TAKEN fold is a hole line too (conjugate)
+     slack = 0.0 if from_holes else PUNCH_PLACED_SLACK_MM
+     if f["poly"]:
+         fold_x = lambda y: float(np.polyval(f["poly"], y))
+@@ -1844,13 +1844,131 @@
+     """The fold is from the clip's holes, matches the template, and sits where folds sit."""
+     f = geom["fold"]
+     x = fold_mid_x(geom)
+-    if f["source"] != "holes" or x is None or (f.get("template") or 0) < FOLD_CERT_TEMPLATE:
++    if f["source"] not in ("holes", "taken") or x is None or (f.get("template") or 0) < FOLD_CERT_TEMPLATE:
+         return False
+     w, _ = geom["sheet_px"]
+     d = (w - 1 - x) / MM if geom["parity"] == "even" else x / MM
+     return FOLD_CERT_MM[0] <= d <= FOLD_CERT_MM[1]
+ 
+ 
++# --- a fold TAKEN from the conjugate page ---------------------------------
++# Files N and N_PAGES+1-N are crops of ONE raw scan of one sheet side, split
++# by the operator with an overlap of exactly 4000 raw px (1000 px at 600 dpi).
++# MEASURED on 8703: thumbs 096/097 and 025/168 correlate r 0.998/0.997 at
++# exactly that overlap, 249 and 251 px fall to r 0.80-0.84.  So the crease is
++# ONE line seen twice, and where one page's fit is certified and the other's
++# is not (8703 p097: the index column outvoted the punches, d 2.33 mm), the
++# certified line can be carried across instead of trusting the failed fit.
++#
++# THE TRANSFORM: each file is levelled on its own -- PIL rotate(angle) about
++# its own centre, then reduced -- so a point is un-levelled in the source
++# file, shifted by the split in raw (600-scale) coordinates, and levelled in
++# the destination.  Rotation preserves lines, so the line is mapped as two
++# points.  DESKEW_SIGN was SETTLED ON PIXELS, not reasoned: 8703 096 -> 097
++# (angles +0.30/+0.36), 10 textured 61x61 patches in the overlap, NCC median
++# 0.993 and residual 0.10/0.20 px (dx/dy) with +1; 0.497 and 3.9/6.0 px with
++# -1.  [confirm on a pair whose angles differ by >= 0.1 deg before applying]
++#
++# SCOPE (control, 2026-12-03): per page, this issue's mechanism only -- not
++# "fit the crease once per sheet side", which is the next clip-bound issue's
++# design.  A fold is TAKEN only where this page's own fold is NOT certified
++# and its conjugate's FITTED hole fold IS; a taken fold is never a source; it
++# is applied AFTER the issue-wide fits (window, half offsets, punch priors),
++# so it feeds none of them and no overlap estimate; it is stamped TAKEN with
++# the source page and file; and a taken fold whose distance falls outside
++# FOLD_CERT_MM is REFUSED LOUDLY and the page keeps its own (uncertified) fold.
++OVERLAP_PX_600 = 1000          # 4000 raw px at 2400 dpi, the operator's split
++DESKEW_SIGN = +1               # settled on pixels, see above
++DESKEW_SIGN_BASIS = ("pixels 096->097, deskew diff 0.06 deg: NCC 0.993 / residual 0.10-0.20 px with +1, "
++                     "0.497 / 3.9-6.0 px with -1")
++
++
++def _level_rot(x, y, w, h, deg):
++    t = math.radians(deg) * DESKEW_SIGN
++    cx, cy = w / 2.0, h / 2.0
++    return (cx + (x - cx) * math.cos(t) + (y - cy) * math.sin(t),
++            cy - (x - cx) * math.sin(t) + (y - cy) * math.cos(t))
++
++
++def conjugate_point(x, y, gsrc, gdst):
++    """A point of gsrc's levelled 600 dpi sheet, in gdst's levelled sheet."""
++    ws, hs = gsrc["sheet_px"]
++    wd, hd = gdst["sheet_px"]
++    xr, yr = _level_rot(x, y, ws, hs, -gsrc["skew"]["angle"])
++    xr = xr - (ws - OVERLAP_PX_600) if gsrc["parity"] == "even" else xr + (wd - OVERLAP_PX_600)
++    return _level_rot(xr, yr, wd, hd, gdst["skew"]["angle"])
++
++
++def take_fold(g, gsrc):
++    """gsrc's fitted fold, carried into g's levelled sheet: a fold dict (source 'taken')."""
++    fs = gsrc["fold"]
++    _, hs = gsrc["sheet_px"]
++    pts = [conjugate_point(float(np.polyval(fs["poly"], y)), y, gsrc, g) for y in (0.2 * hs, 0.8 * hs)]
++    (x1, y1), (x2, y2) = pts
++    a = (x2 - x1) / (y2 - y1)
++    poly = [a, x1 - a * y1]
++    holes = []
++    for hx, hy, size in fs["holes"]:
++        X, Y = conjugate_point(hx, hy, gsrc, g)
++        holes.append([X, Y, size])
++    return {"source": "taken", "poly": poly, "n": fs["n"], "residual_mm": fs.get("residual_mm"),
++            "template": fs.get("template"), "template_rms_mm": fs.get("template_rms_mm"),
++            "tilt_deg": math.degrees(math.atan(a)), "holes": holes,
++            "taken_from": {"page": gsrc["page"], "file": f"{gsrc['page']:03d}.png",
++                           "fitted_d_mm": None, "deskew_sign": DESKEW_SIGN, "deskew_sign_basis": DESKEW_SIGN_BASIS,
++                           "overlap_px_600": OVERLAP_PX_600}}
++
++
++def fold_d_mm(geom, fold=None):
++    f = fold or geom["fold"]
++    if not f["poly"]:
++        return None
++    w, h = geom["sheet_px"]
++    x = float(np.polyval(f["poly"], h / 2.0))
++    return (w - 1 - x) / MM if geom["parity"] == "even" else x / MM
++
++
++def supply_folds(geoms, n_pages):
++    """Give every uncertified page whose conjugate has a CERTIFIED HOLE fold that
++    fold, carried across.  Idempotent: a previous cut's taken fold is put back
++    first, so every cut decides afresh from the fitted folds.  Returns
++    (taken, refused): lists of (page, source page, d_mm)."""
++    for g in geoms:
++        if "fold_fitted" in g:
++            g["fold"] = g.pop("fold_fitted")
++    by_page = {g["page"]: g for g in geoms}
++    # decided on the FITTED folds only, before anything is changed: a taken
++    # fold is never a source
++    fitted_cert = {g["page"] for g in geoms
++                   if g["fold"]["source"] == "holes" and fold_certified(g)}
++    taken, refused = [], []
++    for g in geoms:
++        p = g["page"]
++        q = n_pages + 1 - p
++        if p in fitted_cert or q not in fitted_cert:
++            continue
++        gq = by_page[q]
++        f = take_fold(g, gq)
++        f["taken_from"]["fitted_d_mm"] = round(fold_d_mm(gq), 3)
++        d = fold_d_mm(g, f)
++        if not (FOLD_CERT_MM[0] <= d <= FOLD_CERT_MM[1]):
++            refused.append((p, q, d))
++            g.setdefault("notes", []).append(
++                f"FOLD TAKEN FROM p{q:03d} REFUSED -- LOUD: the conjugate's certified fold lands at "
++                f"{d:.2f} mm here, outside {FOLD_CERT_MM[0]:g}-{FOLD_CERT_MM[1]:g}; this page keeps its own "
++                f"fold ({g['fold']['source']}, not certified)")
++            continue
++        g["fold_fitted"] = g["fold"]
++        g["fold"] = f
++        taken.append((p, q, d))
++        g.setdefault("notes", []).append(
++            f"FOLD TAKEN, NOT FITTED: from the conjugate p{q:03d} (file {q:03d}.png), whose hole fold is "
++            f"certified at {f['taken_from']['fitted_d_mm']:.2f} mm; here {d:.2f} mm, tilt {f['tilt_deg']:+.2f} deg "
++            f"(deskew {gq['skew']['angle']:+.2f} -> {g['skew']['angle']:+.2f}, sign {DESKEW_SIGN:+d}); own fit was "
++            f"{g['fold_fitted']['source']} at {fold_d_mm(g, g['fold_fitted']) or float('nan'):.2f} mm")
++    return taken, refused
++
++
+ def fold_gate(geom, x0, logo_x0):
+     """(verdict, note): the master's gutter edge against the certified fold."""
+     x = fold_mid_x(geom)
+@@ -2128,6 +2246,17 @@
+               "stats": fit["stats"], "pages": {},
+               "foot": {"median_mm": foot_med, "replaced": foot_replaced,
+                        "outliers": foot_out}}
++    # FOLDS TAKEN FROM THE CONJUGATE -- after every issue-wide fit above, so
++    # none of them sees a taken fold.  See supply_folds().
++    taken, refused = supply_folds(geoms, N_PAGES)
++    print(f"folds TAKEN from the conjugate (not fitted): "
++          f"{[('%03d' % p, '%03d' % q, round(d, 2)) for p, q, d in taken] or 'none'}", flush=True)
++    if refused:
++        print(f"FOLD TAKE REFUSED -- LOUD, LOOK AT: {[('%03d' % p, '%03d' % q, round(d, 2)) for p, q, d in refused]}"
++              f" -- the conjugate's certified fold lands outside {FOLD_CERT_MM}; those pages keep their own fold",
++              flush=True)
++    report["taken_folds"] = [{"page": p, "from": q, "d_mm": d} for p, q, d in taken]
++    report["taken_refused"] = [{"page": p, "from": q, "d_mm": d} for p, q, d in refused]
+     look, margins = [], {}
+     for g in geoms:
+         stem = f"{g['page']:03d}"
+@@ -2148,8 +2277,12 @@
+             "page": f"{stem} of {ISSUE}", "phase": "cut",
+             "master-px": f"{MASTER_W_PX} {MASTER_H_PX}",
+             "skew": f"{g['skew']['angle']:+.2f} -> {g['skew']['residual']:+.2f} deg",
+-            "fold": f"{g['fold']['source']} n={g['fold']['n']}"
+-                    + (f" template {g['fold']['template']}" if g["fold"]["source"] == "holes" else "")
++            "fold": (f"TAKEN from p{g['fold']['taken_from']['page']:03d} (file {g['fold']['taken_from']['file']}, "
++                     f"the conjugate's certified hole fold, deskew sign {g['fold']['taken_from']['deskew_sign']:+d} "
++                     f"[{g['fold']['taken_from']['deskew_sign_basis']}]) -- NOT fitted"
++                     if g["fold"]["source"] == "taken" else
++                     f"{g['fold']['source']} n={g['fold']['n']}")
++                    + (f" template {g['fold']['template']}" if g["fold"]["source"] in ("holes", "taken") else "")
+                     + (f" tilt {g['fold']['tilt_deg']:+.2f} deg" if g["fold"]["poly"] else ""),
+             "holes": f"{len(g['fold']['holes'])} filled of {len(g['holes'])} candidates",
+             # WHICH CLIP this page was fitted against, for the same reason the

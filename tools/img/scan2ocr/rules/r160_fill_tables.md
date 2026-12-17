@@ -2,6 +2,18 @@
 
 **Applies to:** all — tables are printed in both kinds.
 
+**A TABLE IS TYPESET — SIZE AND PAGE COUNT DO NOT CHANGE THAT.** A table is
+never moved to the crop worklist because it is large, dense, or spans pages.
+8703's »Große Marktübersicht: Disketten« is ~250 rows over three pages and is
+typeset; 8703/94's Gesamtinhaltsverzeichnis is 689 rows and is typeset. The
+owner, asked whether either should be an image instead: *"of course html. i
+have no idea why you asked. its a table!"* (2026-12-04). *Owner crop wins*
+governs precedence where a delivered PNG and a typeset version both exist —
+see [r150](r150_place_images.md), *A TABLE IS TYPESET. A CROP IS FOR A
+PICTURE.* — and is not a reason to prefer the image. Printed computer output
+(screen dumps, hardcopies, directory printouts) is a picture of text, not a
+table, and is cropped.
+
 **Goal:** turn every `<p>TODO TABLE</p>` placeholder, and every prose
 `Tabelle N` reference whose table is missing from the HTML, into a
 proper `<table>` block. Captioned tables get wrapped in `<figure>` with
@@ -22,7 +34,7 @@ proper `<table>` block. Captioned tables get wrapped in `<figure>` with
 2. **Identify target block** by either grepping the blocks file for a known cell value (e.g. a row header from the article's prose), or visual cross-check via a low-res page thumbnail.
 3. **Crop just that block** with `magick … -crop WxH+X+Y` using the bbox from blocks.txt. If the crop exceeds 2000 px on any axis, also produce a resized copy for vision Read.
 4. **Second-pass OCR on the crop** with PSM hint: `--psm 6` for compact tables, `--psm 4` for narrow tables with variable row heights.
-5. **Vision-corrected HTML assembly** — Read the cropped image + the second-pass OCR text in parallel. Walk through OCR row by row; fix substitutions (`1`↔`l`↔`I`, `O`↔`0`, `rn`↔`m`, `cl`↔`d`); preserve old German spelling (`daß`, `muß`); preserve printed typos (`TPYE`, `SHURE`). If a cell is illegible, write `[ILLEGIBLE]`.
+5. **Vision-corrected HTML assembly** — Read the cropped image + the second-pass OCR text in parallel. Walk through OCR row by row; fix substitutions (`1`↔`l`↔`I`, `O`↔`0`, `rn`↔`m`, `cl`↔`d`) **by a control in the same strip, never by the glyph's shape** — see [r280](r280_ocr_word_cleanup.md), *AN l / 1 / I QUESTION IS SETTLED BY A CONTROL IN THE SAME STRIP*; preserve old German spelling (`daß`, `muß`); preserve printed typos (`TPYE`, `SHURE`). If a cell is illegible, write `[ILLEGIBLE]`.
 6. **Emit HTML** per the shape rules below.
 
 ## Dense mark-matrices (300 dpi tesseract + 600 dpi vision cross-check)
@@ -616,6 +628,35 @@ on the `<tr>`'s cells where a whole row is shaded. `issues/style.css` defines
 Put it on the CELLS and not on the `<tr>`: the row's leading label column is
 usually NOT shaded in the print (Tabelle 6's RAUM column stays white), and a
 `tr` rule would shade it too.
+
+### BUT ALTERNATING SHADING IS A READING AID, NOT MEANING — KEEP IT ANYWAY, AND SAY WHICH IT IS
+
+The test above is *"is this the distinction the table exists to draw?"* A grid
+that shades **every other column** (or every other row) draws no distinction at
+all: the pattern is positional, so it carries no information and the rule's own
+test says STRIP. That answer is wrong, and the reason the rule gives is not the
+reason to keep it.
+
+Keep it because **it is the print's own reading aid**, and a wide table needs
+the same help on screen that it needed on paper. 8702/91 shades alternate
+columns as printed; 8703's »Große Marktübersicht: Disketten« shades columns
+2/4/6/8 across nine columns.
+
+**Record which kind it is**, in the table's reviewed record, in one word:
+
+* **meaning** — the shading marks a subset the table is about (SH8604's six
+  discarded rows). It must survive any restyling, and it may never be the only
+  carrier: if the print has no other cue, the `<figcaption>` or a note says
+  what the ground means.
+* **reading aid** — strictly alternating, positional. Reproduce as printed; it
+  carries nothing, so nothing is lost if a later stylesheet changes how it
+  looks.
+
+**8703, 2026-12-04:** the builder kept 8703's alternating columns and cited
+this section's *A GREY GROUND … IS MEANING*. The verdict was right and the
+citation was outside the rule's domain — applied honestly it would have
+stripped them. A rule cited for a case it does not cover teaches the next
+reader the wrong test.
 
 **Nothing in the chain detects this.** The OCR returns characters, not tints,
 so a shaded block is invisible to every check here — it is found by looking at

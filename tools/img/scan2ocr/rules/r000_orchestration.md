@@ -1132,7 +1132,7 @@ Nobody can recover that number afterwards, and it is what ranks the fixes.
 Giving up is allowed and is useful information. Say what you tried, which rule
 sent you there, and what was missing. The orchestrator either tells you to carry
 on -- the instructions were sufficient and you stopped early -- or fixes these
-files and points you at the change. **The owner is interrupted for the three
+files and points you at the change. **The owner is interrupted for the four
 inputs in the table at the top of this file, and for nothing else.**
 
 ## THE CHAIN'S FIRST ACTION — DERIVE the binding, and which pages are which paper
@@ -1253,6 +1253,80 @@ In the descriptor, `issues/<ID>/issue.json`:
 Every artefact step 005 writes stamps `grade-sha` **and** `paper-class`, so a
 mixed-stock issue stays auditable: a master is stale when its `grade-sha` does
 not match the current grade **of its own class**.
+
+### AN OWN-WHITE STEP MID-ISSUE IS A STOCK CHANGE — AND THE SCAN TIMESTAMPS PROVE IT
+
+**The own-white plot is read for STEPS ANYWHERE, not just for browning towards
+the back.** 8703 (2026-12-03) carries a step inside the interior: pages 53–140
+measure ~203–211 / 189–200 / 180–196 with R−B 12–25, while pages 5–52 and
+141–188 measure ~195–207 / 176–186 / 164–175 with R−B 25–37. Flat on both
+sides, so it is not browning. It falls exactly at the **sheet 26/27 boundary**
+— between leaf partners 52/141 and 53/140 — so the inner 22 sheets are a
+different stock from the outer 26.
+
+**The trap: the boundary alone proves nothing.** With the usual imposition,
+file N holds pages N and 193−N, so the file index IS the sheet index. A
+contiguous block of sheets is a contiguous block of scan files, and a
+scan-session white-balance change predicts exactly the same step in exactly the
+same place. "It lands on a leaf-partner boundary" is not evidence of paper.
+
+**What discriminates is the scan file timestamps.** Read them and locate every
+session break, then ask whether the white steps at the breaks or at the sheet
+boundary:
+
+```
+stat -f "%N %Sm" -t '%s' /Volumes/S/scan/<ID>/page-*.tif
+```
+
+On 8703 that settled it outright. The scan ran 2026-10-30 to 2026-12-02 with
+**twelve** breaks over an hour, including **487.4 h** (20 days) before file 49
+and 94.9 / 60.3 / 59.1 h elsewhere. Across the 487-hour break both sides are
+the same white class — the white point did **not** move. Between files 52 and
+53 there is no break at all, 7.6 minutes apart, and the white **steps**. A
+scanner whose white is stable across twenty days does not shift in seven
+minutes, so the step is the paper.
+
+Cheap, read-only, and decisive. Run it before recording "cannot tell from the
+scan alone".
+
+**What to do about it is another matter**, and today the answer is nothing: the
+defect below means a clip-bound issue has no paper classes to assign it to. One
+profile grades everything, its `W` p2 comes from the yellower stock, and the
+inner 88 pages therefore sit 20–30 DN above `W` in blue with their highlights
+clamping — the wrapper defect's mechanism over 88 pages instead of 8. Keep the
+measured `W`: a brighter `W` would make the yellower stock's paper read as ink,
+which is the yellow-corner failure p2 exists to prevent. Record the step, the
+evidence and the affected page ranges in `LOG.md`, and do not chase the
+resulting ink-kept and dark-contrast readings on those pages as page defects.
+
+### KNOWN DEFECT, OPEN — `paper` IS CONSUMED BY THE SHEET VARIANT ONLY
+
+**MEASURED 2026-12-03, on 8703.** `high_pages` appears in exactly one place in
+the tree: `r000_issue.py`, the descriptor validator. `r005_masters_spread.py`
+never reads `paper`, never reads `high_pages`, and never calls `r005_field.py`
+at all — the per-paper-class field flattening above is implemented in the
+**sheet** variant only. So on a clip-bound issue a `paper` key is validated
+loudly and then **ignored in silence**, and every page is graded against the
+interior profile.
+
+Every monthly is clip-bound, so this is live on all of them. 8610 through 8702
+carry it; nobody decided that, it was never noticed.
+
+What it costs, with 8703's own numbers: the interior stock measures 166–211 on
+its own white, the folded A3 wrapper (**pages 1–4**) and the bound-in card
+(**pages 189–192**) measure **227–242**. Those eight pages are graded against a
+white point **30–70 DN too low**, which is the error this whole section exists
+to stop — see SH8601's p151 reporting *ink kept 0.36, dark contrast 91* on a
+master that is excellent by eye.
+
+**How to act on it until it is fixed:** derive `paper` anyway and record it in
+`LOG.md` with the evidence — the measurement is cheap and it is the input a fix
+will need. Do **not** write the key on a spread issue; it would read as a
+setting that does something. Record the gap in `WORKFLOW_ERRATA.md` as a defect
+rather than as a convention. And expect step 005's own numbers to look wrong on
+the good-stock pages — low ink-kept, high dark-contrast — without chasing them
+as page defects: that is the profile being wrong, and 005 has been saying so
+every run.
 
 ### What the operator gets asked with
 
@@ -1884,6 +1958,47 @@ cannot fail is indistinguishable from a passing check, and nobody looks again.
 r000 has said this for months, and these four shipped anyway because the
 sentence was read as advice. Plant the defect, see red, remove it, see green.
 If the check cannot be made to go red by any input, it is not a check.
+
+### A SELF-REFERENTIAL GATE IS ONLY AS GOOD AS ITS BACKSTOP — AND THE BACKSTOP WAS NEVER MEASURED
+
+**This is not a newly found broken check, and an earlier draft of this section
+wrongly claimed it was.** That `fold_gate()` measures its own arithmetic on a
+certified page is already recorded in two places, and has been for a month:
+`r005_masters_spread.md` and the code comment at `r005_masters_spread.py`,
+which signs it *"(control, 2026-11-03)"*. Both say the same thing — `x0` was
+set from the fold two lines earlier, so "gutter vs fold" is zero by
+construction (8701: every certified page ±0.02 mm), and the gate therefore
+says only whether anything vouches for the gutter. Both then name what is
+supposed to read the artefact instead: **`gutter_margin_mm`**, master edge to
+this page's first ink, which owes nothing to `x0`.
+
+**What 8703 p010 adds, 2026-12-03, is the measurement nobody had taken: that
+designated backstop is too coarse to be one.** It compares a page against the
+median of its own half's certified pages at `GUTTER_MAD_K` = 4 sd, and the sd
+is ~1 mm (8701), so **a 0.4–1.4 mm shift sits inside its own noise**. The
+self-referential gate was acceptable only because something else was believed
+to cover it. Nothing covers it.
+
+What it let through, measured: p010's fold was the right fold wrongly fitted —
+68 inliers for six punches dragged the line to +0.41° against the holes' +0.17°,
+so the fitted line ran beyond the true fold by +0.36 mm at y 30, +0.86 at y 148
+and **+1.41 mm at y 280**. The strip between the two lines is never painted,
+because the fill starts at the fitted line. In this frame that strip is **bare
+scanner bed** — p010's conjugate is p183, whose Zahlkarte was torn out of this
+copy along the fold — so the master takes a 0.9–1.4 mm sliver of navy-black bed
+and torn fibre down its lower gutter: dark pixels 0–4 % to y 190, 12 % at
+190–215, 30 % at 215–240, **57 % at 265–290**. Reader-visible.
+
+**Neither available gate saw it.** `fold_gate` is tautological, and the
+gutter-margin check compares the half's median against K=4 MAD (sd ~1 mm on
+8701), so a 0.4–1.4 mm shift sits well inside its own noise.
+
+**The rule this gives:** a gate must compare the quantity under test against
+something measured **independently of it**. For the fold, that independent
+measurement exists and costs nothing — the conjugate page on the same sheet
+side, through `d(N) + d(193−N) =` the sheet's overlap (see *AN OWN-WHITE STEP
+MID-ISSUE*'s neighbour, the pair identity). Any gate that can only be computed
+from the artefact it is judging is decoration.
 
 ### AND A FIFTH: A CHECK THAT ANSWERS A NEIGHBOURING QUESTION
 

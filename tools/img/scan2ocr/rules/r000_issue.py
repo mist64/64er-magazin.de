@@ -214,14 +214,27 @@ ASK_KEYS = ("binding", "paper")
 class Clip:
     """The binder clip's six punches, measured on this issue's scans."""
 
-    def __init__(self, holes_mm, y0_mm, tol_mm):
+    def __init__(self, holes_mm, y0_mm, tol_mm,
+                 hole_band_mm=None, fold_cert_mm=None):
         self.holes_mm = tuple(holes_mm)
         self.y0_mm = y0_mm
         self.tol_mm = tol_mm
+        # The last two are OPTIONAL and None means "keep the step's own
+        # measured value" -- see r005_masters_spread.py HOLE_BAND_MM and
+        # FOLD_CERT_MM, which hold the defaults and the measurements behind
+        # them.  They are not facts about the clip: both are distances from
+        # the INNER FRAME EDGE, and that edge is wherever the operator cut
+        # the A3 sheet (8702 at H/2-360, 8703 at H/2-520), so they move when
+        # the cutting moves while the holes stay on the fold.  That is why
+        # they are per-issue at all.
+        self.hole_band_mm = hole_band_mm
+        self.fold_cert_mm = fold_cert_mm
 
     def __repr__(self):
         return (f"<Clip {len(self.holes_mm)} holes "
-                f"y0={self.y0_mm}+-{self.tol_mm}mm>")
+                f"y0={self.y0_mm}+-{self.tol_mm}mm"
+                f"{'' if self.hole_band_mm is None else f' band={self.hole_band_mm}mm'}"
+                f"{'' if self.fold_cert_mm is None else f' cert={self.fold_cert_mm}mm'}>")
 
 
 def _clip(d, path):
@@ -231,7 +244,8 @@ def _clip(d, path):
     if not isinstance(d, dict):
         raise SystemExit(f"r000_issue: {path} clip must be an object with "
                          f"holes_mm, y0_mm and tol_mm")
-    unknown = set(d) - {"holes_mm", "y0_mm", "tol_mm"}
+    unknown = set(d) - {"holes_mm", "y0_mm", "tol_mm",
+                        "hole_band_mm", "fold_cert_mm"}
     if unknown:
         raise SystemExit(f"r000_issue: {path} clip has unknown key(s) "
                          f"{sorted(unknown)}")
@@ -254,7 +268,43 @@ def _clip(d, path):
         if not isinstance(d[k], (int, float)) or d[k] <= 0:
             raise SystemExit(f"r000_issue: {path} clip.{k} must be a positive "
                              f"number, got {d[k]!r}")
-    return Clip(h, float(d["y0_mm"]), float(d["tol_mm"]))
+    # The two OPTIONAL keys, both mm in from the INNER FRAME EDGE and both
+    # absent on every issue up to 8702.  Absent -- not 0, not null-as-zero --
+    # means the step keeps its own measured value, so the only thing checked
+    # here is that a key that IS written says something a distance can be.
+    # 50 mm is the ceiling because nothing in step 005 looks further in than
+    # the colour-boundary fallback's inner 50 mm strip; a larger number is a
+    # px count typed into a mm field, which would make the band the whole page.
+    band = d.get("hole_band_mm")
+    if band is not None:
+        if isinstance(band, bool) or not isinstance(band, (int, float)):
+            raise SystemExit(f"r000_issue: {path} clip.hole_band_mm must be a "
+                             f"number of mm in from the inner frame edge, got "
+                             f"{band!r}")
+        if not 0 < band <= 50:
+            raise SystemExit(f"r000_issue: {path} clip.hole_band_mm is {band}, "
+                             f"must be > 0 and <= 50 mm -- at 0 or less there "
+                             f"is no strip to search, and past 50 the strip is "
+                             f"the page")
+    cert = d.get("fold_cert_mm")
+    if cert is not None:
+        if (not isinstance(cert, list) or len(cert) != 2
+                or any(isinstance(v, bool) or not isinstance(v, (int, float))
+                       for v in cert)):
+            raise SystemExit(f"r000_issue: {path} clip.fold_cert_mm must be "
+                             f"[lo, hi], 2 numbers of mm in from the inner "
+                             f"frame edge, got {cert!r}")
+        if cert[0] >= cert[1]:
+            raise SystemExit(f"r000_issue: {path} clip.fold_cert_mm is "
+                             f"[{cert[0]}, {cert[1]}] -- lo must be < hi, or no "
+                             f"fold can ever be certified")
+        if cert[0] < 0 or cert[1] > 50:
+            raise SystemExit(f"r000_issue: {path} clip.fold_cert_mm is "
+                             f"[{cert[0]}, {cert[1]}], must lie within 0-50 mm "
+                             f"of the inner frame edge")
+    return Clip(h, float(d["y0_mm"]), float(d["tol_mm"]),
+                None if band is None else float(band),
+                None if cert is None else (float(cert[0]), float(cert[1])))
 
 # ...and the ones that may simply be absent or null.  `colors` is the LEGACY
 # spelling of the paper map: one measured profile for the whole issue, from

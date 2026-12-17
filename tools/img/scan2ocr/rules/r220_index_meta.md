@@ -672,6 +672,12 @@ the same strings by hand:
   `waechst`, …). **Do not blanket-replace `ue`/`oe`/`ae`** — `Neue`, `Steuern`,
   `teuer`, `Abenteuer`, `Duell`, `Individuell` and `Sequentielle` are all real
   words in these titles.
+- **Guillemets.** The disk wrote `>>…<<` where the magazine printed `»…«`.
+  MEASURED 2026-12-04: 20 rows (8702 ×2, 8703, 8704–8712), every `>>` paired
+  with a `<<` around a quoted name, none literal. Decoded to `»…«` (3b10c1ba).
+  It is a decoding, not an edit of a witness: `>>` is the disk's encoding of
+  `»`. Found because 8703's 146 had shipped `&gt;&gt;MECODIS&lt;&lt;` into its
+  index_title; 8702 published two such titles before the fix.
 
 Two are left for the owner because a witness is needed, both in 8705:
 `CNC-Fraessanlage` (Fräs- or Fräss-?) and `DidactaUeberblick` (also missing a

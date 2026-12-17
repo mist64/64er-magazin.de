@@ -753,6 +753,21 @@ class Issue:
           # not say; the printed listing does. "lower" = the lower/uppercase
           # text set ($41-$5A small, $C1-$DA capitals). Default: upper/graphics.
           lower_charset = tag.get("data-charset") == "lower"
+          # A LISTING THE ARTICLE NAMES MUST EXIST, AND THE FAILURE SAYS WHICH.
+          # Every branch below looks the name up in listings_bin, and a miss
+          # was a bare KeyError naming neither the article nor the cause.
+          # Two causes: prg/ has no such file, or reviewed/prg-downloads.txt
+          # declared it a raw download (stored under its full name, so the
+          # listing key is gone). Either way one of the two is wrong; there is
+          # nothing to suppress.
+          if data_filename and data_filename not in listings_bin \
+                  and (data_filename + '.prg') not in listings_bin:
+              if (data_filename + '.txt') in listings_bin:
+                  why = (f'which reviewed/prg-downloads.txt declares as a raw download '
+                         f'({data_filename}.txt); remove one of the two')
+              else:
+                  why = 'which prg/ does not contain'
+              raise SystemExit(f'\n---\nListingMissingError: the article references listing "{data_filename}", {why}\n   File: "{html_file_path}"')
           if data_hypraass and data_filename:
               topass = data_hypraass == "top-ass"
               if topass:

@@ -105,7 +105,27 @@ def main(issue_dir, ocr):
             weak.append((p, n, 'NO ARTICLE CLAIMS THIS PAGE'))
             continue
         html = ' '.join(io.open(a, encoding='utf-8').read() for a in arts)
-        if not re.search(r'<pre[^>]*data-filename', html):
+        # A LISTING FIGURE HAS TWO LEGITIMATE FORMS AND THIS LOOKED FOR ONE.
+        # `<pre data-filename>` shows the listing and links the file;
+        # `<div class="binary_download" data-filename>` links the file beside a
+        # bare `<pre>`. generate.py consumes both (the tag path and the
+        # div_downloads path). MEASURED over the published corpus 2026-12-04:
+        # 520 articles use only the <pre> form, 433 use both, and 21 USE ONLY
+        # THE DIV -- among them 8605/168 "Tips und Tricks zu Superbase 64
+        # (Teil 2)", the same series as 8703/171, which uses 15 bare <pre> with
+        # EIGHTEEN download divs -- 15 `.p.prg` Superbase PROGRAMS, each with a
+        # listing, plus rechnungen.prg, artikel.prg and kartei.prg, which are
+        # Superbase DATA files and have no listing by nature. So an article may
+        # legitimately ship MORE downloads than listings, and the two counts are
+        # not a pair. (Corrected 2026-12-04: the commit that added this comment,
+        # 26a2e2da, wrote "15 download divs" -- both numbers were in the grep
+        # output it was written from.) Against the <pre>-only test this reported
+        # 8703's 5 article pages as "no listing figure" and EXITED 1 ON A
+        # CORRECT ISSUE, with no disposition file to say otherwise: the
+        # r220-check-1 shape, a clean state that cannot pass. Accepting both
+        # forms is the fix that needs no exception; a disposition file would
+        # have added a bypass to a gate whose criterion was simply wrong.
+        if not re.search(r'<pre[^>]*data-filename|class="binary_download"', html):
             weak.append((p, n, os.path.basename(arts[0])[:40] + ' — no listing figure'))
 
     print(f'dropped listing blocks: {dropped}   of those checkable as monitor '

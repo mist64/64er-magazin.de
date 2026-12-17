@@ -424,4 +424,10 @@ def test_cut_page_is_a4_and_white_where_unknown():
     assert (master[-int(6 * MM):] == 255).all()
     assert tuple(master[S.MASTER_H_PX // 2, S.MASTER_W_PX // 2]) == PAPER
     assert 0.015 < unknown_frac < 0.05
-    assert notes == []
+    # The fold gate measures its own arithmetic on a certified page (x0 is set
+    # from the fold, so gutter-vs-fold is zero by construction) and says only
+    # whether anything vouches for the gutter.  This synthetic page's fold is
+    # not certified, so the gate reports that -- deliberately, since the gate
+    # changed (r005, control 2026-11-03).  The old `notes == []` was stale.
+    assert len(notes) == 1
+    assert notes[0].startswith("FOLD GATE: LOOK AT -- the fold is not certified")

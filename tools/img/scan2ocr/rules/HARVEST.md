@@ -5723,3 +5723,1416 @@ measured candidates, which made the split panel moot — though its asymmetry,
 6.9 / 13.1 % for the cover against 19.7 / 81.4 % for the card, is the record for
 the next issue with two high stocks). The numbers and the ruling live together
 in `issues/SH11/reviewed/colour.txt`.
+
+## 8703 (3/1987) — what widening one band exposed
+
+The build opened on a step 005 that could not find a single fold: 8703's clip
+holes sit **17–23 mm** in from the inner frame edge against a `HOLE_BAND_MM` of
+16, so all 192 pages reported `fold none` and no clip template could be derived
+at all. Everything below came out of fixing that one number.
+
+1. **`HOLE_BAND_MM` and `FOLD_CERT_MM` are measured from the inner frame edge,
+   and that edge is the operator's cut — not a property of the magazine.**
+   8702 was split at H/2−360, 8703 at H/2−520 with 2000 px of overlap. The holes
+   are at the fold, which the magazine has; the band's origin is wherever the
+   sheet was split, so a change of cutting policy invalidates both constants
+   silently. Now per-issue keys in the descriptor's `clip` block, defaulting to
+   the measured literals. → `r005_masters_spread.{py,md}`, `r000_issue.py`.
+   The eventual fix is to centre the band on an approximate fold instead, which
+   would make both keys unnecessary; `neighbour_boundary()` already reads its own
+   strip independently of the holes and takes a prior, so that is where it hooks
+   in. Not done: a live build depended on the file.
+
+2. **THE PAIR IDENTITY — a consistency check on the fit, NOT an independent
+   witness.** With the usual imposition one sheet side holds pages N and
+   `pages+1−N`, so their fold distances from their own inner frame edges must
+   sum to the operator's overlap. 8703: true pairs 41.1–42.5; the false folds on
+   p094 and p097 gave ~30 and 26.4. A 12–16 mm margin, and that margin is the
+   whole value of it. Now a rejection in `cut` — it de-certifies, never
+   re-ranks, and reports `untested` rather than rejecting when the conjugate has
+   no certified fold. → `r005_masters_spread.{py,md}`,
+   `tests/test_r005_spread.py` (12 tests; 10 planted defects, each went red).
+
+   **Corrected 2026-12-03, hours after this entry was written. Both wrong claims
+   were control's.**
+   - *"independent witness"* — the two halves of a sheet side are crops of ONE
+     raw scan, split with a pure x shift. Pixel identity proves it: the two
+     thumbs correlate at **r 0.998** (mean |diff| 1.26 DN) at an overlap of
+     exactly 250 thumb px = 4000 raw px, collapsing to r 0.80–0.84 at 249 or
+     251. So `d(N) + d(pages+1−N) = overlap` holds BY CONSTRUCTION whenever both
+     fits find the same crease. Two agreeing sums are ONE measurement checked
+     for arithmetic consistency, not two measurements. The identity keeps its
+     full value as a REJECTOR — a fit on the wrong column still breaks the sum,
+     which is how p097 was caught — and has none as a confirmation.
+   - *"instrument-specific, must be derived per issue, never hard-coded"* — the
+     exact opposite is true. The overlap IS the operator's split: **4000 px at
+     2400 dpi = 42.33 mm**, a construction constant. There is nothing to
+     estimate, so the 8-certified-pairs precondition is void — the identity's
+     CENTRE is fixed and only its TOLERANCE is empirical, because that must
+     absorb two fits' error. The 41.1–42.5 spread, and the "thumbs read ~1 mm
+     low" that this entry raised to a rule, were the thumb instrument's bias
+     against a quantity that never moved.
+   The two files ARE deskewed separately — 096 at 0.30° against 097 at 0.36° —
+   so after levelling they are not pure translations of each other. Carry the
+   fold as distance-at-anchor plus tilt and that difference becomes a tilt
+   correction instead of a distance error: `d` is anchored at the frame's
+   vertical centre (`fold_mid_x()`), where the ~0.3 mm top-to-bottom drift of a
+   0.06° mismatch cancels. A page whose own fit failed can then take its
+   conjugate's fitted line — `d_B(centre) = 42.33 − d_A(centre)`,
+   `tilt_B = tilt_A ± (skew_B − skew_A)` — which is strictly better than
+   supplying the scalar, because a scalar carries no tilt. The SIGN of that
+   correction is **untested**: the only both-certified pairs available had
+   deskew differences of 0.00° and 0.02°, which cannot show it. Settle it on a
+   pair differing by 0.1° or more.
+
+3. **A widened band lets a regular column win the vote, and TOLERANCE CANNOT FIX
+   IT.** r005's known regular-column limitation met real pages: on 8703's index
+   pages the line pitch scored 6 template matches against the real holes' 5 and
+   won on the first term of `(matches, −rms, inliers, −residual)`. The trap is
+   the direction: on p097 the **real** holes sit +1.1 mm off the template while
+   the false column sits at ~0, so tightening `tol_mm` excludes the holes
+   *before* the column. Anyone meeting this will reach for tolerance first.
+   Selection and fit are two separate defects; only an independent witness
+   addresses selection.
+
+4. **The existing tilt gate cannot discriminate and must not be tightened.**
+   `FOLD_TILT_MAX` is 1.0°. Measured false folds at −0.63° and **−0.15°**
+   against true folds at +0.03 to −0.39: no threshold separates them without
+   discarding good pages. Evidence in the fold report, never a decision.
+
+5. **A self-referential gate is only as good as its backstop, and the backstop
+   was never measured.** That `fold_gate` measures its own arithmetic was
+   already recorded — in the rule and in a code comment signed *(control,
+   2026-11-03)*. What 8703 adds is that `gutter_margin_mm`, named in both places
+   as the thing that reads the artefact instead, compares against its half's
+   median at `GUTTER_MAD_K` = 4 with an sd of ~1 mm, so it cannot see the
+   0.4–1.4 mm error p010 actually carried. Nothing covered it.
+   → `r000_orchestration.md`.
+
+6. **An own-white step mid-issue is a stock change, and the scan timestamps
+   prove it.** 8703's interior is two stocks, splitting at the sheet 26/27
+   boundary. The boundary alone proves nothing — file index *is* sheet index, so
+   a session white-balance change predicts the same step. The scan's twelve
+   session breaks settle it: across a **487-hour** gap the white does not move,
+   and between two files 7.6 minutes apart it steps. → `r000_orchestration.md`.
+
+7. **`paper` is consumed by the sheet variant only.** `high_pages` appears in
+   exactly one file — the descriptor validator. Every monthly is clip-bound, so
+   8610 through 8702 all graded their cover wrapper and bound-in cards against
+   the interior profile. On 8703 that is **96 of 192 pages**, counting the second
+   interior stock. Recorded as a known open defect, not fixed.
+   → `r000_orchestration.md`.
+
+**On method.** The builder corrected control three times, each load-bearing and
+each of which would otherwise have entered these files as wrong: the colour
+boundary is the neighbour's content edge and not the fold (so the fold-relative
+redesign cannot be built on it); `fold_gate`'s tautology was already recorded
+and was control's own finding, not a discovery; and a fold the certification
+window has already rejected never reaches the pair test, so it cannot veto its
+neighbour. A report that only confirms the brief is worth less than one that
+says where the brief was wrong.
+
+## 8703, 2026-12-03 — a gate calibrated on its own output, and seven instruments that measured their own assumption
+
+Everything in this entry came out of one afternoon's work on 8703's clip, and
+the first item is the only one worth memorising. The rest are its instances.
+
+1. **A GATE'S PARAMETERS ARE NEVER CALIBRATED ON THE GATE'S OWN ACCEPTED
+   OUTPUT.** Calibrate the gate's own quantity, measured by an instrument whose
+   limits on that quantity are *demonstrably not truncating* — and demonstrate
+   it by **re-deriving at a wider limit and showing the result does not move.**
+   Where a limit cannot be removed because an association rule must exist,
+   record the limit, the wider value tested, and the change observed. A limit
+   whose widening changes the result WAS truncating; widen again until it stops.
+
+   The near-miss that produced this: the clip's `y0`/`tol` were derived from one
+   quantity while `fit_fold` gates on another, both called "fitted y0", 0.15 mm
+   apart. The obvious repair — derive from the quantity the gate actually tests —
+   is a **ratchet with no floor**. That quantity is `template_score()`'s shift
+   over the fold's *slot inliers*, and the slot inliers are the candidates `tol`
+   already admitted, so the sample is truncated by the very tolerance being set
+   from it. Each issue would measure the spread of what got through, set a
+   tighter window, and see a narrower sample next time — tightening until real
+   holes fell out, with a clean-looking record the whole way down.
+   The resolution keeps both properties: **the gate's quantity, measured with
+   the gate's window removed, over every page where holes are found at all** —
+   not over the certified ones, which is the same truncation one level up.
+
+   Two weaker formulations were considered and rejected, and both are tempting:
+   - *"remove every limit"* is unavailable in principle. An instrument that
+     associates a blob with a slot must have an association rule, and any
+     association rule is a limit. At no limit the assignment is arbitrary.
+   - *"name each remaining limit with its margin against the observed spread"*
+     is the circularity one level down: a margin computed against a spread the
+     limit itself truncated is not a margin. It is also the same form of
+     argument as the unmeasured backstop recorded in the previous entry.
+
+   SPECIFIED, NOT DONE — run each at the stated widths once a full issue has
+   been measured, and report the derived values at both widths:
+   `HOLE_TEMPLATE_TOL_MM` 0.75 → 2.0 (on `holes_mm` and the slot sd — the one
+   that matters, since the spacings are derived from slot matches 0.75 already
+   admitted); `FOLD_TOL_MM` 0.8 widened (it selects the line's inliers, so it
+   truncates the spacings too); `HOLE_TEMPLATE_MIN` 4 → 3 → 2 (this one selects
+   **pages**, excluding exactly the pages whose slots are hardest to find); and
+   the 28 mm band. If none move, the clip is calibration-clean, and that is
+   worth recording as loudly as any defect.
+
+2. **The seven instances, in the order they surfaced.** Four were the builder's
+   instruments, three were control's own reasoning. The pattern is one thing
+   wearing seven costumes: *a check that confirms a quantity exists, or agrees
+   with the template, taken to confirm that the quantity is right.*
+   1. The template-deriving script ranked slot origins by `(matches, −rms)` and
+      picked torn-punch fragments that scored better than real holes — **the
+      instrument built to measure the selection defect had the selection
+      defect.** It put p051's slots 4–5 at 4σ; p051's own fit was clean. Fixed
+      by a truncated-L1 cost over all six slots. Proved by experiment that the
+      *global cost* was the fix and the widened matching window incidental —
+      the window was reverted, so the build did not acquire a second
+      unjustified widening.
+   2. v2 then took each page's **observed** slot-1 y in place of the fitted
+      origin, over the 14 six-slot pages only — an observed value standing in
+      for a fitted parameter, over a sub-sample that excluded the two pages
+      known to sit ~1 mm low. Fitted and observed differ by up to 0.4 mm.
+   3. `3 × (p95 − p5)` as a tolerance estimator **at n = 28**, where p5 and p95
+      are nearly the extremes: it returned 4.40 mm for a quantity whose entire
+      observed spread is 1.71 mm. Deleted, not replaced. A percentile rule needs
+      a sample in which its percentiles are inner quantiles.
+   4. Control offered the cover's two 2.0 mm white discs as proof that its
+      punches lie on template rows. They are the **cut's own fill discs**, and
+      the fill step searches template rows — so they sit there by construction.
+      The conclusion survived on real evidence (light torn marks at all six
+      slots, ~0.3 mm); the reason was worthless. Two of the builder's distance
+      reads were struck from the record the same day for the same fault
+      ("image coordinates agree with the fit to 0.4 mm" compares a pixel
+      measurement with itself), which is what makes this structural rather than
+      careless: **every number here is downstream of the template, so any
+      agreement with the template is suspect until you can name the step that
+      did not see it.**
+   5. `1.13 GB/page` was carried in the rules as a RAM figure when it was a
+      **disk** figure (~0.9 GB/page), and neither had been measured.
+   6. Control's resume predicate for the sweep — "geometry exists AND carries
+      the clip key" — tests the **presence** of a record, not its content, and
+      would have skipped the 31 pages whose records had just been backfilled
+      with the clip being replaced. Resume must test what the record *says*.
+   7. A report threshold set as "30% worse than anything in the census" against
+      one definition of fitted y0, then applied to a different quantity of the
+      same name — leaving 16%, not 30%.
+
+3. **At cut, every decision must read the geometry's RECORDED clip, never the
+   live constants.** The master stamp's clip line — the field that exists so a
+   master carries a record of which clip it was fitted against — was written at
+   **cut** from whatever the constants then said, while the fold is fitted at
+   **measure**, and `geometry/*.json` recorded no clip at all. Re-cutting after a
+   clip change therefore stamped the new clip onto folds fitted under the old
+   one, and the ledger read clean. A ledger lie produced by the code itself, and
+   silent in every future issue the moment a clip moves mid-build. Fixed: the
+   clip is recorded in the geometry at measure, the stamp is read from that
+   record, and a geometry with no clip key stamps `UNRECORDED` loudly instead of
+   substituting the run's constants. → `r005_masters_spread.py`.
+   **The same leak exists in `fill_punches()`**, which searches "the clip
+   template's rows" using the live template, so which punches get filled still
+   depends on the clip at cut. Not fixed — deliberately, rather than stack a
+   second untested edit into that file hours before an 18-hour unattended run.
+   Fix before any clip moves again.
+
+4. **`find_holes()` keeps only blobs DARKER than their surroundings, so a page
+   whose artwork covers the hole band has no findable holes.** On 8703's cover
+   the back cover's black runs over the spine, the six torn punches read **light
+   on dark**, and the detector returned 68 candidates — all of them dark speckle
+   in the ink — and none of the six real holes. They are rejected at detection
+   (`strip < local − HOLE_DIP`), never fitted and rejected. The failing class is
+   narrow and must be stated narrowly: *pages whose artwork covers the hole band
+   itself*. A full-bleed dark photo whose image **stops at the crease** keeps its
+   punches dark and fits normally (p040, all six slots on template). Not fixed:
+   a polarity change alters the candidate set on all 192 pages. The design for
+   next time is **not** "also accept light blobs" but *detect dips of either
+   sign and let the line fit discriminate* — the fit has always been what
+   discriminates. Meanwhile such a page's colour-boundary fold can be
+   **corroborated** rather than certified: on the cover the six light punches
+   agree with it to ~0.3 mm, inside `FOLD_TOL_MM`, and that corroboration is the
+   resolution of its `LOOK AT`.
+
+5. **A full-issue measure sweep must be resumable per page, because `tccd`
+   flaps.** 192 pages at ~5.7 min is ~18 hours unattended, and the wedged-`tccd`
+   "Operation not permitted" on `~/Documents` is a known recurring fault that
+   recovers in place. One process spanning all 192 pages loses everything after
+   the flap; one process **per page**, resuming from state, loses one page. A
+   TCC fault is the environment's and must not count against the page's retry
+   budget. Lane width is re-evaluated at page boundaries only, never by
+   pre-empting a page in flight, and is capped by RAM until a real RSS peak has
+   been measured rather than assumed — see instance 5 above.
+
+6. **The spread step has no grade report; the sheet step does.** `r005_masters_sheet.py`
+   computes ink-kept and dark-contrast per page; `r005_masters_spread.py` computes
+   neither, so no clip-bound issue has ever produced them. Recorded as an open
+   defect. Declined to port the formula on the day seven instrument errors
+   surfaced: a new instrument built to produce two numbers is how an eighth
+   happens.
+
+7. **An empty `ISSUE.txt` is the contract working, and callers must survive it.**
+   `r000_issue` raises `SystemExit` when no issue is named — correct, since a
+   step with neither `ISSUE.txt` nor `ISSUE` must refuse to run. It has now
+   bitten twice: a driver's dry run, and the test suite, which needs `ISSUE` in
+   the environment for the same reason. Never write a value into `ISSUE.txt` to
+   silence it; a stale `ISSUE.txt` is worse than an empty one. Anything that
+   imports `r000_issue` must catch `SystemExit`, because refusal is a normal
+   outcome and not an error.
+
+**On method.** Four of this entry's seven instances were caught by the builder,
+three of them in its own instruments and one in control's reasoning, and two of
+control's rulings were overturned on the builder's evidence — the pair identity
+is not an independent witness, and the overlap is a construction constant rather
+than a per-issue derivation. The ratchet in item 1 was found only because the
+builder argued *against* control's default and named the quantity precisely
+enough for the circularity to show. A brief answered as given would have shipped
+a clip that tightened silently for as long as the rule survived.
+
+## SH11 / 8702, 2026-12-02/03 — the decomposed PDF: what a cache key must contain, and why byte-identity was the wrong target
+
+Work parked on branch `pdf-streams-8702` at the owner's word; the corresponding
+rule text is on that branch in `r006_issue_pdf.md`, which is why this entry is
+here and not there. The committed state on `main` is SH11's assembled PDF
+(`167c6519`) plus its streams.
+
+1. **A CACHE KEY MUST BE COMPLETE, NOT THE OUTPUT REPRODUCIBLE.** Control had
+   this backwards and argued for determinism across runs as a correctness
+   requirement. The owner's correction: *"determinism across runs still matters —
+   this is already not the case for the other lossy compressors."* The property
+   the cache needs is that **the key moves when any input moves**; whether two
+   runs produce identical bytes is a separate and lesser question.
+   Stated the right way round, the real defect surfaced immediately: the text
+   layer's byte sums were read from `build.json`, so a hand edit to
+   `pdf/text/NNN.txt` left the key unchanged and the stale PDF was served. Fixed
+   by hashing every text file **live** on each build — 9 ms on 8702, 10 ms on
+   SH11, for a property that cannot be traded for milliseconds.
+
+2. **Byte-identity was achieved where it mattered and abandoned where it did
+   not.** All 184 content streams recompose byte-identically on both issues. The
+   only irreproducible part is tesseract's Flate framing: 8702 comes out +435 B,
+   SH11 −1,337 B. The owner's ruling — *"we don't need to be byte identical"* —
+   so no toolchain pin was added. The toolchain belongs in the cache key, not in
+   a version lock.
+
+3. **`ocr/` is retired in favour of an editable `text/` layer.** One word per
+   line, tab-separated, and the geometry is held as **verbatim substrings** —
+   never parsed and reprinted — which is what makes recomposition exact. The
+   layer is now a text file a human can edit, and the live hashing in item 1 is
+   what makes editing it safe.
+
+4. **THE REPO'S PDF IS NOT THE PUBLISHED PDF, FOR EVERY ISSUE EVER PUBLISHED.**
+   `copy_and_annotate_issue_pdf` builds the TOC with `PdfWriter(clone_from=…)`,
+   which rewrites the whole file rather than appending — measured at **+160,428 B**
+   on SH11. So any comparison of a committed PDF against the site's download is
+   comparing two different files by construction. This invalidates byte
+   comparisons anyone is tempted to run between the two, and it had been true
+   silently for every issue.
+
+5. **A brute-force Flate recompressor would buy ~nothing, and the measurement is
+   worth keeping so nobody re-asks.** On 8702's PDF: `/DCTDecode`
+   73,455,878 B (74.95%), `/JBIG2Decode` 22,529,664 B (22.99%), `/FlateDecode`
+   1,919,456 B (**1.96%**). The Flate share decodes to 33.8 MB and is mostly 184
+   copies of one 131,072-byte `/CIDToGIDMap` — so the gain available to a better
+   Flate is a fraction of 2%, while the structural gain (one shared map instead
+   of 184 copies) is larger and is not a compression problem.
+
+6. **COMMITTING THE ASSEMBLED PDF IS THE STOPGAP FOR WHEN `main` CANNOT BUILD
+   IT.** Under the PDFs-built-not-committed design the PDF is built at generate time and
+   not committed. SH11 was decomposed on that basis — and `origin/main`'s
+   `generate.py` had no PDF build path, so SH11's committed streams were
+   unreadable by the code that would publish them. It would have published on
+   2026-12-26 with no download at all. The owner's *"PDF must be committed to
+   main and pushed!!"* reversed the not-committed half for that issue.
+   The rule that comes out of it: **the decomposition and the build path must
+   land together, or the assembled PDF stays committed until they do.** Verify by
+   building from a clean checkout of what is actually on `origin/main`, not from
+   the working tree where both halves exist.
+
+7. **Smaller items, recorded so they are not rediscovered.** `--verify-pdf-streams`
+   recomposes and compares the `('stream','text')` pair, and is the check that
+   proved item 2. The PDF descriptor must carry `filename` — a descriptor without
+   it builds, then fails at placement. There is **no CI** in this repo
+   (`.github/workflows` is absent), so the site is built locally with the repo
+   venv and nothing but a local run can catch a regression; that is why item 6's
+   verification has to be done against the remote's content by hand.
+
+## 8703 (3/1987), 2026-12-03/04 — seventy-six instances, three of them with no judgement anywhere in the path
+
+A 192-page measure sweep, one cut, and the editorial chain to input 2, run
+overnight. The instances are a committed data file —
+`issues/8703/reviewed/INSTANCES.txt`, one line each: whose, the check, what it
+tested instead, how it was caught. This entry is what the list does not carry:
+the three findings worth keeping if the rest were lost, the two things that
+worked, and the rules the night produced.
+
+1. **petcat REPAIRED THE MAGAZINE AND NOTHING CHOSE TO.** `geos auf 50hz` line
+   161 holds `$99 $23` on the magazine's own disk — the PRINT token followed by
+   a literal `#`, which is what typing `?#15` produces, and which the ROM's
+   PRINT parser probably refuses. Line 100 of the same program has a correct
+   `print#15`. petcat cannot express `$99 $23`, so the extracted `.txt` showed
+   the *working* line, indistinguishable from line 100. **No classifier picked a
+   label, no agent made a call, no threshold fired: the output format's
+   representable set did the choosing.** Every other conflation on the list has
+   a human or a model in the path, which is why every other one can be caught by
+   reviewing a decision. This one cannot, because no decision was made.
+   The fix was demonstrated, not reasoned: `?#15,"b-p:2 0"` typed on a real ROM
+   in VICE, saved to a scratch D64, read back with c1541 — byte strings pasted,
+   diff NONE.
+
+2. **A RULE THAT DESCRIBES ITS OWN DEFECT HAS CHOSEN DOCUMENTATION OVER REPAIR.**
+   Three in one night, all in rules files control owns:
+   - `r110_pubdate.md:95-99` says the Vorschau date "is not in the Vorschau
+     article's prose and **never reaches the HTML** … crop the top strip of
+     `masters600/<Vorschau page>.png`." It is FALSE over the corpus: 8504-8605,
+     fourteen consecutive issues, carry it in `head1`/`head2`, and it stopped
+     only because r210 excludes the Vorschau as a rubric "with no running
+     header". The rule had already been corrected once in that paragraph — it
+     used to say "8610's Vorschau announces the contents and no date" — and
+     **the correction baked in the symptom instead of finding the cause**,
+     sending every future builder to crop a master forever.
+   - r140 carries a section saying its own check is wrong. Still unfixed; it
+     fired this build.
+   - r140 records the missing-`reprints.txt` failure for SH8605 AND SH8607, says
+     "the brief must SAY to write the file", and the sentence was moved toward
+     the Goal line so briefers would see it. **It failed a third time.** Moving
+     a warning again is the one remedy now known not to work; the step's own
+     Verification must require the file.
+   The regex family is its cleanest instance: five blindnesses this night, and
+   **three were already in `r000_orchestration.md`'s own harvest table before it
+   started** (`:3813` r180's name regex excluding a hyphen, 43 false failures;
+   `:3815` r150's filename regex excluding an underscore). The register existed,
+   was accurate, and was read — and the fourth and fifth happened anyway.
+
+   **AND THE DISTINCTION THAT KEEPS THIS FROM CONDEMNING ALL DOCUMENTATION,
+   added after the fact, 2026-12-04:** recording a defect **as a fact** is the
+   failure; recording it **as a debt, with its size and whose decision it is**,
+   is correct and necessary. r110 wrote "never reaches the HTML" — a permanent
+   property of the world, and every future builder sent to crop a master.
+   `r000_orchestration.md` wrote, of r310's hard findings, "327 HARD findings
+   across 33 published issues … Most are markup that predates the gate: r310 was
+   written 2026-08-21 … **a corpus cleanup project with its own decision to
+   make**" — a measured debt, scoped, with the owner named as its decider. The
+   second is what the first should have been. Control's (B) was stated without
+   this distinction and would have read as an argument against writing anything
+   down.
+
+3. **THE SUITE'S THREE RED TESTS EACH DESCRIBED A FINDING REDISCOVERED FROM
+   SCRATCH, AND ONE PIECE OF STALE NOISE BURIED THE OTHER TWO.**
+   `tools/img/scan2ocr/tests/test_r005_spread.py` had been 26/29 for weeks.
+   - `test_outer_edges_fullbleed_uses_frame_and_prop` prints, in its own failure
+     output: *"backing_top: line sits 14.9 mm above the frame foot (> 12.0) —
+     reading that as INK to the trim, not bed; frame row used."* That is the
+     dark-band finding, with its threshold named. The nine affected pages each
+     carry a note reading "the numbers say: ink to the trim".
+   - `test_outer_edges_ink_column_outside_takes_the_frame_for_the_outer_only`
+     asserts `e["replaced"] == ["outer"]` and gets `[]`: the same decision on
+     the outer edge.
+   - `test_cut_page_is_a4_and_white_where_unknown` asserted `notes == []` where
+     the fold gate now deliberately emits a LOOK AT. **Stale, not failing.**
+   So two signals and one piece of noise, and the noise is why nobody read any
+   of them. THE COST IS MEASURABLE: 192 masters screened at 300 dpi, two
+   discriminators ruled out with numbers (`edges.outer` is a *fallback* on
+   exactly the nine pages that need it; fold-to-outer-trim has sd 3.14 mm
+   against a 1.35 mm band), and the item deferred for want of a test the suite
+   already held, red, naming its own 12.0 mm threshold.
+   **A suite with standing reds is not merely unread. It is a suite where one
+   stale assertion hides two live ones.** Fixing the stale one took it to two
+   reds, both one finding, and made it legible for the first time.
+
+4. **THE TWO THINGS THAT WORKED, because a list of seventy-six failures teaches
+   the wrong lesson.**
+   - r060 REFUSED TO DELETE the `.md` because `TMPDIR_ISSUE` was unset. A guard
+     protecting a destructive step by declining to run.
+   - A 190 sub-agent's `npx js-beautify` was refused by the permission
+     classifier and it KEPT THE FORMAT BY HAND. At five in the morning, on
+     cosmetic formatting, with an obvious detour available. The standing rule is
+     about TCC — "the owner's to clear, never worked around" — and a sub-agent
+     two levels down applied it to a different gate without being told.
+
+5. **WHERE A CHECK TESTS THE BOOKKEEPING, ONLY A COUNT TESTS THE WORK.**
+   030's boundary model labelled candidate 0 — the issue's first paragraph —
+   "continue". There is nothing before it to continue, so **the editor-in-chief's
+   own column left the corpus silently**, title, four paragraphs and
+   "Michael Scharfenberger, Chefredakteur". Every gate was green. The only thing
+   that noticed was UNEXPLAINED LOSS, a number required to be zero.
+   The same shape at 020: its left-out-blocks check was GREEN and CORRECT —
+   nothing was skipped undeclared — while **pages 039 and 040's entire content,
+   94 and 84 blocks of a three-page diskette table, sat in a label called
+   noise**, with no body text, no caption and no listing. Found by asking for the
+   distribution behind the pass.
+   And the ledger that was supposed to catch it had the wrong denominator twice:
+   020's kept set, then 010's body set. It must be **010's WHOLE block set** —
+   proved by p076, whose 37 of 39 inverted blocks 010 itself called noise, so
+   they never entered any narrower population.
+
+6. **THE ANSWER SPACE MUST MATCH THE TRUTH SPACE — no fewer values than the
+   truth needs, no more than it permits.** One rule, four instances:
+   - TOO SMALL: no `table` label, so a table had to become noise — the one label
+     that means discard. The classifier did not misjudge; **it had no word for
+     what it saw.**
+   - TOO SMALL: the BED note's three words — dirt, a previous hand, the plate —
+     could not express a fibrous cut edge. On p189 the band borders blank paper.
+   - TOO LARGE: "continue" admissible on the first candidate, an impossible
+     verdict nothing refused.
+   - CONFLATED: `noise` means both DISCARD THIS and THIS WAS UNREADABLE, LOOK AT
+     IT — opposite instructions. And `header` means both REPEATED FURNITURE and,
+     on p188, THE ONLY HARD FACT ON THE PAGE.
+   `header` is the one with a machine discriminator the others lack: **a header
+   repeats, and that is arithmetic.** Two stages, because one is not enough:
+   fuzzy-group the text (OCR made one running head look like eleven), then flag
+   only singletons CARRYING A FACT — a date, a price, a number, a name other
+   than the magazine's own. A bare section name is furniture. On 8703: 83 groups,
+   49 singletons, **exactly one content site in 192 pages.**
+
+7. **A CHEAP SCREEN BOUNDS AN EXPENSIVE LOOK — four times, and three came back
+   with company.** The kept-block distribution found two pages whose content was
+   noise. WORST.txt found a signed article and a fused prose block. The 143
+   blocks 010 called body and 020 called noise narrowed to **six prose sites**
+   by row content alone, no model. The header screen came back **alone**, which
+   bounded a defect to one site and is worth as much.
+   The corollary, from the byline gate: **a corpus test set finds the forms your
+   text contains, and an OCR error is by definition a form nobody wrote down.**
+   The gate was designed and implemented with the corpus rule in hand and still
+   missed `(Gk)`, `(09)`, `(d` and `(rd` until the plate showed them. For a field
+   whose values come from OCR, THE TEST SET IS THE PLATE.
+
+8. **TRACEABILITY: THE CLAIM MUST TRACE, NOT THE NUMBER IN IT.** The owner's
+   LOOK_AT said "001 and 192, no punch holes found on either, and the two
+   disagree by 9.7 mm". The NUMBER was verified; the CLAIM was false — the
+   punches are visible at all six template rows on p001 and the *fit* failed,
+   which is why a flatter re-scan is worth his time and would not be if they
+   were absent. The same sentence carried a second false claim, that both folds
+   came from a colour boundary, when 192 was cut on `fold_fallback`'s median.
+   **Two errors in one line, both control's words, caught separately.**
+   And the builder had checked that line — it checked the figure, not the
+   assertion. A line carries both, the figure is the easy half, and checking it
+   *feels* like checking the line.
+   Corollary, found by writing a record whose every line had to cite a source:
+   **a record that must name a source per line cannot carry a restated number.**
+   Two figures that two careful readers had both repeated did not survive the
+   lookup — "T2 93 of 96" was a different test over the same 96 pairs (T2 is
+   86/96), and "T2b settled on twelve pairs" counted them under a criterion
+   retired hours earlier. **When a gate's criterion changes, every number
+   already quoted under the old one is stale and nothing marks them.**
+
+9. **NAMING A DEFECT DOES NOT INOCULATE AGAINST IT, AND THE LIKELIEST NEXT
+   VICTIM IS WHOEVER JUST NAMED IT.** Control wrote the rule about a pass
+   criterion measuring the sample's content, then designed a stratification by
+   mean and standard deviation — which cannot see periodicity — and labelled a
+   halftone screen "structured". The builder then built an autocorrelation
+   classifier that took the shoulder of the central peak and called smoothness
+   periodicity, twenty minutes later. Control wrote "a comment that restates a
+   finding goes stale, and this bracket is what that looks like" and, six lines
+   above it in the same comment, restated a finding that was already stale and
+   pointed at a git-ignored file. **Two of control's proposed fixes would have
+   manufactured the defect they were meant to prevent**: a purity test on a fill
+   that r150 requires to be quilted, and a one-rule download fix that would have
+   built a page linking a file the output never receives.
+   The common root, five instances: **reasoning about an implementation from what
+   it is called.** A data path never read, a file format never inspected, a
+   quilting rule never looked up, a resolution function inferred from a markup
+   attribute, and a convention searched for as a directory name when it was an
+   extension allowlist — *the search was for the shape of the answer expected,
+   and its silence was taken as proof.*
+
+10. **ON METHOD — what made the list worth having.** The builder corrected its
+    own numbers downward six times, unprompted: "plate-verified" back to
+    "plate-sourced at second hand"; a refusal of credit for an audit it had not
+    performed; a count ("the 56th case") that had no source, struck minutes
+    after it was written, inside a report about sourceless numbers. Control
+    corrected attribution toward itself three times. **A record in which the
+    builder inflates its own verification is worth nothing; one in which it
+    deflates it unprompted is worth reading, and that is the only reason the
+    other seventy-six entries should be believed.**
+    Two further rules the night produced, both cheap and both general:
+    - **A DEFERRAL ON A READER-FACING ITEM WITH NO DATE IS A DECISION TO PUBLISH
+      IT.** "Record and defer" on nine pages' dark band was not a decision to
+      look later. Everything reader-facing now carries 2027-02-13.
+    - **A CITATION TO A FILENAME IS A CITATION TO A FILE; A CITATION TO A PAGE
+      AND A PLACE IS A CITATION TO THE ARTEFACT.** Twenty-odd committed records
+      cited evidence crops in a 181 GB scratch directory whose predecessor
+      (`~/DNB/8702`) no longer exists. Rewritten to "p069, the Listing 1 box,
+      line 20", which is checkable in forty years. Three images were kept,
+      because **evidence for a presence is one image and evidence for an absence
+      is two** — the zoom shows nothing is there, the wider crop shows where
+      "there" is.
+    And where a rule and the corpus disagree, twice this night, **the corpus was
+    the better witness to practice and the rule was the thing to fix**: r110's
+    "never reaches the HTML" against fourteen issues that carry the date, and
+    r190's "unmarked" Impressum labels against twenty issues that mark them.
+
+## 8703 (3/1987), 2026-12-04 — two rules answered the same question oppositely
+
+The owner looked at one delivered crop and asked why it was crooked. Behind it:
+
+**r005 and r150 described THE SAME EVENT — 8702's four page-148 pictures — and
+reached OPPOSITE conclusions, and had done for three weeks.**
+
+* r150's `rot` column: *"A figure tilted on the PLATE is straightened here
+  (owner, 2026-11-17, on 8702's four page-148 pictures)"*.
+* r005's *A FIGURE'S TILT IS NOT THE PAGE'S SKEW*, on those four pictures:
+  *"So the tilt stays"*, with a decision table reading **level text + tilted
+  figure → the plate's, LEAVE IT**.
+
+r005 carried the analysis that preceded the ruling; the ruling landed in r150;
+nothing pointed back. **Both the builder and control read r005** — the chain's
+own cross-reference sends you there — left all 103 crops at `rot +0.00`, and
+told the owner a paste-up "stays as printed", against his own ruling.
+
+The reconciliation neither rule stated: **the page and the crop are different
+artefacts and get different answers.** The page is a facsimile and keeps the
+crooked paste-up; the crop is a reading of the plate and is turned square. A
+tilt measurement ends in TWO decisions, and a record answering only the first
+has answered half the question.
+
+**Three compounding defects, each of which alone would have hidden it:**
+
+1. **The contradiction**, above.
+2. **A DANGLING NAME IN THE METHOD.** r150 said a figure's tilt is measured
+   pre-cut *"from `skew.json`, or from the generous first cut"*. **No step in
+   the chain writes a `skew.json`** — the name appeared once, in that sentence,
+   and nowhere else — and the cuts were flush, so there was no generous first
+   cut either. Neither source existed, so nothing was measured.
+3. **THE FALSE NEGATIVE r150 ITSELF PREDICTED.** *"An already-cut crop measures
+   as level, and that reads like proof there was nothing to rotate. It is a
+   false negative that looks like a pass, which is the worst kind."* Measuring
+   the delivered crops put **62 of 103 into NO REFERENCE** for want of paper
+   one pixel outside the cut. The rule named the trap and had no mechanism to
+   keep anyone out of it.
+
+**What the measurement found once it was made properly** (103 crops, on the
+masters with a 60 px margin): 25 figures to straighten, 46 below threshold, 26
+with no measurable reference, and — separately — **two masters genuinely
+mis-levelled**, at 0.22° and 0.28° against a published-corpus median of 0.025°
+and maximum of 0.129° over 25 pages of three issues. A third page at 0.12° is
+ordinary for the archive and was left. **The corpus decided which numbers were
+defects**, exactly as it did for r310's 49 findings.
+
+**And the residual is per page while the scan is a spread:** `level_page()`
+levels one scan with one angle, master 167 sits at +0.28° and its partner 026
+at +0.13°, so re-levelling the spread to fix one half pushes the other out.
+
+**The rules are now EDITED, not annotated.** Owner, 2026-12-04: *"fix up the
+rules. dont patch around or amend, edit!"* — a rule carrying its own correction
+as a note is still a rule the next reader gets wrong, and the history belongs
+here instead.
+
+
+## 8703 (3/1987), 2026-12-06 — a question turned into an acceptance between two files
+
+The owner found **146-1** by looking at it (*"146-1.png ?"*). It was the one crop in the
+review set that still contained its own printed box. It had been raised as a question
+at the first crop review. That question never reached him.
+
+**The two quotations, from the two files of the same hand-over:**
+
+- crops_v1's `README.txt`, under FRAMES:
+  *"box kept, spoke count in the 3-5 band, NEEDS YOUR EYE (1):
+  146-1 {'T': 3, 'B': 2, 'R': 2} (baseline 2 = the frame's own corners)"*
+- the hand-over `LOOK_AT.txt` he actually read, under **3 ACCEPTED AND RECORDED**:
+  *"146-1 Printed box kept: lines inside it touch the border (top 3, bottom 2,
+  right 2), the 46-4 exception of your 2026-11-17 ruling."*
+
+**This is not a lost line. It is a lost disposition.** The same numbers crossed from
+one file to the other, but their status changed on the way: NEEDS YOUR EYE became
+ACCEPTED AND RECORDED. Every check made on the list he read passed, because the line
+was present. Nothing compared each item's disposition between the record and the
+hand-over. It is the second such loss that day. The first was 14-x3, which a question
+named but the review folder had dropped, because the folder was built from the crops
+that had changed.
+
+His ruling of the same day settled 146-1: *"those inside a rectangle just crop the
+inside of the rectangle"*. It is now cut just inside the rule.
+
+**What a hand-over check has to compare:** for every item in the record, the
+DISPOSITION it carries there against the one it carries in the list he reads. Matching
+filenames is not enough.
+
+## 8703 (3/1987), 2026-12-06 — a fix correct for this issue and catastrophic for the corpus, avoided on purpose
+
+**The asymmetry.** Instance 14: 8703's declared fold-certification band, 14-27 mm, is not symmetric about the
+pair constant. A sheet's two halves are one scan, so a true crease at d forces its conjugate to 42.291 - d.
+The band therefore admitted a fold at 14 and rejected the 28.29 it forces. The fix reads the band as a pair:
+a fold is certified only if it and its forced conjugate both lie in the band (41408192). No fold of 8703
+changed its verdict.
+
+**What would have gone wrong.** The pair constant is 8703's measured split (OVERLAP_PX_600). The issues that
+declare no band (8611, 8612, 8701, 8702) certify against the default, 6-14 mm. Mirrored about 42.291 mm, that
+band is EMPTY: every conjugate of a fold in 6-14 lies at 28.3-36.3. Applied there, the same pair test would have
+DE-CERTIFIED EVERY FOLD OF FOUR PUBLISHED ISSUES the next time any of them was re-cut. Nothing in the 8703
+build would have shown it, because 8703 declares its band and was the only issue under test.
+
+**What prevented it.** The new behaviour is gated behind the issue DECLARING its band (PAIR_BAND). The
+issues on the default keep the band exactly as it was, and their verdicts were checked unchanged. This is
+instance 15's shape -- a constant measured on one issue shipped as another's -- found by asking where else the
+code runs, before the commit.
+
+**The practice.** A fix that touches a shared module is checked on every issue that module serves, not only
+on the one in front of you. Where a constant is one issue's measurement, the new behaviour has to be bound to
+that issue's own declaration.
+
+## 8703 (3/1987), 2026-12-06 — a hold is a claim about an artefact, and it is checked against the artefact
+
+**The hold.** 094 and 099 were held from 2026-12-03 (LOG 8703:841) for this reason: *"their masters are
+12.6/15.8 mm off, so the mask whitens a 12-16 mm gutter strip of an index page"*. The census was held with
+them, because 099 carries one of its leads. Both pages had uncertified fold lines locked onto the index's
+text columns, and the masking along a fold line was real code.
+
+**What the masters showed when we finally looked** (re-cut 2026-12-06, r005 9d604736, the false fold PLACED
+by the issue's p5):
+- On 094 the pixels are identical, 0.000 % differing. Only the embedded stamp changed: it now records the
+  placed fold.
+- On 099 the window moved 1 px, from an unrelated median shift.
+- On both pages, the false fold and its replacement lie OUTSIDE the master window, which is placed by the
+  wordmark, about 23 mm in from the inner edge on 094. So the mask along the false column never reached a
+  pixel of either master. 099's white gutter strip is fabricated white beyond the scan, the same either way.
+
+**The fold was wrong in the record, and the pixels were right all along.** The repair was still worth making:
+an inferred fold recorded as a measured one is a defect, whatever it masks. But it was not urgent. Two pages
+and the census sat held for days on a harm that nobody had measured on the pixels it was asserted about.
+
+**And 103 makes it three for three.** 103 was deferred for a cut line "INBOARD up to 1.19 mm at the top,
+whitening its yellow panel's gutter edge". Its old master showed 0.04 mm of white at y 6-30 mm: no wedge.
+EVERY page this issue held for a mask that would eat the gutter -- 094, 099, 103 -- was held on a claim nobody
+had checked against the master. The repairs were right; the urgency was invented. (103's re-cut was kept, by
+control, ruled on five punches: the new line sits on the punch column within 0.11 mm, and the 0.42 mm of
+flat yellow it masks lies beyond the crease.)
+
+**The practice.** A hold names the artefact it protects and the harm in it. Before the hold is recorded, the
+harm is measured on that artefact. "The mask whitens a strip" is checked by looking at the master's strip,
+not inferred from the fold's position.
+
+**And the wording that came with it.** "Byte-identical" means the file. When the pixels match and an embedded
+record differs, say "the pixels are identical; the stamp records the new fold". The crop checks and the
+read-only gate lean on "byte-identical", and it has to keep meaning one thing.
+
+## 8703 (3/1987), 2026-12-06 — the numbers a ruling rested on came from an instrument nobody had checked
+
+**What happened.** The deferral of 103, and control's rulings on 090, 095 and 096, rested on the located-column
+instrument (LOG 8703 22:35): 103's cut line 1.19 mm off the punches, 090 0.77, 095 1.00, 096 0.64. The
+instrument took, at each slot, the dark blob NEAREST the template row. At 103's slot 2 that was a 0.38 mm
+fragment, where the punch is 1.19 mm. Taking the LARGEST blob instead -- the punch -- moves 103's located slope
+from +0.416 to +0.313 deg. Measured against the same unfixed fit, the residuals become 0.83, 0.40, 1.02 and
+0.65 mm (tests/r005_fold_slope_check.py, 0315d4b4). So the numbers behind those rulings were too large by
+up to half on 103 and 090. A ruling that "a deferral discharged by doing what it exists to prevent is not a
+discharge" was made on a 1.19 that was 0.83.
+
+**The same day, the same shape.** The hold on 094/099 rested on a harm never checked against the masters: the
+mask never reached their pixels. Neither error was malicious or careless in the moment. Both are decisions
+resting on ONE instrument that no second instrument had checked. It is the same lesson as the blind residual
+check in level_page, the 12-05 ink-share trim and the self-confirming punch prior. This time it arrived on the
+side that rules, not the side that builds.
+
+**The practice.** A number that a ruling or a hold rests on is checked by a SECOND, DIFFERENT instrument
+before the ruling is made. Where there is none, the ruling says so: "on one instrument, unchecked".
+
+## 8703 (3/1987), 2026-12-06 — a class built by a word cannot be proven ours or not ours
+
+**What happened.** The census readers returned 1,010 distinct marks, each with a one-sentence description. To show
+the shape of that number, the builder tallied the sentences by keyword: "corner" 55, "grey band above the tab" 37,
+"punch notch" 21. Control ordered the ours test (r000: the same thing on the same spot of the scan, proven in raw
+scan coordinates) on all three classes.
+
+**What the raw crops showed.** The first three members of the "grey band" class were not a band. They were a red
+fibre (p028), a brown speck (p030) and black dots (p034), each in the class only because its sentence happened
+to say "above the". The "corner" class had caught p002's text. Only the punch class, built from a precise word,
+held. 20 of its 21 members lie on a clip template row in raw coordinates, and the crops show torn holes.
+
+**The refusal.** The builder did not run the ordered test on the two word-built classes. A class built by a word
+is a list of sentences, not a population. Any "ours" or "not ours" verdict on it would have looked like evidence
+and proved nothing about the marks. Membership moved to POSITION (8702's edge screen), checked mark by mark
+against the raw panel.
+
+**And the same day's second half.** The builder then told control the white notches on 175/181/191 were punches
+that fill_punches had MISSED. Control ordered them fixed. Looking at the master before re-running anything showed
+the opposite: the notches ARE the fill, pure white (255) half-discs, 1.6-4.7 mm tall and 0.8-2.0 mm deep, painted
+where the hole destroyed the print. An unfilled punch shows the dark bed through the hole. A claim relayed to
+control and acted on was checked only when it came back as an order.
+
+**The practice.** A class is defined by a measured property before any test runs on it. A sentence describing the
+members does not define the class. And a statement about an artefact is checked on the artefact before it is
+relayed, not when it returns as an instruction. BEFORE RELAYING A CLAIM ABOUT AN ARTEFACT, OPEN
+THE ARTEFACT -- AND BEFORE ACTING ON ONE, OPEN IT AGAIN. (Control kept the white fill on 2026-12-06 after
+looking at 181's gutter at 3x itself: the fill says "the print is gone here", which is true; a ground-sampled
+fill would invent content and stop counting itself as fabricated.)
+
+## 8703 (3/1987), 2026-12-07 — a mark recorded without coordinates cannot be matched later
+
+Three of 8703's held census leads were recorded in words alone: "p096 stroke", "p099 pencil curve", "36-x mark"
+(LOG 8703, 2026-12-04). When the census ran three days later, the recall test could use only the three leads
+that had a findable text anchor (047 "(beidseitig)'", 056 "Abhängig'", "zum" on 014). Those three were found,
+and one of them was recorded a page wrong (p015 for 014). The three word-only leads could be matched to the
+census's 1,010 marks only by a person looking again: r05's pencil-like curve on 099b and r04's pen-like arc on
+095b are CANDIDATES for two of them, not identifications.
+
+**The practice.** A mark is recorded with its page, its position in master coordinates (mm or px, with the frame
+named), its size, and a crop. A description is the caption, not the record. A record that cannot be matched
+without a person looking again is not a record.
+
+## 8703 (3/1987), 2026-12-07 — three specimens before a hundred and twenty
+
+The census survival gate (r000:329) decides which marks "will vanish" in the PDF and so never reach the owner.
+Before generating the ~120 A montages, control asked for three rebuilt samples, each drawing the mark's OWN box,
+the reader's window dashed beside it. Two of the three showed the gate measuring the wrong thing. On 099 the
+"mark" was the printed "1" of "150-151"; the pencil stroke the reader reported had been dropped. On 003 it was
+faint grey wear; the black blob had been dropped.
+
+**The defect.** The gate took the dark components inside the reader's window padded 0.5 mm, and DROPPED every
+component touching the window's edge, so that type running into the window would not count as the mark. A mark
+longer than the reader's window touches that edge too and was dropped with the type. One geometric test was
+answering two questions, "does it run past the window" and "is it type", and only the first is about the mark.
+
+**What it cost.** In 252 of 1,010 rows a dropped component reached into the reader's own window. Of the 459
+"will vanish" verdicts, 145 rested on such a row. The fix follows every component reaching into the window
+outward until it closes. One still open at 25 mm2 is flagged, never measured. A's type rule now decides what is
+type. Old against new: not surfaced 459 → 329; edge set 131 → 162; A (≥ 1 mm2) 110 → 171, plus 67 flagged open
+at the cap; B 304 → 275. Of the 145, 142 now surface. The HAND bypass had been carrying the gate's load: 5 of
+the 6 hand calls were among the defective rows, and they reached the owner only because a reader's words said
+"pen" or "pencil".
+
+**The practice.** Before an instrument's output is generated in bulk, three specimens are drawn, each showing
+WHAT the instrument measured, not only its verdict. The cheapest specimens are the ones that differ: a long mark,
+a mark at an edge, an ordinary one. THREE SPECIMENS BEFORE A HUNDRED AND TWENTY. This is the second time on
+2026-12-06/07 that the practice paid; the first was the crops' three-file format. And when a safety route
+(here the HAND bypass) is found carrying load, the fault is in the main path, not in the route.
+
+## 8703 (3/1987), 2026-12-07 — an enumeration needs a fallback, not a wider clause
+
+The census routes a reader's mark that sits inside a large component by asking whether the large component is
+the page's own matter. Control defined page matter by three clauses, written before the rows were seen: area
+≥ 10,000 mm2 (the page's ground), a long side ≥ 40 mm (rules and frames), or a ridge thickness ≥ 1.7 mm (set
+type, black panels). Whatever fit none was to be a "large compact blot", the mark itself.
+
+**What broke it.** Exactly one component fit none: on 156, the printed Gauntlet rating grid, 113 mm2,
+16.2 x 12.5 mm, its median thickness 0.25 mm because the grid lines outnumber the bars. It is page matter by any
+look, and the reader's grey speckle is a separate thing beside it. The clauses listed what page matter can be,
+and a small printed figure was not on the list.
+
+**The practice.** A criterion that ENUMERATES what something can be will meet a thing not on the list. It needs
+a defined FALLBACK, not a fourth clause written from the one case that broke it, which would fit the criterion
+to the case. Here the fallback is a human look with the raw crop, and the look is recorded with its reason.
+With n = 1 that costs nothing; with n = 50 it says the enumeration was wrong.
+
+## 8703 (3/1987), 2026-12-07 — a number's provenance travels with it, and a description is not a measurement
+
+Two things happened in one hour on the census's edge bands.
+
+**A width read by eye was not passed as a measurement.** After sorting the dark edge bands into three kinds by
+opening every band at 3x, the builder had widths for the cut-edge and bed bands read off the panels (±0.1 mm).
+The instrument (`census/bededge.py`) could not supply them: it counts the sheet's cut edge as paper, and it
+places the paper edge ~0.3 mm too far out. The builder sent the eye-read widths labelled as eye-read, and did
+not pass them off as instrument output. Only after that were the bed widths MEASURED (a smooth-dark run along
+each edge's full length in the master, `census/bed_pull_measure.json`), and the eye reads were checked against
+them. **A number's provenance travels with it, or it is not a number.**
+
+**A description reached the owner twice.** The builder relayed the instrument's "paper past master" as "print
+to the edge". Control ruled on it (print stays as plate) and re-presented the first correction to the owner.
+Opening every band at 3x showed five of them carry NO ink: they are the sheet's own fibrous cut edge, which is
+what reviewed/r005-look-at.txt had recorded days earlier. The builder stopped the ruling that rested on the
+relay. Both times today a description, not a look, travelled builder → control → owner. The practice already
+recorded (2db12eae) held only where it was applied: BEFORE RELAYING A CLAIM ABOUT AN ARTEFACT, OPEN THE
+ARTEFACT, and that applies at every hop, control included. The owner gets crops (census/edgekinds/), not
+words.
+
+## 8703 (3/1987), 2026-12-07 — a limit declared before its instrument is a guess wearing the clothes of a commitment
+
+The declared outer pull (reviewed/r005-outer-pull.txt) was gated both ways against the raw scan's own texture: per
+master pixel, the sd of the 4x4 raw pixels under it. Control declared the CLEAN limit before the first run: under
+0.5 mm2 of textured pixels painted per entry. Every entry failed (10-16 mm2 on the outer edges). By eye the paint
+was backing. The flagged pixels were dust and noise in the backing's shadow, specks up to 34 px deep in the paint.
+The instrument's false-positive rate on pure backing, measured only after the failure, was 0.8-1.9 %. The limit
+had been written for an instrument nobody had run on a null input. It was the second such limit that day; the
+fringe settle limit was the first.
+
+**The practice.** Declare the CRITERION before the data, always. Declare the LIMIT only once the instrument's own
+behaviour on a null input is known: here, its rate on pure backing. A number declared before the measurement is
+right; a number declared before the instrument is a guess. And when such a gate fails, the response is not to
+tune the instrument until it passes. The builder tried a density reading after the failure, labelled it
+post-hoc, and control dropped it. The gate was restated, before the re-run and on a reason independent of the
+result: print is connected and dust is not, so the gate counts connected textured components ≥ 0.2 mm2. Both
+numbers were recorded, and the PLANT was required to fail under the restatement, which it did (178 mm2 on 175).
+
+## 8703 (3/1987), 2026-12-07 — an instrument that takes its subject from a window is measuring the window
+
+The census survival gate decides from pixels inside a reader's window whether a mark will survive into the PDF.
+In one night it failed three times, each time the same way: the mark and the window were not the same thing.
+
+1. **A mark longer than its window.** The gate dropped every component touching the window's edge, so that type
+   running in would not count. A pencil stroke longer than the window touched it too and was dropped; on 099 the
+   gate measured the printed "1" beside it. 252 of 1,010 rows were affected; 145 of 459 "will vanish" verdicts
+   rested on one (HARVEST: three specimens before a hundred and twenty).
+2. **A mark lighter than its ground.** The gate took only DARK components. On a dark ground it measured the ground
+   around a white mark: 30 of the 48 rows whose window sat in a page-scale ground were white or light marks. A light
+   pass, symmetric with the dark one, changed 17 rows.
+3. **A mark beside its window.** The readers drew windows by eye on tiles at 0.13 mm per pixel, and they are
+   1.84 mm across at the median. A pointing error of one or two millimetres put the mark OUTSIDE its own window.
+   The type pass found it: in about 64 of 179 A rows the readers saw the mark just outside the dashed box, never
+   outlined, while the gate had measured the type or paper inside. Every survival verdict rested on the window's
+   content, so the "will vanish" count was partly a count of paper. All 1,010 rows went back to readers on windows
+   grown 3 mm a side, the mark named wherever it lies.
+
+None of the three was found by a test. Each was found by LOOKING: three specimen panels, an open-row table, a
+type-pass crop.
+
+**The practice.** A window is a guess about where the subject is, never the subject. An instrument that takes its
+subject from a window must be checked against specimens that differ from the window in each way they can: longer,
+lighter, beside. Build the specimen, open it, and believe the picture over the number.
+
+## 8703 (3/1987), 2026-12-08 — a backup is not a backup until its result is checked against the manifest
+
+The declared punch fill was applied to thirteen masters by a live re-cut. The apply script copied the thirteen
+pages' masters and stamps to a recovery folder, wrote a sha256 manifest of masters600/ and geometry/, and cut. The
+copy failed: the page list was a shell variable used unquoted, and zsh does not split it, so the loop saw one string
+and both copies failed. `set -e` did not stop the script, and the cut ran with nothing held.
+
+Two faults, and the second is the one that made it dangerous:
+1. **The backup was a line in the script, not a checked result.** Nothing looked at what the copy produced.
+2. **The guard did not gate the destructive step.** A failure reported by one line and ignored by the next is not a
+   guard. "set -e" is a convention the shell may or may not honour in a given construct; it is not an assertion.
+
+**The recovery worked, and it was luck, not design.** A scratch re-cut of the same pages WITHOUT the declaration
+existed only because the gate's cut-twice stamp test had just made one. It was pixel-identical to the old masters;
+nine pages differed from the manifest only by one stamp clause a later commit adds on re-cut; removing it and
+re-saving the pixels through r005's own save_master reproduced all 26 files byte-exact against the manifest. One file
+was not recoverable: geometry/cut/094.json from the 12-06 cut (it changed no pixel and no stamp line). Without that
+scratch re-cut, the hash manifest would have been an exact list of what was lost.
+
+**The rule, in every apply from now on.** After the backup copy, hash every backed-up file and match it against the
+before manifest; the destructive step runs ONLY if that assertion passes, inside the same program, so that a failed
+check cannot be followed by the cut. Count is not enough; the hashes are the check. Write the assertion so that it
+is the thing that starts the cut, not a line that precedes it.
+
+## 8703 (3/1987), 2026-12-08 — an instrument that errs both ways cannot be made safe by biasing it
+
+The owner ruled that anything in a master that is not the sheet is unknown, so the scanner backing kept beyond the
+paper's edge must be found on every edge of every page. The instrument (census/rawedge.py) found the paper's edge in
+the 2400 dpi scan by texture: backing is smooth and dark, paper is textured. It was checked by LOOKING at raw-beside-
+master panels at its own largest readings, and it failed three times, all where the paper side is dark:
+
+1. **065 outer, toward painting sheet.** With a 0.25 mm strip the texture estimate was noisy enough to call the sheet's
+   dark fibrous cut edge "backing": a false 1.4-1.5 mm. A 1 mm strip separates the kinds (paper sd 2.8-6; shadow and
+   backing 1.1-1.6) and 065 then read ~0, matching a hand measurement.
+2. **103 outer, toward painting sheet.** At 215 mm the strip is the advert's printed black band running to the cut;
+   low-texture printed black was called backing (3.90 mm, 53 mm2 of new paint on the edge).
+3. **181 outer, toward KEEPING bed.** The black band beyond the end of the halftone was called paper at most heights.
+
+Where the paper side is light, paper against backing is a brightness cliff as well as a texture change, and the
+instrument was right every time it was looked at. Where it is dark, it erred in BOTH directions -- so no threshold
+shift can fix it: biasing it away from painting sheet would have kept more of 181's bed, and the reverse would have
+painted 103's print.
+
+**What replaced it where it is blind.** The paper's edge is a straight cut. A line fitted ONLY to the heights where the
+paper's edge is directly visible against backing (paper side light) is a paper-edge fit, not an end-of-ink fit; its
+residual on 8703 is 0.017-0.047 mm. On 181 outer it then fell exactly where the halftone stops at the dark heights --
+corroboration, since a full-bleed advert's ink bleeds to the cut, not the assumption. Where an edge has no light height
+at all (103 outer, 065 outer, 175 outer), nothing can be fitted and the honest answer is "we cannot tell": those edges
+are left, and the report says so as a bound on the owner's ruling.
+
+**The practice.** When an instrument is found wrong, ask which way it errs. If one way, a bias may make it safe. If
+both, replace it where it is blind with an instrument of another kind, and say plainly where neither works.
+
+## 8703 (3/1987), 2026-12-08 — a plant that cannot fail is a green that means nothing
+
+A gate earns its green by a recorded red: a PLANT, a deliberately wrong input that must make the check fail. Three
+times in one day a plant could not fail, and each time the run still looked like a test:
+
+1. **The no-source stripe.** To prove the invariant (a master pixel with no scan under it is unknown) a dark stripe was
+   planted in 050's SHEET where no scan lies. It never reached the invariant: 050's edges are traced, so `unknown`
+   whitened every no-source pixel first. On every page that is clean today, a sheet-level plant is invisible BY
+   CONSTRUCTION. The plant had to go into the MASTER, after `unknown` and before the invariant.
+2. **The declarations check.** Each reviewed/ declaration, plus one malformed line, was loaded through a copy of r005
+   to prove every reader refuses it. relevel's reader "accepted" -- because it resolves its file through
+   ISS.issue_dir, not from its own source path, and the copy read the CLEAN file. The plant never landed.
+3. **The 541 punch.** The method's 3 mm search from the mark box's centre came back "nothing dark to fill". The master
+   visibly held black backing: the box was tall and the hole sat at its foot, outside the search. A measured nothing
+   that is only the search region's edge.
+
+In each case the tell was the same: a result that looked like information (a pass, an "accepted", a "nothing") where
+the picture or the mechanism said otherwise. Each was caught by asking WHY the plant did not land, not by the exit code.
+
+**The practice, now mechanical.** A plant asserts that the planted thing was REACHED -- the file was read, the pixel
+reached the step under test, the search region contained the object -- and not only that the run exited non-zero. A
+check that cannot show its plant landed has not shown that it can fail.
+
+**And the process lesson beside it (4d5b297b).** The declaration that broke every cut of the issue (a punch-fill note
+beginning "3 mm ...", read as a data row) was not missed for want of a check: the punch check already parsed the file
+first and would have failed. Nothing RAN a check after the declaration changed. A file that is input to code is
+verified by running that code over it before it is committed -- now one command, tests/r005_declarations_check.py.
+
+## 8703 (3/1987), 2026-12-08 — a placeholder value becomes data unless a mask goes with it
+
+r005 levels each 2400 dpi scan with `Image.rotate(..., fillcolor=(0, 0, 0))`. The corners the rotation uncovers hold no
+scan; black was chosen so they would be obvious. The colour grade then rendered that black as a saturated YELLOW, RGB
+(255, 242, 45) -- first reported here as "223, a light grey": 223 is its mean, and a mean is not a colour -- and
+nothing downstream knew those pixels were a placeholder: `cut_page` paints only `unknown`, which is built from the traced
+edges, so wherever a page's edges fall back to the scan frame the fill was cut into the master as CONTENT -- neither
+white nor counted in the unknown %. Found on 8703 by asking how many master pixels have no scan under them: 078, 102,
+103, 181 (20.79 mm2 in all). 078 is not a full-bleed page, so the obvious explanation ("full bleed defeats unknown") was
+not the whole story -- which is why the fix is an INVARIANT that lists no page (3eb16727), not a declaration that could
+have missed one.
+
+**The lesson is not "use white".** Any value at all becomes data to the next step: white would have been graded too,
+and would have read as paper. A placeholder must be ACCOMPANIED BY A MASK that every later step honours, so that
+"there is nothing here" travels as a fact and not as a colour. The invariant catches it at the master; carrying the
+rotation's fill as an explicit unknown with the sheet would stop it existing. Both, eventually: the invariant now
+because it is cheap and exact, the mask when a build has the time (rules queue).
+
+## 8703 (3/1987), 2026-12-08 — the stamp's field separator may not appear inside a field
+
+r005 joins a master's stamp notes with "; ", and every stamp reader -- the cut-twice checks included -- splits them on
+";". The new paper-edge note ended "… N px changed; declared, not traced", so it fell into two pieces, and the gate
+reported "another stamp line changed: declared, not traced" on all six pages: a stamp line the check had itself
+created out of the note it was checking. A separator inside a field breaks every reader of that field, and the place
+it surfaces is the check meant to protect you. The punch note's " -- " is the pattern; the rule is now a comment beside
+the note's format string in r005.
+
+## 8703 (3/1987), 2026-12-08 — a red test is a message from the last person who understood that code
+
+Two builds changed `outer_edges` on purpose and shipped without running the suite:
+- **6148971d (2026-11-02, 8701):** the foot became a BACKING test (8701's near-black bed had no yellow prop, so every
+  full-bleed page took the frame's last row and kept ~7 mm of bed), gated at 12 mm because black ink to the trim looks
+  like a black bed. `test_outer_edges_fullbleed_uses_frame_and_prop` went red.
+- **1faa929c (2026-11-16, 8702):** an outer trace beyond 8 mm is no longer overruled as ink without asking what lies
+  beyond (the old limit put 1.3-2.3 mm of bed into ~30 of 8702's masters).
+  `test_outer_edges_ink_column_outside_takes_the_frame_for_the_outer_only` went red.
+Both changes were RIGHT -- both moved toward less bed. Both left a test asserting the old, worse behaviour, and
+neither build's LOG records a suite run. The red stood unread for a month: first written down 2026-12-04 in 8703, then
+filed as "pre-existing" on 12-07 rather than read -- while 8703 was rediscovering, from scratch, the very 12 mm gate the
+foot test's failure output names.
+
+Found by bisecting old test against old code (census/bisect_outer_edges.tsv; each break pinned by its parent passing).
+The hole 8703 actually found is OLDER than both: the levelling rotation's black fill (a0199b95) and the full-bleed frame
+fallback (97618164), both 2026-09-15. The November changes NARROWED the fallback and kept it as the default on any doubt.
+
+**The practice.** Run the suite before shipping a change to the code it tests; a red you did not cause is still yours
+to read. And a stale test is REWRITTEN TO ASSERT WHAT ITS COMMIT INTENDED, with the reasoning in it -- never edited
+until it passes: a test made green is a detector thrown away. (Both rewrites are on the rules queue, not done in 8703.)
+
+**Correction (2026-12-08, same day).** The fill was described above, in 3eb16727's message and in r005's docstring as
+"a light grey (223)". Opened, its pixels are RGB (255, 242, 45), a saturated yellow, on 8703 (078 102 103) and on the
+published 8701 (001 088 092 094 147 178 191). 223 is the mean of the three channels. The claim was relayed from a
+luminance figure without looking at a coloured pixel -- the failure this build has named more often than any other.
+
+## 8703 (3/1987), 2026-12-08 — an already-ruled row must carry its ruling forward
+
+Census row 4 (p003) was ruled on 12-07 (a053ed32): its black at the top left is the scanner bed in 003's worn
+corner, OURS-AND-RECORDED, unrepaired, struck from the census queue with that reason. The next day's location pass
+re-derived every row from its components, not from the rulings. Row 4's named component is open at the cap, so the
+pass routed it into A, and it reached the owner's montage set. Its title even read "a printed black band" -- the
+ruling had held the description too, and the description was lost with it. Opening the montage struck it a second time.
+
+**The practice.** A ruling is part of the row and travels with it: every later pass reads the ruling first, and a row
+already ruled is carried through with its ruling and its description, never re-routed by the instrument. A pipeline that
+cannot see a ruling will undo one.
+
+## 8703 (3/1987), 2026-12-08 — a gate that tests one direction of a repair will pass a repair that does nothing
+
+EVERY PUNCH GATE ASSERTED THAT THE DISC CHANGES NOTHING BUT THE HOLE, AND NONE ASSERTED THAT IT COVERS THE HOLE.
+
+The 19th punch (082) was re-cut under the full apply pattern: rehearsal, a hash-checked backup gating the cut, and an
+expectation table asserted per kind. Every changed pixel lay inside the declared disc and was white, nothing else on the
+page moved, and the stamps differed only where expected. Every assertion passed. Opening the page showed a dark tip of
+the tear left just below the white disc. The disc's radius came from the hole's largest dark piece; torn fibres had split
+the tip off as a separate piece. Checking all 19 declared discs the same way found the tear left outside the disc on
+049, 081, 082, 097 and 098, and by one pixel on 050. 049 and 081 had been that way since the first punch apply, under
+gates that all passed.
+
+A repair has two directions: it must not touch what is not broken, and it must cover what is. The gates tested the first
+direction thoroughly, and nothing tested the second. A gate built that way passes a disc that paints nothing at all.
+
+**The practice.** A repair's gate asserts COVERAGE as well as CONTAINMENT: the declared extent of the damage lies inside
+the repair. The extent is declared from a look at the evidence (here the raw scan, where bed through a tear is smooth and
+dark) and measured on its pixels. An extent inferred from darkness alone would eat print: on 153 the touching dark is the
+page's printed panel.
+
+## 8703 (3/1987), 2026-12-08 — a gate is only a gate while something runs it
+
+A GATE IS ONLY A GATE WHILE SOMETHING RUNS IT, AND A DECLARATION THAT GROWS PAST ITS GATE'S TABLE SILENTLY DISARMS IT.
+
+`tests/r005_punch_fill_check.py` keyed its plant envelopes to a fixture listing the first sixteen declared punches. When
+the declaration grew (541 and 547 in d18e8877, then 492), the gate could no longer run at all: it stopped with KeyError on
+the first hole it did not know. Nothing noticed, because nothing re-ran it. The combined apply and the 082 apply carried
+their own assertions, and the gate sat in the tests directory looking like coverage. It was found only by trying to take
+one number from it. It is the fourth gate this build that could not do its job while appearing to: the plants that could
+not fail (11405e2e), the month-long red suite nobody read (3fedaf8f), the one-direction punch gates (53707a6d), and this.
+
+The declarations check already refuses a declaration file its reader cannot parse. This is the same hole one level up, in
+a gate's own fixture. The gate now refuses to run with a hole missing from its table, instead of crashing past it or
+skipping it, and the three new envelopes are declared (r + 2.0 mm), with that provenance stated beside them.
+
+**The practice.** A change to a declaration re-runs every gate that reads it, in the same sitting. A gate asserts that its
+fixtures cover the declaration it tests before it tests anything.
+
+## 8703 (3/1987), 2026-12-09 — the routine repair the rules prescribe can be the thing that destroys the work
+
+The owner looked at the census and erased two hairs himself, by eye, in the masters of 095 and 099. Nothing in the chain
+could have put them back wrong; what it would have done is put them back.
+
+`r006_issue_pdf.md` tells a future build that every `masters600/NNN.png` must match its stamp's `master-px`, and to
+**repair by re-running r005 `cut`, which is deterministic**. That sentence was earned on a real incident (001's content
+lost to an xattr) and it is true of every page `cut` made. It is false of a page a hand has been through, and worse than
+false here: the `master-px` check **passes** on both pages, because the erasure did not change the size. So the
+prescribed repair for a damaged master was also the instruction that would silently undo the only edit in this build
+that no check of ours chose, and every gate would have stayed green — the cut-twice gates compare two fresh scratch cuts
+with each other and never read the live master, so none of them can see a hand change at all.
+
+Three things came out of it, and only the first is the fix:
+
+- **The prose got a mechanism.** "A re-cut has to re-apply this" is a sentence in a declaration; a sentence does not
+  stop a script. `cut` now refuses a page whose live stamp carries `owner-erase`, naming the declaration and saying the
+  repair is re-applying it, with `RECUT_ERASED=1` to proceed. That is `r005b`'s existing `OVERRIDE` guard — *the stamp
+  is the record, so the stamp is the guard* — and it gets a variable of its own rather than sharing that one, because a
+  single switch that waves two different protections through is a gate disarming another gate.
+- **Take the pixels, not the file.** The stamp lives in a PNG text chunk, which Affinity's PNG export drops, and in a
+  `.stamp.txt` sidecar, which is what most readers actually use. Had the owner's saved file become the master, those two
+  pages would have lost their provenance; had the chunk been copied back unchanged, they would have carried a stamp
+  claiming `cut` produced pixels a hand had been through. A wrong stamp is worse than a missing one. So the pre-edit
+  file stays as the container, only the declared rectangle is replaced, and the stamp gains a field — placed before the
+  blank line that opens the grade block, carrying none of the tokens its readers parse by. And `PIL` loads a 16-bit PNG
+  as 8-bit, so "same mode" is not proof of "no conversion": read the depth from the IHDR bytes, and if it moved, NOT
+  COMPARED is the answer. Converting in order to compare measures the conversion.
+- **A class named after a cause is a claim about the cause.** Both rows were classed `HAND`, and both readers wrote
+  "pen or pencil stroke" from a tile at 0.13 mm per pixel. The owner looked at the page and said *hair*, which is dirt,
+  and his ruling covered the other `HAND` rows too: the class was confirmed on zero of its seven. The census classes
+  that survived are the ones that only say where a mark is and how big it is.
+
+**The practice.** Before a rule prescribes re-deriving an artefact, ask what in that artefact cannot be re-derived. If
+the answer is "an owner's hand", the artefact must be able to say so, and the deriving step must read it and refuse.
+
+## 8703 (3/1987), 2026-12-09 — six gates that recorded a green they could no longer produce
+
+Writing up a run is not the run. This build has now found six gates that looked like coverage and were not, and
+they fail in six different ways, which is the point: there is no single mistake to stop making.
+
+| | what it was | how it could not do its job |
+|---|---|---|
+| 11405e2e | plants that could not fail | the plant never landed; the reader resolved the clean file by its own path |
+| 3fedaf8f | a month-long red suite | it ran, it was red, nobody read it |
+| 53707a6d | the one-direction punch gates | a repair that did nothing would have passed |
+| 9c0f38bc | the outgrown fixture | the declaration grew past the gate's table and the gate stopped running at all |
+| 754e0202 | the declarations table | it named five of the eight declarations present and was silent about the rest |
+| bacb299a | **two tests that did not parse** | a `SyntaxError` at HEAD, in files whose own docstrings record `EXIT 0` |
+
+The last is the plainest. `r005_paper_edge_check.py` (21f2ba63) and `r005_no_source_check.py` (3eb16727) both lost the
+closing `"""` of their docstring **while that docstring was being written up after the last run**, and both were
+committed without being run again. Each then sat in `tests/` recording a green that the file could no longer produce.
+One surfaced only because a whole-issue run died on it a day later; the other because someone went looking. Verified by
+parsing every file under `tests/` and `rules/` at `ded40d9d`: **exactly those two failed, and no others.**
+
+Two more in the same week, by other routes. `r005_outer_pull_check.py --stamps` was red at HEAD and nobody knew,
+because the paper-edge note landed a day after the gate's last recorded run and **counts the pixels it paints** — the
+pull paints some of them first, so the count legitimately falls. And `r005_punch_fill_check.py` needs the masters as
+they were *before* the fill, and that tree existed only in a scratchpad that is wiped between sessions, so the gate
+quietly stopped being runnable without anyone editing it.
+
+**What was done, and why none of it is a waiver.** The pull gate's exemption is a measurement: the count without the
+pull minus the count with it must equal the pixels the pull painted inside that band, asserted and equal on all three
+pages (153 34,817; 189 166,907; 191 38,856), with a plant that moves it by one. Only the *count* is exempt — the note's
+verdict must still be identical, because the bug this gate first caught was the pull flipping another note's verdict,
+and a verdict is a conclusion where a count is a tally of work. The fill gate's input now lives at a named, durable
+path with a README giving its composition, so it can be rebuilt and not merely found.
+
+**The practice.** A docstring that records a green records the DATE it was produced, so a reader can see when the gate
+last actually ran. A gate's input lives somewhere that survives a reboot, named in its usage. And the chain parses
+every file in `tests/` and fails if one does not — six members in, the cheapest member of this family is the one a
+`SyntaxError` sweep would have caught twice.
+
+
+## 8704 (4/1987), 2026-12-09 — a constant that was right for every issue so far was wrong for the first mixed-resolution monthly
+
+**Rule changed:** `r005_masters_spread.py` (+ `r005_masters_spread.md`, new section MIXED RESOLUTION; new
+`tests/test_r005_spread_mixed_dpi.py`). **In response to:** 8704, whose b/w sheets (pp 053-132) were scanned at 600 dpi
+and its colour sheets at 2400.
+
+The spread variant reduced every scan by a fixed `SCAN_REDUCE` of 4 (`level_page`, `grade_page`, `no_source_mask`). On a
+600 dpi page that yields a quarter-size master and **no error**. Found by reading before any page was cut: the warning
+was in `r005_masters.scan_dpi`'s docstring ("a mixed-resolution spread issue is not ruled out, and the spread path still
+reduces by the fixed SCAN_REDUCE") and in no rule, so a builder read the rule, trusted the code, and would have run it.
+
+**What was done:** the reduce is per page from `scan_dpi`; two mm guards (the levelled sheet against the scan, the master
+against A4) turn the failure into a stop; `masters2400` is not written for a 600 dpi page and a stale one stops it;
+`no_source_mask` takes the reduce; `OVERLAP_PX_600` is computed from mm. **Not an owner question** -- the 8704 brief
+first read "Changing a PROGRAM FILE goes to the user first" as covering this; that rule is about `prg/*.txt`.
+
+**The lesson that generalises:** a code comment that says "X is not ruled out" is a defect report nobody is subscribed
+to. The guard is the part that matters more than the fix: it asserts a physical quantity (mm), so it fires for the next
+resolution or the next wrong constant as well. **Pre-existing, not touched:** `test_r005_spread.py::
+test_outer_edges_fullbleed_uses_frame_and_prop` and `..._ink_column_outside_takes_the_frame_for_the_outer_only` fail at
+HEAD (checked on a HEAD copy) -- 2 red of 29 before this change and after.
+
+## 8703 (3/1987), 2026-12-09 — the plain PDF script cannot build an issue on this machine
+
+**`make_issue_pdf.sh` fails in its own assembly, on every issue, here.** 8703's step 2 ran to completion — the OCR
+cache was whole, 192 `NNN.pdf` and 192 `NNN_150.png`, the cover rebuilt from `title.png` — and then the script's own
+quality search died at its first probe: ghostscript 10.05.1 refused to read `tools/img/sRGB_ghostscript.icc` from
+`pdfa_def.ps` with `/invalidfileaccess … Last OS error: Permission denied`, printed `[search] q=90 -> 0 bytes`, and
+exited 1. It is not the filesystem: the file is mode 644, 2576 bytes, with a valid `acsp` header, and the repo venv's
+python reads it. It is gs's own `-dSAFER` sandbox refusing a path outside its allow-list — the ICC is named inside a
+PostScript file, not on the command line, so SAFER never grants it. 8702's step 2 exited 0 with the same gs
+(2026-11-18) because the profile then came from gs's OWN `Cellar/ghostscript/*/share/ghostscript/iccprofiles/srgb.icc`,
+which SAFER permits; the script began preferring the repo copy in bfb816c2 (2026-12-02, "as SH11 taught them"). So the
+fix that made the OutputIntent reproducible is the change that broke this path, and 8703 is the first build to run it.
+
+Nothing shipped through it, because nothing ships through it: `make_issue_pdf_mixed.sh` does not call gs at all —
+`assemble_pdf.py` reads the ICC with `open(icc, "rb")` into a pikepdf stream. But the plain script is still step 2's
+documented entry point, and **its exit status is the step's**: a build that reads `EXIT 1` as "step 2 failed" re-runs
+hours of OCR that had already succeeded, and one that reads it as noise stops checking step 2's exit at all. The OCR
+cache it leaves is good; its own PDF is not built.
+
+**The practice.** Step 2's exit status says only what step 2 is for: the OCR cache is whole (now in r006 itself). The
+plain script is given the ICC where SAFER can grant it (`--permit-file-read=`), and the fix carries a plant that fails
+without it.
+
+## 8703 (3/1987), 2026-12-09 — the pilot's tools did not survive their tmp
+
+**The pilot's strip and rebuild tools are gone.** SH11 proved the committed-streams layout with
+`~/DNB/SH11/tmp/pilot_measure/strip_raw.py` and `rebuild_from_repo.sh` (SH11 LOG, 2026-12-02 14:40), and r006 cites
+their result. Both lived in `<tmp>` and went with it: 8703, the next issue to adopt the layout, found neither. The
+strip was rebuilt from r006's text and from the placeholder object in the committed `issues/SH11/pdf/ocr/001.pdf`
+(`/Im1` 1×1 `/DeviceGray` 8-bit, data `\xff`, no filter). The same family as the entry above it: a proof whose
+instrument lives where it is swept stops being re-runnable the day the sweep comes, with nothing edited.
+
+**The practice.** The tool that turns a build into its committed form — strip, descriptor, rebuild-from-repo — lives in
+`tools/`, not in a build's tmp, before a second issue needs it; its checks live in the tool, and a plant fails it.
+
+
+## 8704 (4/1987), 2026-12-09 — the flat-field floor erodes light tint at 2400 dpi too; and a dpi default that never fired
+
+**Rules changed:** `r005_masters.py` (`FLOOR_K_600`, `floor_k_for`, `grade_for`, `flatfield(rgb, dpi)`, `separate_and_render(..., dpi)`,
+`stamp_text(grade_dpi)`), `r005_masters_spread.py`, `r005_masters_spread.md` (sections *THE FLOOR AT 600 dpi*, and the cross-block paper
+section), `tests/test_r005_spread_mixed_dpi.py`. **In response to:** 8704's 600 dpi block (pp 053-132).
+
+**(1) A MEASUREMENT, NOT A DECISION — corpus-wide, and not acted on.** The rule's own comment accepts that "a reference low enough to clamp
+the worst paper also dissolves the lightest ink"; nobody had the number. On 8704's own 2400 dpi pages 162, 163, 164 (a flat grey tint, tint
+samples n = 2229 / 255 / 3353; blank paper n = 11718), the coded floor (`FLOOR_K` 0.78, margin 22 %) removes **about 40 %** of the tint's ink
+mass at 2400 dpi (mean shortfall below local paper, raw -> floored: 14.29 -> 8.67, 11.05 -> 6.33, 10.04 -> 4.85), and floors 78-83 % of the
+tint's pixels. **Caveats:** one tint family; the tint masks are thumb-based; the numbers are shortfalls from the scan, not the separator's
+output. **Every issue since 8611 went through this floor and published masters are not re-made.** If it should change, that is the owner's
+decision and goes to him with a picture; it cannot be done to one issue. This entry ends here.
+
+**(2) A LATENT DEFECT, NOT A HISTORICAL ONE.** `flatfield()` called `paper_field(rgb)` without dpi: a 600 dpi page would get step 8 (a 75 dpi
+field, 20 mm blocks). It has never produced a wrong pixel: the only caller is `separate_and_render`, used by the SPREAD variant, whose issues
+were all 2400 dpi throughout (the default is right there); the sheet variant — the mixed-resolution issues SH8602, SH09, SH10, SH11 — has its
+own `separate_and_render` and no flatfield or floor. **Nothing published needs re-checking.** The first mixed-resolution spread issue was
+always going to find it.
+
+**(3) What the floor was chosen for.** `FLOOR_K_600` 0.82 reproduces at 600 dpi the result the coded floor gives at 2400 (it is not a
+tint-preserving margin). The owner, on whether 600 dpi can do the 600 block at all: "make it check that 600 really cant do it" and "make a
+best effort, dont get blocked by it, worst case i can re-scan"; it can (floor-at-600-dpi.txt), so no re-scan was needed.
+
+**The lesson that generalises:** a rule that says a mechanism "is safe ONLY because" of a property (here the dpi) names the exact place to
+test when the property stops holding — and says nothing about whether the numbers it quotes belong to the stock they were measured on
+(8611's fibre band was not 8704's).
+
+## 8703 (3/1987), 2026-12-09 — two rules disagreed about one page, and a build found it, not a reader
+
+r006 Verification 4 says a bound-in insert that is physically smaller "keeps its own size, as an image and as a PDF
+page". 8703's 003/004 are a bound-in card, and control's `reviewed/r005-look-at.txt` (lines 14-15) ruled them "framed
+correctly" on the A4 master, with 45.5 % of the window unknown and filled. Both were right under their own variant,
+and neither said which variant it spoke for: r006's clause was written from SH8601's Zahlkarte, which the SHEET variant
+scans as its own leaf, while the SPREAD variant cuts every page to the A4 window. The conflict surfaced only when the
+finished PDF was checked against r006 — every one of its 192 pages A4 — after the masters, the census and the review had
+all passed over the card.
+
+Settled by measuring the published corpus, not by reading the two rules against each other (MediaBox): SH8601 and SH11
+(sheet) ship their inserts at their own size, 8701 and 8702 (spread) ship every page A4. r006 now names the clause as
+the sheet variant's and states the spread variant's rule with those four measurements beside it.
+
+**The practice.** A rule that a variant changes says which variant it speaks for. When two rules disagree about one
+page, the published corpus is the tiebreak, and the measurement goes into the rule so it is not argued again.
+
+## 8703 (3/1987), 2026-12-09 — a stopped search leaves a cache keyed on existence, not on integrity
+
+r006's quality search caches each probe's JPEGs per quality (`$CACHE/guetzli-qQ/NNN.jpg`), and `build_at()` reuses a file
+when it is non-empty and not older than its `_150.png`: `[[ -s "$qd/$n.jpg" && ! "$CACHE/${n}_150.png" -nt "$qd/$n.jpg" ]]`.
+That test is existence and mtime, not integrity. On 8703 the search was stopped by ruling at q94 when q96 did not fit
+(108.97 MB), and the TERM landed while q95's first encode was in flight. A truncated JPEG there would be non-empty and
+newer than its source, so any later build probing q95 would reuse it silently and assemble a corrupt page.
+
+It did not fire here — `guetzli-q95/` was EMPTY, because guetzli writes its output only when the encode finishes — and
+the directory was removed anyway. But a kill is a normal event in a multi-hour search (this one ran 95 minutes a probe on
+a shared box), and the guard against it was nowhere but in one session's head.
+
+**The practice.** After stopping a search, remove the in-flight quality's directory whole, and record that and why in
+LOG.md. Complete probes' directories stay. A cache that trusts existence is only as safe as every way its writer can die.
+
+## 8703 (3/1987), 2026-12-10 — a green exit code on an incomplete site
+
+Pushing 3/87's issue data alone (onto origin/main's generate.py) was tested by building the site in that shape:
+`generate.py --build-only --future --issues 8703` exited 0 with **615** files where the full local tree gives **620** —
+the CP/M-Ecke's five downloads (COPY1.TXT, COPY2.TXT, COPYDISC.SUB, COPYDISK.SUB, PROFILE.SUB) silently absent, because
+the generate.py commit that publishes declared downloads (42ab3750) was not in the pushed shape. That same commit adds
+the check that would have caught it: the commit that was missing was the one that would have said it was missing.
+
+**The practice.** A build's rc says the build ran, not that it produced everything. When a push changes the SHAPE of
+the tree, build both shapes and compare the output FILE LIST, not the exit status.
+
+## 8703 (3/1987), 2026-12-10 — 8703's folds predate the fit_fold ranking change
+
+8704 changes `fit_fold`'s SELECTION ranking at a new issue's start, the moment its docstring sanctions ("changes the
+chosen line on every page of every issue -- a design change for a new issue's start, not an end-of-build repair").
+8703's folds, and so its masters, were all chosen under the OLD ranking: a future re-measure of 8703 under the new one
+would not reproduce them. Published masters are not re-made, so nothing is at risk; the fact is recorded so that a
+re-measure's disagreement is read as this, not as damage.
+
+## 8704 (4/1987), 2026-12-10 — fit_fold ranks in-band folds first; the "every page of every issue" warning, measured
+
+**Rule changed:** `r005_masters_spread.py` `fit_fold(holes, d_of)` (rules commits 69700a06, docstring db012cc6),
+`tests/test_r005_fit_fold_ranking.py`. **In response to:** 8704's 39 of 184 uncertified folds (27 of the 600 dpi block's 80). 8703's own
+entry (*8703's folds predate the fit_fold ranking change*) records the consequence for earlier issues; this one does not repeat it.
+
+**What it does.** A line outside the certification band can never be certified, yet the old ranking (template matches first) let it crowd out
+the one that could: p100's false column (d 3.0 mm, 5 rows) beat the true one (d 23.6 mm, 4 rows). With `d_of` the first key is "in the band and
+its pair complement in the band"; the old score follows unchanged; the best OUT-of-band proposal is never discarded: it is written to the geometry
+as `fold.out_of_band_best`, because a fold far outside the band is a signal (8703's 183, 3.10 mm, a crooked page from another copy).
+
+**The docstring's warning, measured, and both halves recorded.** It said changing the ranking "changes the chosen line on every page of every
+issue". On 8704's 184 pages the module's own `fit_fold`, replayed on the stored candidates, changed **16 pages, all of them failing certification,
+and not one certified page moved** (six controls identical, to the polynomial). The warning earned its keep as a demand for evidence; the
+evidence contradicts its claim. The reason the harm is bounded: certification already requires the band, so a certified page cannot be harmed by
+preferring it. The one real risk (a true out-of-band fold beside an in-band text column of >= 4 rows) is documented and made visible by the
+out-of-band record; no page of 8704 shows it.
+
+**The practice that made this checkable.** (1) `geometry/NNN.json` stores every hole candidate, so a change to `fit_fold` can be REPLAYED on the
+whole issue without re-measuring: first the OLD code is replayed to prove the instrument reproduces all 184 recorded folds (0 mismatches), then the
+new. (2) The effect was PREDICTED in writing before the change (16 pages, named) with its falsification conditions; the replay gained exactly those
+16, none extra, none lost. A first, looser prediction (18) was an upper bound from a search with a free y shift and a 1.2 mm row tolerance; the
+module's own constraints gave 16. (3) A search written to look like the module is not the module: the first replica disagreed on two pages until
+the levelling order (rotate at the scan's resolution, THEN reduce) matched.
+
+**What does NOT help, recorded so nobody tries it:** with the fix in, refitting the clip template, loosening `HOLE_TEMPLATE_TOL_MM` or
+`FOLD_TOL_MM` to 1.0-1.2 certifies zero further pages of the remaining 23. They are not tolerance-limited; their punches are not in the
+candidate list as a clean line. They go to the fold look-at census (`issues/8704/reviewed/fold-lookat.txt`).
+
+**p131, the sentence worth keeping (8704, fit_fold).** A page that CERTIFIED under the old ranking also carries a strong false column (d 3.17 mm,
+5 template rows, 80 inliers); the old ranking happened to pick the true one there. The out-of-band record shows the risk was real and simply not
+hit: the change did not invent a danger, it removed one the corpus had been surviving by luck on an unknown number of pages.
+
+## 8704 (4/1987), 2026-12-10 — a fold from the holes is not a fold unless it is certified; the pair test was true and useless
+
+**Rule changed:** `r005_masters_spread.py` `fold_fallback` (rules commit 9caa3b1d), `tests/test_r005_fold_fallback_uncertified.py`. **In response
+to:** the first cut of 8704: pp 120 and 154 each carried ~17 mm of their NEIGHBOUR in the gutter.
+
+**What happened.** The module's comment says a fold that did not come from the holes is not a fold. Its converse was missing: an UNcertified
+hole fold (out of the band, or under 4 template rows) was still treated as an answer because of where it came from. `fold_fallback` returned
+early for `source == "holes"`, certified or not. On a page with no wordmark the window x is PLACED ON THE FOLD, so 120 (false d 6.75 mm) and 154
+(false d 3.36 mm) were cut ~14-18 mm off. Pages with a wordmark (73 81 126 175) were saved by it: the false fold only decided the neighbour-side
+mask (73: 404 px changed by the fix; 81, 126, 175: no pixel).
+
+**NO GATE CAUGHT IT.** The pair test (`pair_false_columns`) flags a false column only when the PARTNER also has a hole fold; the partners of 120
+and 154 (65 and 31) have none, so the cut printed "FALSE COLUMNS: none" -- true and useless. It was found by LOOKING at the cut's output. The same
+reading error is in this build's own census, which claimed the cut would REPLACE seven out-of-band folds (true for one: 88); corrected there.
+
+**Fix, and its test of itself.** A hole fold holds only if certified; TAKEN and previously placed folds stay; anything else takes the fallback (ink
+stop on a full-bleed page, else p5 with a wordmark, else the median). It was predicted before the re-cut: six masters change, 120 and 154 move to
+the median 20.96 mm and lose the neighbour, the other four change only the neighbour-side mask, no seventh moves. Measured over all 184 masters
+(pixel hashes before/after): file bytes changed on exactly those six (their stamps carry the new fold note); PIXELS changed on 73, 120, 154 only;
+no seventh. 120 and 154 confirmed by eye: the neighbour's table column and the Epromkarte ad column are gone, each page's own content runs to the
+gutter.
+
+**The same principle, twice in a day.** The ranking fix (69700a06) stopped an uncertified line from OUTRANKING a certifiable one; this one stops an
+uncertified line from being USED. Both come from judging a fold by where it came from instead of whether it holds.
+
+**Not fixed here, and noted:** `punch_priors` takes its median and p5 over every page whose fold came from the holes, certified or not, so the
+7 uncertified out-of-band hole folds of this issue sit in the set that places the fallback folds. MEASURED on 8704: over every hole fold the
+median is 20.96 mm and the p5 17.64 mm; over the CERTIFIED hole folds only, 21.08 and 18.36 -- the fallback pages placed at the p5 (15 of the 20) would
+move 0.72 mm, the median-placed ones 0.12 mm. Not changed here: it moves every fallback fold of the issue after control and the cut notes have
+already read them; it is on the record for whoever decides.
+
+## 8704 (4/1987), 2026-12-10 — fallback placement: certified-only priors, parity, and the pair constant; then stop
+
+**Rules changed:** `r005_masters_spread.py` (rules commits 3a5f91c1, 17a6bcde, 820e3b1d), `tests/test_r005_punch_priors_certified.py`,
+`tests/test_r005_fold_fallback_uncertified.py`. **In response to:** 20 pages whose fold no hole line certified (the cut placed them by fallback).
+
+**Three refinements, one principle, one stopping rule.** (1) `punch_priors` takes its median/p5 over CERTIFIED hole folds only (an uncertified fold must not set
+the priors that place everything else: 20.96/17.64 -> 21.08/18.36). (2) The priors are PARITY-AWARE: certified even folds median 21.89 mm (n=80), odd 20.30 (n=81);
+they sum to 42.19, the sheet constant expressing itself, so a single global median is the average of two populations and placed an even page ~0.8 mm too far
+out and an odd page ~0.8 mm too far in. (3) A page with no wordmark whose conjugate has one takes d = 42.291 - the conjugate's window gutter edge (a wordmark
+window is good to sd 1.05 mm against the fold, a parity-correct prior to 1.63; the constant is 42.291, sd 0.028 over 82 pairs): exactly 120, 145 and 99.
+Each was PREDICTED in writing, diffed over all 184 masters against a fresh pixel-hash snapshot (every one of the three matched: movers only inside the predicted
+set), and would have stopped the build on a master outside it. **THE STOPPING RULE (control): after these, further refinement of fallback placement goes to the rules
+queue, not into the issue** -- the 20 pages are each already a LOOK AT with its own uncertainty and are being improved by about a millimetre.
+
+**A correction to a measurement worth keeping.** The pair-sum question looked like a 3.7 mm miss until it was summed over what the windows USE (a logo page's window
+is placed by the wordmark; its "placed fold" only drives the neighbour-side mask): over the 10 pairs with no certified half the window sums miss 42.291 by -0.86 mm
+(sd 0.79), 7 of 10 within 0.65 mm, and the three big misses are all on the no-wordmark half placed at a prior.
+
+**Evidence for the queue.** Gutter margin after: 99 8.72, 145 9.23, 31 8.30 mm (31 left the LOOK AT list); 120 still 12.62 mm (+3.56 against the back half's mode):
+design or placement is not separated by any of this. Not built: parity-aware priors for the colour-boundary agreement band, a per-sheet cut-line estimate from
+both halves' wordmarks (the pair constant carries one half's wordmark to the other for every pair, not only the no-wordmark ones).
+
+## 8704 (4/1987), 2026-12-10 — two model-call steps ignored the owner's "dont parallelize any work" until the first lines of a log were read
+
+`r020_evaluate.py` and `r145_judge_figures.py` declared `LANES = 4` as a bare constant and never read the environment; only `r020_classify.py` did. The owner's
+instruction of 2026-12-09, "dont parallelize any work", reaches a step as `LANES=1` in the environment, so on 8704 the evaluation made FOUR model calls at once with
+`LANES=1` exported -- **the owner's instruction was being silently violated by two steps, and the breach was ours, not his.** It was caught by reading the first lines of
+the log (14 truth files written four at a time before it was stopped), not by any gate. Both now read the environment like r020_classify (rules commit d35f6c39).
+**Same defect class, third time in this issue:** a module reading a constant where it should read the environment or the page: the flat-field floor's dpi default (a
+600 dpi page got the 2400 dpi field), the no-source check's hard-coded `* 4`, and these two `LANES = 4`. The practice that finds it: every step that fans out is
+checked, on its first page, for how many workers it actually started (one child process, one thread) -- not for what its docstring says.
+
+**The marks census's readers are checked and re-run, and the figure stays visible:** SIX OF TEN readers' files failed the mechanical check on their first return
+(r01, r03, r05, r06, r07, r08: a box skipped or invented on dense tiles with overlapping labels; 12 tiles), all completed by the same reader or by position. A census
+whose readers are checked is worth something; one whose readers are trusted is worth nothing (issues/8704/reviewed/marks.txt carries the number).
+
+## 8704 (4/1987), 2026-12-10 -- "the DISK WINS silently" has a precondition nobody wrote down
+
+The rule for listing/disk differences (the reader must type or load it, so the disk wins) assumes the printed listing and the disk file are **the SAME PROGRAM**
+differing by a typo -- which is testable by byte agreement. **Below chance agreement the rule is silent and the plate governs the page:** the ARTICLE shows what the
+plate printed, the DOWNLOAD is what the disk holds; two artefacts, two authorities. Two cases from one issue: (1) `vizacalc 64` (p087-088): the print's header is
+5dbc-6e03, the disk file ends at $6DFC and 1 of 696 printed bytes agree from the third byte on -- not the same program; the article typesets the printed dump, the
+download stays the disk file, r120 check 5 stays red and is DECLARED with the measurement; not a Futureteufelchen (not our repair; we do not know which is the odd one).
+(2) `64 screens` (p081): what looked like a conflict was a generator and its output -- the page prints the generator `screens.gen` ($0801-$0B7E), whose tail $0877-$0B7E
+is exactly the disk file's 776 bytes (57 of 125 OCR'd bytes agree at that offset, <=12 at any other): consistent, no conflict; the article shows the generator.
+
+## 8704 -- r120/r100 findings, WORKAROUNDS recorded (not fixes), for the rules queue
+(a) the extractor writes C 128 BASIC 7.0 listings without `;version=70`, so check 4 re-tokenises them as V2 (monitor-aufruf, kernal c128 copy, transfer, load): tag added by hand.
+(b) C 16 BASIC 3.5 programs loading at $252B go down the raw-binary path (spruchband 1520, 1520 plot.util., 3s-directory, listschutz): hand-relinked per the rule.
+(c) an assembler SOURCE in its own tokens (fractale 9.0.src) is decoded as BASIC and fails the round trip: promote-and-drop by hand.
+**HAZARD, not an inconsistency: `r100_toc_category.sh` stages with `git add` on its own behalf.** Three sessions share one index; a step that stages for itself can sweep
+another session's work into a commit nobody inspected (the pathspec rule: commit by pathspec, never `git add .`). Until fixed, run it knowing it stages and check
+`git diff --cached` before any commit that follows it.
+
+## 8704 (4/1987), 2026-12-15 -- THE RULE HAD THE PREDICATES AND THE BUILD HAD TO RE-DERIVE THEM, SO THE SAME CROPS CAME BACK WRONG
+
+The owner, on 8704's first cut: *"crops: like last time, they should err on the side of cutting into the image so that the white bg is completely gone. this was done
+wrong again this time"*. **"Again" is exact.** He ruled the same thing three times while 8703's crops were being cut (*"the rule is to crop enough that the surrounding
+white is gone"*, *"line is outside the ink, crossing white surrounding pixels"*, *"see, i want this fringe cut off"*), and those rounds produced seven working passes --
+the paper-run rule, the fringe colour distance, the ramp-shaped blend line, the white-area no-colour list, the ink-boundary stop that keeps a cut out of type, the
+white-by-design table read from the cutter's record, and the printed-matter-outside test. **All seven were written into `~/DNB/8703/tmp/tight/` and none into the repo.**
+r150 gained the doctrine in prose; the instruments stayed in a build directory whose session has since ended.
+
+8704 then cut with its own cutter and **reproduced the fault class for class**: nine edges of bare paper kept, twenty-six fringe edges of 3-19 px kept, each with a true
+sentence beside it (*the photo's own pale ground*, *the pale cream ground rectangle*, *the white between the hardcopy's border and the caption*). Every sentence was a
+correct description and none was a reason -- the only thing that keeps white at an edge is the cutter's record (`frame_cut`, `pad`), which is the exception the owner
+himself carved out (*"those inside a rectangle just crop the inside of the rectangle"*).
+
+**Two things are harvested, and the second is the general one.** (1) r150 now carries the owner's tie-breaker as a rule of the CUTTER, not of the predicate: a line that
+cannot be classified is cut, not kept -- the predicate may err toward content, the cutter may not. (2) **A predicate that lives only as prose is re-implemented by every
+build, and a re-implementation is a new instrument with new blind spots.** The thresholds in this rule were not guessed into existence; they were measured against
+planted paper over three issues (1 % under 250 -> 0.5 % under 200 -> 0.2 % under 128, each because the previous one was blind on a real scan). A build that re-derives
+them starts that search over, and the owner pays for it in review rounds. CORPUS_QUEUE 32: the passes move into the repo beside r150 with their records.
+
+## 8704 (4/1987), 2026-12-15 -- THE TILTED LEAD: WHAT A CROP MAY DO TO A PRINTED SHAPE
+
+`50-0a` is a photograph pasted into p50 at ~25 degrees, overlapped by `50-0b` and never detected as rotated at all: the first cut was its bounding rectangle, white
+corners and all, and the owner's "white bg completely gone" turned that into an INSCRIBED rectangle that threw away 68.9 % of the picture. He named the real fault in one
+line -- *"50-0a we didnt detect the rotation. and its corner is covered by another image, but we should do the best we can"* -- and the figure came back whole.
+
+**Three things are harvested.** (1) **Measure the figure's own edges before deciding anything about its box**: r145's rotation reading is a deskew instrument (tenths of a
+degree, a 60 px margin) and nothing in the chain asked whether a figure was tilted by a lot. (2) **Fit an edge only on its straight regime -- and check the re-fit that does it.** The straight-regime re-measure came back
+with the corner square (89.97 deg) and the shape a parallelogram, and it was WRONG: a sign error added each edge's slope to the line angle the wrong way round where the
+offset axis runs against the line direction. The original 89.0 degree corner stands. The error was found while rebuilding, by no gate, and it had already reached the
+owner on the labels of two panels he did not choose. **An angle's sign is where this corpus's measuring bugs live** (8703: two in one night), so a re-measurement that
+overturns a finding is checked against a plant or an independent path before it is used. (3) **A crop is a rigid turn of the plate, and squaring a printed shape is the owner's word, per figure, declared
+with its numbers** -- here his "C" against a labelled three-way comparison, after the honest finding that no rigid angle removes both of his complaints (level the top and
+the sides lean 0.89 deg; level the rest and the top leans 0.87; either way the inward cut costs 3.7-4.2 % of the photograph).
+
+**The occlusion is not a problem to solve.** 8.5 % of that crop is the corner `50-0b` covers, and it ships covered: we publish the plate, so nothing is painted, cloned or
+filled. "Do the best we can" means reconstruct the EDGES from the parts that are visible -- which is a measurement -- not reconstruct the PICTURE, which would be invention.
+
+## 8704, 2026-12-15 -- AND THE TRIMMING PASSES CUT INTO TYPE, TWICE, ON THE SAME FIGURE
+
+`175-xa` and `175-xb` are the two halves of a reader questionnaire: dense type, edge to edge. The ink-share passes trimmed 14 px of words off one and up to 32 px off the
+other, because a block of type reads as a GROUND and the white between its lines reads as paper. **Both were caught by looking** -- one by the ink-boundary check, one by
+eye on a delivered crop -- **and neither by a gate**, since every gate in this step measures paper and type at an edge is not paper. r150 now says what the measurement
+implies: classify the crop before trimming it, and a crop whose content is type takes the ink-boundary check and nothing else. The photograph passes are for photographs.

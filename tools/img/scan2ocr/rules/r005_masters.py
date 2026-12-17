@@ -65,6 +65,12 @@ FLOOR_K = 0.78        # ink only below this fraction of the LOCAL paper white
 FIELD_BLOCK_MM = 5.0  # field estimated per block of this size
 FIELD_PCT = 2.0       # ...as this percentile of the block's paper pixels
 FIELD_DPI = 300       # ...on a reduction: the field is smooth, so this is free
+# THE FLOOR MARGIN FOR A SEPARATOR THAT RUNS AT 600 dpi (8704, the first mixed-resolution SPREAD issue; see
+# r005_masters_spread.md, "THE FLOOR AT 600 dpi").  0.82 IS A CHOICE, NOT AN OPTIMUM AND NOT "THE MARGIN THAT PRESERVES TINT": it
+# was picked to REPRODUCE AT 600 THE RESULT THE CODED 0.78 GIVES AT 2400 dpi, because the issue must look like itself and like every
+# published issue.  On 8704's own 2400 dpi pages the 0.78 floor already erodes ~40 % of a light grey tint's ink; at 600 it erodes
+# 11-18 % more, and 0.82 brings it back to within +3..+14 % of the 2400 answer.  The best of seven margins tried on one tint family.
+FLOOR_K_600 = 0.82
 
 
 SCAN_REDUCE = SCAN_DPI // MASTER_DPI          # 4
@@ -343,9 +349,23 @@ GRADE_TEXT = profile_text(ANCHORS, LEVELS) + (
     "FF %s %g %g %g %g\n" % (FLATFIELD, FLOOR_K, FIELD_BLOCK_MM,
                               FIELD_PCT, FIELD_DPI))
 GRADE_SHA = hashlib.sha1(GRADE_TEXT.encode("utf-8")).hexdigest()[:12]
+# A page whose separator runs at 600 dpi is graded with a different floor, so its fingerprint differs; the 2400 dpi fingerprint is
+# UNCHANGED (every published issue's stamps still compare equal to GRADE_SHA).
+GRADE_TEXT_600 = GRADE_TEXT + "FLOOR_K_600 %g\n" % FLOOR_K_600
+GRADE_SHA_600 = hashlib.sha1(GRADE_TEXT_600.encode("utf-8")).hexdigest()[:12]
 
 
-def stamp_text(variant, **fields):
+def floor_k_for(dpi):
+    """The floor margin for a separator running at `dpi`: FLOOR_K_600 at 600 dpi or below, FLOOR_K above (None = the 2400 default)."""
+    return FLOOR_K_600 if dpi is not None and dpi <= 600 else FLOOR_K
+
+
+def grade_for(dpi):
+    """(sha, text) of the grade a page separated at `dpi` gets."""
+    return (GRADE_SHA_600, GRADE_TEXT_600) if floor_k_for(dpi) != FLOOR_K else (GRADE_SHA, GRADE_TEXT)
+
+
+def stamp_text(variant, grade_dpi=None, **fields):
     """The stamp that says which profile made this page.
 
     Written three ways, because each of them is the one that survives a
@@ -354,13 +374,14 @@ def stamp_text(variant, **fields):
     (readable without opening a 110 megapixel PNG), and as the profile file
     handed to the separator, kept in cmyk2400/.
     """
+    gsha, gtext = grade_for(grade_dpi)
     head = [f"{variant} {ISSUE} -- the grade as used for this page",
-            f"grade-sha    {GRADE_SHA}",
+            f"grade-sha    {gsha}",
             f"profile      {ISS.colors or '(none -- built-in anchors)'}",
             f"render       ONE master, uncurved -- r010 OCRs it and r145 "
             f"cuts figures from it"]
     body = [f"{k:<12s} {v}" for k, v in fields.items()]
-    return "\n".join(head + body + [""] + GRADE_TEXT.rstrip().split("\n")) + "\n"
+    return "\n".join(head + body + [""] + gtext.rstrip().split("\n")) + "\n"
 
 
 class PageFailed(Exception):
@@ -611,13 +632,21 @@ def paper_field(rgb, dpi=None):
     return grid
 
 
-def flatfield(rgb):
+def flatfield(rgb, dpi=None):
     """Divide the paper field out and floor what is within the margin of it.
+
+    `dpi` is the resolution the SEPARATOR RUNS AT, i.e. the page's own: the field step and the floor margin both follow it.  None means
+    SCAN_DPI (2400), which is what every call used before 8704 and is correct for a 2400 dpi page.  THE LATENT DEFECT THIS FIXES: the
+    call was paper_field(rgb) with no dpi, so a 600 dpi page got step 8 -- a 75 dpi field of 20 mm blocks -- where 300 dpi and 5 mm were
+    meant.  It never produced a wrong pixel in a published issue (no earlier spread issue was mixed resolution; the sheet variant has
+    its own separate_and_render and no flatfield); 8704 was always going to find it.
 
     Worked in horizontal stripes: a 2400 dpi sheet is 1.7 GB as uint8 and three
     float32 copies of it do not fit anywhere sensible.
     """
-    grid = paper_field(rgb)
+    dpi = dpi or SCAN_DPI
+    grid = paper_field(rgb, dpi)
+    floor_k = floor_k_for(dpi)
     if grid is None:
         return rgb
     h, w, _ = rgb.shape
@@ -641,13 +670,13 @@ def flatfield(rgb):
         chunk = rgb[y0:y1].astype(np.float32)
         ratio = chunk / np.maximum(f, 1.0)
         scaled = np.clip(ratio * PAPER_RGB, 0, 255)
-        paperish = ratio.min(2) >= FLOOR_K
+        paperish = ratio.min(2) >= floor_k
         scaled[paperish] = PAPER_RGB
         out[y0:y1] = scaled.astype(np.uint8)
     return out
 
 
-def separate_and_render(src_png, cmyk_tiff, rgb_png, profile_txt, stamp):
+def separate_and_render(src_png, cmyk_tiff, rgb_png, profile_txt, stamp, dpi=None):
     """RGB -> CMYK (the existing tool) -> RGB (the ICC pair).  One separation.
 
     The separation is the archival form and the source of BOTH renders; the tool
@@ -666,7 +695,7 @@ def separate_and_render(src_png, cmyk_tiff, rgb_png, profile_txt, stamp):
         # is called on the treated image and is itself untouched.
         a = np.asarray(Image.open(src_png).convert("RGB"))
         src = str(Path(cmyk_tiff).with_suffix(".ff.png"))
-        Image.fromarray(flatfield(a)).save(src)
+        Image.fromarray(flatfield(a, dpi)).save(src)
     subprocess.run([str(tool), "--colors", str(profile_txt),
                     src, str(cmyk_tiff)], check=True)
     if FLATFIELD:

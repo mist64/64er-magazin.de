@@ -1,0 +1,19 @@
+supplied_fold.patch -- APPLY AT MEASURE END, BEFORE THE CUT (control 2026-12-03 ~18:10). NOT applied tonight:
+every sweep page imports r005_masters_spread.py fresh, and a mid-sweep edit would measure 192 pages against two
+versions of the code.
+
+0a. SNAPSHOT THE MEASURE RECORD FIRST (control 22:55): cp -R <tmp>/geometry <tmp>/geometry.pre-cut, logged. geometry.pre-cut IS the measure record; after the cut the live geometry/ carries cut-time fills in fold.holes.
+0. The sweep is done: sweep.log has MEASURE DONE, and no r005 measure process is running.
+   The driver starts the cut right after MEASURE DONE. So either stop the driver's automatic cut first, or
+   re-cut once after the patch: the cut is idempotent (it rewrites every master), so a second cut costs about 8 min.
+1. The base is unchanged:
+     shasum tools/img/scan2ocr/rules/r005_masters_spread.py  ==  944ebe6b9cd839c7a0f426a654669bad97d418ab
+   If it differs (control edited it), rebase the patch by hand and re-run 2.
+2. Tests on the FINAL geometry:
+     cd <tmp>/conjfold && ISSUE=8703 .venv/bin/python test_supplied_fold.py   -> ALL PASS
+   T2b is a REPORT (control 18:50): search for a pair with a deskew difference >= 0.1 and report it, "none found" included.
+   If such a pair exists and FAILS on the pixels, the sign is wrong: STOP and use the fallback (cut as-is, hold 097 crops out). If none exists, proceed on the 0.06 deg evidence.
+3. cd tools/img/scan2ocr/rules && patch -p0 --dry-run r005_masters_spread.py < <tmp>/conjfold/supplied_fold.patch, then for real
+   .venv/bin/python -m py_compile r005_masters_spread.py
+4. cut (one full cut), then report the "folds TAKEN" and "FOLD TAKE REFUSED" lines, and fit.json's taken_folds / taken_refused.
+   (also) patch -p0 r005_masters_spread.md < <tmp>/conjfold/supplied_fold_md.patch -- base sha as printed at prep time

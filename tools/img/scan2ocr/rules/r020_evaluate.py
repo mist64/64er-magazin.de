@@ -109,7 +109,13 @@ def is_refusal(text):
 RETRIES = 3
 RETRY_WAIT = 45   # seconds
 CLAUDE_TIMEOUT = 600
-LANES = 4
+# `LANES` IN THE ENVIRONMENT OVERRIDES IT, as in r020_classify (8704, 2026-12-10).  This was a bare constant that ignored the environment, so a
+# build run under the owner's "dont parallelize any work" with LANES=1 exported would STILL have made four model calls at once -- it was
+# caught on 8704 only because the first lines of its log were read: fourteen truth files had been written four at a time.
+try:                                  # unset, empty or malformed -> the default
+    LANES = max(1, int(os.environ["LANES"]))
+except (KeyError, ValueError):
+    LANES = 4
 
 # Two paragraphs are "the same paragraph" above this token-sequence similarity.
 # Set from what the two sides actually look like: a genuine match between a

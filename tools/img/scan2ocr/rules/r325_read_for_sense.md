@@ -576,6 +576,19 @@ So this step runs in **waves**:
 3. At forty crops, or at the first `[media removed]`, the reader **stops
    looking**, finishes the readings it already has, and hands back a list of
    what it did not see. That list is the next wave's input, not a failure.
+   **A MONTAGE IS ONE CROP AGAINST THE CAP, AND CARRIES ONLY A NAMED
+   THUMBNAIL-LEVEL JUDGEMENT.** The cap counts READS, because a read is what
+   consumes the life — a sheet of thumbnails costs one whatever it depicts. But
+   the cap's other purpose is to bound what the reader is asked to DECIDE, and
+   97 thumbnails cannot support a per-crop verdict. So the read must **name the
+   judgement it is making**: *"is anything missing, rotated, or in the wrong
+   slot"* yes; *"is this fold within 0.3 mm"*, *"does this caption's first
+   letter survive"* or any verdict about one crop, never. **Any per-crop verdict
+   needs that crop at its own resolution, as its own read.**
+   MEASURED on 8703's placement: 23 montage reads showed all 97 crops. Per read
+   that is well inside the rail; per crop it is two and a half lives. Both
+   readings are arithmetically right, which is why the rule has to say which one
+   the cap means — and the one it means is reads.
 4. The orchestrator commits each wave's yield before starting the next, and
    reconciles `crops read / crops seen` per reader. Any gap means the cap bit.
    **THESE COMMITS ARE LOCAL AND DO NOT BREACH THE ONE-COMMIT RULE.** SH10's

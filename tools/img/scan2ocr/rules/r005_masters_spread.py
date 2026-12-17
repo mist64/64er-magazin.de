@@ -47,6 +47,8 @@ flags, no env knobs.
 
 import json
 import math
+import os
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -57,7 +59,7 @@ from scipy import ndimage as ND
 from scipy.signal import fftconvolve
 
 from r005_masters import (
-    HERE, ISSUE, ISS, MM, SCAN_REDUCE, MASTER_DPI, THUMB_DPI,
+    HERE, ISSUE, ISS, MM, MASTER_DPI, THUMB_DPI, scan_dpi, grade_for,
     SKEW_RESIDUAL_MAX, SKEW_COARSE, CLEAN_PCT, TRACE_BANDS, BODY_PAPER_FRAC,
     DEBUG_REDUCE, DEBUG_COLOR, DEBUG_WIDTH, DEBUG_STEP,
     ANCHORS, LEVELS, HAVE_PROFILE, GRADE_SHA,
@@ -111,8 +113,59 @@ OUT_SHEET = Path(ISS.tmp) / "masters2400"
 OUT_SHEET600 = Path(ISS.tmp) / "sheets600"
 OUT_CMYK = Path(ISS.tmp) / "cmyk2400"
 OUT_GEOM = Path(ISS.tmp) / "geometry"
+# THE MEASURE RECORD AND THE CUT RECORD ARE TWO FILES.  geometry/NNN.json is
+# what measure() found, and cut() only ever READS it.  What a cut decides --
+# the punches it fills at the template's rows, a fold it re-places or takes
+# from the conjugate, a foot it replaces with the issue median, its notes --
+# goes to geometry/cut/NNN.json.  When cut() wrote its decisions back into the
+# measure record, a second cut read the first cut's guesses as measurements:
+# fills became "detected" holes in punch_priors and in the page's own row,
+# a placed fold was never re-decided, a replaced foot entered the median it
+# came from.  MEASURED on 8703 after its one cut: 75 of 192 records carried
+# fills (036: 0 holes measured, 6 after the cut), 192's colour fold had become
+# "median".  A HARD GATE since 2026-12-03 (LOG:473); test_r005_cut_readonly.py.
+OUT_CUT = OUT_GEOM / "cut"
 OUT_DEBUG = Path(ISS.tmp) / "debug600"
 OUT_DIRS = (OUT_MASTER, OUT_SHEET, OUT_SHEET600, OUT_CMYK, OUT_GEOM, OUT_DEBUG)
+
+
+# --- MIXED RESOLUTION (8704, control 2026-12-09) -------------------------------
+# A monthly is not always 2400 dpi throughout: 8704's colour sheets are 2400 and
+# its b/w sheets 600.  The reduce to the 600 dpi master is therefore PER PAGE,
+# from the scan's own pHYs (r005_masters.scan_dpi, the same call the sheet variant
+# makes): 4 at 2400, 1 at 600.  There is no module-level SCAN_REDUCE any more --
+# it was the constant that turned a 5385 px page into a 1346 px "master" without
+# an error.  See r005_masters_spread.md, "MIXED RESOLUTION".
+def scan_reduce(scan):
+    """The 2400 -> 600 reduce for THIS scan file: scan_dpi(scan) // MASTER_DPI."""
+    return scan_dpi(scan) // MASTER_DPI
+
+
+SHEET_MM_TOL = 0.2     # the reduce rounds a size UP by at most 1 px (0.042 mm); 0.2 mm is five of them
+MASTER_MM_TOL = 0.1    # the master is A4 to the pixel: 4961 px = 209.99 mm, 7016 = 296.99
+
+
+def check_sheet_mm(page, sheet_wh, scan_wh, dpi):
+    """THE GUARD (control 2026-12-09): the levelled 600 dpi sheet must be the SCAN's physical size.
+
+    Width and height in mm, read off the scan (px / its own dpi) and off the sheet (px / MASTER_DPI), must agree
+    within SHEET_MM_TOL, or the page STOPS.  This is the check the fixed 4:1 reduce never had: on a 600 dpi page it
+    produced 1346 x 1801 px -- a quarter-size "master" -- and nothing anywhere raised.  It guards the NEXT mistake
+    of this kind (a wrong pHYs, a wrong reduce, a resolution this file has not seen), not just the one we know."""
+    for axis, sp, sc in (("width", sheet_wh[0], scan_wh[0]), ("height", sheet_wh[1], scan_wh[1])):
+        want, got = sc / dpi * 25.4, sp / MM
+        if abs(want - got) > SHEET_MM_TOL:
+            raise PageFailed(f"r005 p{page:03d}: the levelled sheet's {axis} is {got:.2f} mm ({sp} px at {MASTER_DPI} dpi) "
+                             f"but the scan's is {want:.2f} mm ({sc} px at {dpi} dpi) -- the 2400 -> 600 reduce is wrong "
+                             f"for this page; refusing to cut a master from it")
+
+
+def check_master_mm(page, master_shape):
+    """The master is exactly A4 (A4_W_MM x A4_H_MM) within MASTER_MM_TOL, or the page STOPS."""
+    h, w = master_shape[:2]
+    for axis, px, want in (("width", w, A4_W_MM), ("height", h, A4_H_MM)):
+        if abs(px / MM - want) > MASTER_MM_TOL:
+            raise PageFailed(f"r005 p{page:03d}: the master's {axis} is {px / MM:.2f} mm ({px} px) -- A4 is {want} mm")
 
 
 def parity(page):
@@ -448,7 +501,20 @@ def outer_edges(rgb, par):
 # between the farthest hole (12.2) and the nearest type (19.2).  A fold
 # beyond the band is a MISS (no line; the sweep reports it), not a wrong
 # line -- the safe way round.
-HOLE_BAND_MM = 16.0          # search this far in from the inner frame edge
+#
+# BUT IT IS MEASURED FROM THE INNER FRAME EDGE, AND THAT EDGE IS THE
+# OPERATOR'S CUT, NOT A PROPERTY OF THE MAGAZINE.  The holes are at the FOLD,
+# which the magazine has; the band's origin is wherever the A3 sheet was split.
+# 8702 was split at H/2-360; 8703 at H/2-520, with 2000 px of overlap, which
+# puts 8703's holes 17-23 mm in -- MEASURED p010 even 17.2-18.0, p060 even
+# 20.2-20.8, p011 odd 22.1-22.7, every one of them outside this 16 mm band.
+# Every page reported `fold none` and no clip template could be derived at all
+# (the same defect THE OUTER LIMIT IS ONE FRAME'S SLACK found on the outer edge
+# for 8702).  So this and FOLD_CERT_MM below are per-issue, overridable from
+# the descriptor's `clip` block as `hole_band_mm` and `fold_cert_mm`; absent --
+# 8610 through 8702 -- the measured values here hold unchanged.
+HOLE_BAND_MM = (16.0 if ISS.clip is None or ISS.clip.hole_band_mm is None
+                else ISS.clip.hole_band_mm)   # in from the inner frame edge
 HOLE_BG_MM = 3.5             # local-mean window for the contrast test
 HOLE_DIP = 45                # a hole is this far below its local surround...
 HOLE_ABS_MAX = 120           # ...and absolutely dark: a hole is a hole, not a tint
@@ -540,6 +606,35 @@ else:
     HOLE_TEMPLATE_Y0_TOL_MM = _BUILTIN_Y0_TOL_MM
     CLIP_SOURCE = "built-in (8610's clip)"
 
+
+# THE CLIP A FOLD WAS FITTED AGAINST IS RECORDED AT MEASURE, IN THE GEOMETRY,
+# AND THE STAMP READS IT FROM THERE.  It used to be stamped at cut from the
+# constants live at cut time -- but the fold is fitted at measure, so a clip
+# changed between the two (8703: provisional clip for a 31-page sample, the
+# final one written before the re-cut) stamped the NEW clip onto folds fitted
+# under the OLD one, silently.  A geometry with no record is stamped
+# UNRECORDED, never filled in from the current constants.
+def clip_record():
+    """The clip this run fits against, for geometry/*.json."""
+    return {"source": CLIP_SOURCE,
+            "holes_mm": [float(v) for v in HOLE_TEMPLATE_MM],
+            "y0_mm": float(HOLE_TEMPLATE_Y0_MM),
+            "tol_mm": float(HOLE_TEMPLATE_Y0_TOL_MM),
+            "hole_band_mm": float(HOLE_BAND_MM),
+            "fold_cert_mm": [float(v) for v in FOLD_CERT_MM]}
+
+
+def clip_line(rec):
+    """The stamp's `clip` line, from a geometry's recorded clip."""
+    if not rec:
+        return ("UNRECORDED -- this page's geometry carries no clip; the fold "
+                "was fitted against a clip nobody wrote down (NOT the run's)")
+    return (f"{rec['source']} y0 {rec['y0_mm']:.2f}+-{rec['tol_mm']:.2f}mm "
+            + " ".join(f"{v:.2f}" for v in rec["holes_mm"])
+            + f" | band {rec['hole_band_mm']:.1f} cert "
+            + "-".join(f"{v:.1f}" for v in rec["fold_cert_mm"]))
+
+
 HOLE_TEMPLATE_TOL_MM = 0.75  # measured max 0.41, p95 0.30
 HOLE_TEMPLATE_MIN = 4        # matches; 6 on an ordinary page, 4-5 with a torn or inked-over hole
 # WHICH inliers are the clip's punches, for the fill: those within this of a
@@ -614,7 +709,7 @@ def template_score(ys):
     return int(m[k]), float(rms[j]), float(shifts[k])
 
 
-def fit_fold(holes):
+def fit_fold(holes, d_of=None):
     """The line that matches the clip template, or None.
 
     Every pair of holes proposes a line x = a*y + b (dropped if steeper than
@@ -627,11 +722,54 @@ def fit_fold(holes):
     the inliers within HOLE_FILL_NEAR_MM along the line of a template
     position -- the clip's punches and their torn fragments, the only
     candidates `cut` fills.
+
+    SELECTION: IN-BAND FIRST (8704, 2026-12-10; `d_of` given).  The ranking used to put
+    template MATCHES first, so a text column whose line spacing happens to
+    hit the template outranked the punch column -- and a line outside the
+    certification band can NEVER be certified, so it crowded out the one that
+    could.  With `d_of(a, b)` (the line x = a*y + b's distance from the inner
+    frame edge, mm, at mid-height) the first key is now "this line is in the
+    certification band AND its pair complement is" (`in_cert_band`); the old
+    score follows unchanged.  THE BEST OUT-OF-BAND PROPOSAL IS NEVER DISCARDED:
+    it is returned as `out_of_band_best` (d, matches, inliers) and written into
+    the geometry, because a fold far outside the band is a SIGNAL (8703's 183
+    came back at 3.10 mm, eleven millimetres outside, and that told us the page
+    was crooked and from another copy).  Without `d_of` the ranking is exactly
+    the old one.  KNOWN RISK, not tested by any page: a page whose TRUE fold is
+    out of band while a text column with >= 4 template rows lies IN band would
+    now take the column.  That is why the out-of-band record is not bookkeeping:
+    it is what found a real defect once (8703's 183 at 3.10 mm, eleven
+    millimetres outside the band: a crooked page from another copy), and here it
+    makes that case visible instead of silent.  Theoretical on 8704: no
+    certified page moved.
+    BEFORE THE CHANGE, written from 8703 and kept because it is the reason for
+    it: the ranking puts template MATCHES first, so a text column whose line
+    spacing happens to hit the template outranks the punch column: 8703's index
+    pages 094/099 chose columns at d 11.07 / 3.76 mm (pair sum 14.84 against
+    42.291), 097 and 098 at 2.33 / 2.09.  The fixes of 2026-12-06 (the refit through one
+    punch per slot, the inliers re-collected, the band read as a pair) all act
+    AFTER selection, so they cannot repair such a page; neither can a
+    re-measure.  What stands in for a fix: a certified conjugate's fold is
+    TAKEN (supply_folds), and where there is none the false column is caught
+    by its pair sum and PLACED (pair_false_columns, fold_fallback).  The 8703
+    text went on: "Changing the ranking changes the chosen line on every page
+    of every issue -- that is a design change for a new issue's start, not an
+    end-of-build repair."  MEASURED ON 8704 (2026-12-10, the module's own
+    fit_fold replayed on the stored candidates of all 184 pages, the old
+    ranking first reproducing all 184 recorded folds): the in-band-first
+    ranking changed the chosen line on 16 pages, ALL of them pages that were
+    failing certification, and not one certified page moved.  So the warning
+    earned its keep as a demand for evidence -- it is why the replay and a
+    written prediction exist -- and the evidence contradicts its claim.  8704
+    was a new issue's start in any case; 8703's folds were chosen under the OLD
+    ranking and a re-measure of any earlier issue would not reproduce them
+    (HARVEST).  The reason the harm is bounded: certification already requires
+    the band, so no page that was certified can be harmed by preferring it.
     """
     if len(holes) < FOLD_MIN_HOLES:
         return None
     pts = np.array([(cx, cy) for cx, cy, _ in holes])
-    seen, best = set(), None
+    seen, best, best_out = set(), None, None
     for i in range(len(pts)):
         for j in range(i + 1, len(pts)):
             (x1, y1), (x2, y2) = pts[i], pts[j]
@@ -653,18 +791,60 @@ def fit_fold(holes):
             m, rms, shift = template_score(pts[inl, 1])
             if m < HOLE_TEMPLATE_MIN:
                 continue
-            score = (m, -rms, n, -float(res[inl].mean()))
+            tail = (m, -rms, n, -float(res[inl].mean()))
+            inb = 0
+            if d_of is not None:
+                d = d_of(a, b)
+                inb = 1 if in_cert_band(d) else 0
+                if not inb and (best_out is None or tail > best_out[0]):
+                    best_out = (tail, d, m, n)
+            score = (inb,) + tail
             if best is None or score > best[0]:
                 best = (score, inl, shift)
     if best is None:
         return None
-    (m, neg_rms, _, _), inl, shift = best
-    poly = np.polyfit(pts[inl, 1], pts[inl, 0], 1)          # x = f(y)
+    (win_inb, m, neg_rms, _, _), inl, shift = best
+    # THE LINE GOES THROUGH THE PUNCHES, ONE EACH -- not through every inlier.
+    # The inliers are every candidate within FOLD_TOL of the winning line:
+    # the punches, and the torn fragments and crease debris beside them, so a
+    # least-squares fit over all of them weighs a slot by how torn it is.
+    # MEASURED on 8703 (tests/r005_fold_slope_check.py, against the punches
+    # located again in the pixels): 103's 14 inliers (6 punches + 8
+    # fragments) tilted its line +0.158 deg against the column's +0.416, 1.21
+    # mm off at the top; 090 0.78, 095 1.02, 096 0.65 mm; clean 025 0.00.
+    # Per matched slot the PUNCH is the largest inlier at its row (fragments
+    # are small); the refit is through those, so every punch counts once.
+    # AND THE INLIERS ARE COLLECTED AGAIN ON THE REFITTED LINE, until they stop
+    # changing.  They were taken once, against the PAIR that proposed the
+    # winner; where that pair's slope was wrong, a real punch fell outside
+    # FOLD_TOL and could never come back: 103's bottom punch (y 237.6, d 20.46,
+    # located in the pixels) was not an inlier, so the refit had five punches
+    # to go through.  The template score and shift stay the selection's -- they
+    # decide WHETHER this is the clip (and certification reads them); this only
+    # finds where its line runs.
+    slot_y = (shift + np.asarray(HOLE_TEMPLATE_MM)) * MM
+    size = np.array([s for _, _, s in holes])
+    for _ in range(5):
+        reps = []
+        for ty in slot_y:
+            at = np.flatnonzero(inl & (np.abs(pts[:, 1] - ty) <= HOLE_FILL_NEAR_MM * MM))
+            if len(at):
+                reps.append(at[np.argmax(size[at])])
+        fit_on = np.asarray(reps) if len(reps) >= 2 else np.flatnonzero(inl)
+        poly = np.polyfit(pts[fit_on, 1], pts[fit_on, 0], 1)    # x = f(y)
+        again = np.abs(pts[:, 0] - np.polyval(poly, pts[:, 1])) < FOLD_TOL_MM * MM
+        if (again == inl).all():
+            break
+        inl = again
     res = np.abs(pts[inl, 0] - np.polyval(poly, pts[inl, 1]))
     punches = np.abs(pts[:, 1][:, None] / MM - (shift + np.asarray(HOLE_TEMPLATE_MM))[None, :]
                      ).min(1) <= HOLE_FILL_NEAR_MM
     return {"poly": poly, "n": int(inl.sum()), "template": m, "template_rms_mm": -neg_rms,
             "residual_mm": float(res.mean() / MM),
+            "in_band": bool(win_inb) if d_of is not None else None,
+            # the best proposal OUTSIDE the band, whether or not it lost (None: no d_of, or none existed)
+            "out_of_band_best": None if best_out is None else {"d_mm": round(float(best_out[1]), 2),
+                                                               "template": int(best_out[2]), "n": int(best_out[3])},
             "holes": [holes[i] for i in np.flatnonzero(inl & punches)]}
 
 
@@ -838,10 +1018,60 @@ def find_logo(gray, par, tmpl):
 # measure, part 1: level and grade  (verbatim from the sheet variant)
 # ---------------------------------------------------------------------------
 
-def level_page(page):
-    """Skew off the thumb, rotate the 2400 scan, re-measure, re-level once.
+RELEVEL_NAME = 'r005-relevel.txt'
 
-    Returns (angle, residual, full2400 PIL RGB, img600 PIL RGB, notes).  The
+
+def relevel_record():
+    """{page:int -> (correction_deg, reason)} from reviewed/r005-relevel.txt.
+
+    A DECLARED PER-PAGE CORRECTION, for a page whose levelling this step got
+    wrong and CANNOT KNOW IT GOT WRONG: measure_skew() produces the angle and
+    residual_of() checks it with THE SAME INSTRUMENT, so a page the instrument
+    misreads is misread twice and the SKEW_RESIDUAL_MAX gate never fires.
+    MEASURED on 8703: masters 015 and 167 sit at -0.222 and +0.275 by three
+    instruments of other kinds, against a published-corpus median of 0.025 and
+    maximum of 0.129 over 25 pages -- and NEITHER is in r005_flagged.json,
+    whose every entry is anchor/fold/unknown.  167 is figure-heavy with little
+    clean body text, which is the page measure_skew has least to work with and
+    the page its own re-measurement is least able to catch.
+
+    Tab-separated, '#' comments:
+        page  correction  instrument_before  instrument_after  reason
+    `correction` is degrees to apply ON TOP of this step's own angle, in
+    r150's `rot` convention (+ clockwise), so ONE sign rule covers crops and
+    pages.  `instrument_before` is the different-kind reading that established
+    it, with n and rms; `instrument_after` is the same instrument re-run after
+    the re-level, so the row records its own verification.  r005's Verification
+    requires every declared row to carry an after-value within
+    SKEW_RESIDUAL_MAX; an EMPTY after-field is a finding, not a pass.
+    """
+    path = Path(ISS.issue_dir) / 'reviewed' / RELEVEL_NAME
+    out = {}
+    if not path.exists():
+        return out
+    for n, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        f = line.split('\t')
+        if len(f) < 2:
+            raise PageFailed(f'{RELEVEL_NAME}:{n}: need at least page and '
+                             f'correction, tab-separated')
+        try:
+            out[int(f[0])] = (float(f[1]), (f[4] if len(f) > 4 else '').strip())
+        except ValueError:
+            raise PageFailed(f'{RELEVEL_NAME}:{n}: page and correction must be '
+                             f'numbers, got {f[0]!r} {f[1]!r}')
+    return out
+
+
+RELEVEL = None   # filled on first use; {page: (correction, reason)}
+
+
+def level_page(page):
+    """Skew off the thumb, rotate the scan at ITS resolution, re-measure, re-level once.
+
+    Returns (angle, residual, full-resolution PIL RGB, img600 PIL RGB, notes); for a 600 dpi page the two images
+    are the same size.  The
     same two-pass arrangement as the sheet variant, for the same reason: the
     thumb is 1/16 scale and cannot resolve a hundredth of a degree.
     """
@@ -868,14 +1098,54 @@ def level_page(page):
                      f"LOOK AT the page")
         angle = 0.0
 
+    dpi = scan_dpi(scan)
+    reduce = dpi // MASTER_DPI                  # 4 at 2400, 1 at 600
+
     def levelled(a):
         f = Image.open(scan).convert("RGB")
         f = f.rotate(a, resample=Image.BICUBIC, fillcolor=(0, 0, 0))
-        return f, f.reduce(SCAN_REDUCE)
+        r = f.reduce(reduce)
+        check_sheet_mm(page, r.size, f.size, dpi)
+        return f, r
 
     def residual_of(im):
         return measure_skew(np.array(im.reduce(MASTER_DPI // THUMB_DPI)
                                      .convert("L"), float))
+
+    # A DECLARED CORRECTION OVERRIDES THE BLIND PASS, AND SUPPRESSES IT.
+    # It comes from an instrument of another kind (a justified column's left
+    # margin, a printed rule); letting residual_of() -- the same instrument
+    # that produced the wrong angle -- then "correct" it back is precisely the
+    # defect the declaration exists to repair.  One rotation, so the page is
+    # resampled once.
+    global RELEVEL
+    if RELEVEL is None:
+        RELEVEL = relevel_record()
+    declared = RELEVEL.get(page)
+    if declared is not None:
+        corr, why = declared
+        # TWO CONVENTIONS MEET HERE AND THEY HAVE OPPOSITE SIGNS.
+        #   `angle` is what goes to PIL `rotate()`, and MEASURED by experiment:
+        #   a page whose rule descends to the right at +0.30 is levelled by
+        #   rotate(+0.30); rotate(-0.30) takes it to +0.606, DOUBLED.
+        #   `corr` is in r150's `rot` convention, + CLOCKWISE, which is
+        #   -(the page's measured angle) -- 167 measures +0.275 and declares
+        #   -0.275.
+        # So the correction is SUBTRACTED.  `angle + corr` would turn the page
+        # the wrong way by exactly twice its error, and -- because a declared
+        # page SUPPRESSES the blind residual pass by design -- NOTHING IN THIS
+        # STEP WOULD CATCH IT.  Only `instrument_after` would, after the fact.
+        # Caught by 64er_8703 reading this branch against PIL's docs; control's
+        # own both-directions test had exercised the PARSER and never the
+        # ROTATION, which is the test defining what it cannot see.
+        # tests/test_r005_relevel_sign.py fails if this becomes `+`.
+        angle = angle - corr
+        full, img = levelled(angle)
+        residual = residual_of(img)
+        notes.append(f"SKEW declared: {corr:+.3f} deg applied on top "
+                     f"({RELEVEL_NAME}), total {angle:+.3f}, blind residual "
+                     f"now {residual:+.2f} -- NOT re-levelled from it. {why}")
+        return angle, residual, full, img, notes
 
     full, img = levelled(angle)
     residual = residual_of(img)
@@ -938,23 +1208,31 @@ def level_page(page):
     return angle, residual, full, img, notes
 
 
-def grade_page(stem, full, stamp):
-    """Separate the levelled 2400 sheet, undo the GCR, render once, reduce 4:1.
+def grade_page(stem, full, stamp, reduce=4):
+    """Separate the levelled sheet, undo the GCR, render once, reduce `reduce`:1.
 
-    Writes masters2400/NNN.png, cmyk2400/NNN.tif + NNN.colors.txt and
-    sheets600/NNN.png.  Returns the sheets600 array (h, w, 3) uint8.
+    `reduce` is scan_dpi // MASTER_DPI for THIS page.  Writes masters2400/NNN.png ONLY for a 2400 dpi page (reduce >
+    1) -- a 600 dpi page has no 2400 sheet, its full-resolution render IS sheets600, and publishing it under
+    masters2400 would claim a resolution it does not have (the sheet variant's rule).  A masters2400/NNN.png that
+    already exists for a 600 dpi page is a STALE file from another run and stops the page: nothing may find it and
+    take it for a 2400 dpi master.  Always writes cmyk2400/NNN.tif + NNN.colors.txt (the separation, at whatever
+    resolution the scan had; the stamp says which) and sheets600/NNN.png.  Returns the sheets600 array (h, w, 3)
+    uint8.
     """
+    stale = OUT_SHEET / f"{stem}.png"
+    if reduce == 1 and stale.exists():
+        raise PageFailed(f"r005 p{stem}: {stale} exists but this is a 600 dpi scan -- a masters2400 file for a page "
+                         f"with no 2400 dpi sheet; remove it by hand (it is derived) after looking at where it came from")
     with tempfile.TemporaryDirectory(prefix=f"r005_{ISSUE}_{stem}_") as work:
         work = Path(work)
         profile_txt = OUT_CMYK / f"{stem}.colors.txt"
         write_profile(ANCHORS, LEVELS, profile_txt, VARIANT)
         src_png, cmyk_tiff = work / "in.png", work / "sep.tiff"
         full.save(src_png)
-        separate_and_render(src_png, cmyk_tiff, OUT_SHEET / f"{stem}.png",
-                            profile_txt, stamp)
+        full_png = (OUT_SHEET if reduce > 1 else work) / f"{stem}.png"
+        separate_and_render(src_png, cmyk_tiff, full_png, profile_txt, stamp, dpi=MASTER_DPI * reduce)
         archive_cmyk(cmyk_tiff, OUT_CMYK / f"{stem}.tif", stamp)
-    sheet = np.array(Image.open(OUT_SHEET / f"{stem}.png").convert("RGB")
-                     .reduce(SCAN_REDUCE))
+        sheet = np.array(Image.open(full_png).convert("RGB").reduce(reduce))
     save_master(sheet, OUT_SHEET600 / f"{stem}.png", stamp)
     return sheet
 
@@ -988,7 +1266,10 @@ def measure_geometry(rgb, page, angle, residual, notes, tmpl):
         notes.append(f"EDGES {key} from the {'prop' if key == 'bot' else 'frame'}: "
                      f"the paper trace ran {depth:.1f} mm in at {t:+.2f} deg -- ink to the trim")
     holes = find_holes(gray, par)
-    fold = fit_fold(holes)
+    # the line's distance from the inner frame edge at mid-height, for the in-band ranking
+    d_of = ((lambda a, b: (w - 1 - (a * h / 2.0 + b)) / MM) if par == "even"
+            else (lambda a, b: (a * h / 2.0 + b) / MM))
+    fold = fit_fold(holes, d_of)
     source = "holes"
     if fold is None:
         nb = neighbour_boundary(rgb, par)
@@ -1020,9 +1301,12 @@ def measure_geometry(rgb, page, angle, residual, notes, tmpl):
                  "template": fold.get("template", 0) if fold else 0,
                  "template_rms_mm": fold.get("template_rms_mm") if fold else None,
                  "tilt_deg": None if fold is None else tilt(fold["poly"]),
+                 "in_band": None if not fold else fold.get("in_band"),
+                 "out_of_band_best": None if not fold else fold.get("out_of_band_best"),
                  "holes": [[float(a), float(b), float(c)] for a, b, c in fold.get("holes", [])] if fold else []},
         "holes": [[float(a), float(b), float(c)] for a, b, c in holes],
         "anchor": None if logo is None else {"source": "logo", **logo},
+        "clip": clip_record(),
         "notes": notes,
     }
 
@@ -1080,16 +1364,19 @@ def measure(page):
     for d in OUT_DIRS:
         d.mkdir(parents=True, exist_ok=True)
     angle, residual, full, img, notes = level_page(page)
+    reduce = round(full.size[0] / img.size[0])      # 4 at 2400 dpi, 1 at 600 (level_page checked it against the mm)
     rgb = np.array(img)                      # the levelled, UNGRADED 600 dpi sheet
     geom = measure_geometry(rgb, page, angle, residual, notes, TEMPLATE)
+    geom["scan_dpi"] = MASTER_DPI * reduce       # the separator's resolution: cut stamps the matching grade
     f, anchor = geom["fold"], geom["anchor"]
-    stamp = stamp_text(VARIANT, **{"page": f"{stem} of {ISSUE}",
+    stamp = stamp_text(VARIANT, grade_dpi=MASTER_DPI * reduce, **{"page": f"{stem} of {ISSUE}",
                                    "phase": "measure",
+                                   "scan-dpi": f"{MASTER_DPI * reduce}",
                                    "skew": f"{angle:+.2f} -> {residual:+.2f} deg",
                                    "fold": f["source"],
                                    "anchor": f"logo {anchor['score']:.2f}" if anchor else "none",
                                    "notes": "; ".join(notes) or "(none)"})
-    grade_page(stem, full, stamp)
+    grade_page(stem, full, stamp, reduce)
     (OUT_GEOM / f"{stem}.json").write_text(json.dumps(geom, indent=1))
     draw_debug(img, geom, OUT_DEBUG / f"{stem}.png")
     print(f"p{stem}: skew {angle:+.2f} -> {residual:+.2f} deg | edges T {tilt(geom['edges']['top']):+.2f} "
@@ -1098,7 +1385,7 @@ def measure(page):
           + (f" t={f['template']}/{f['template_rms_mm']:.2f}" if f["source"] == "holes" else "")
           + (f" x={np.polyval(f['poly'], rgb.shape[0] / 2):.0f} tilt {f['tilt_deg']:+.2f}" if f["poly"] else "")
           + f" | logo {'%.2f' % anchor['score'] if anchor else 'none'}"
-          + f" | grade {GRADE_SHA}"
+          + f" | grade {grade_for(MASTER_DPI * reduce)[0]}"
           + "".join(f"\n      NOTE p{stem}: {n}" for n in notes), flush=True)
 
 
@@ -1336,13 +1623,11 @@ def fit_foot(geoms):
                 f"bed kept) -- replaced with the issue median {med:.2f} mm over "
                 f"{len(sound)} measured pages")
             replaced.append(g["page"])
-            # Back into the sidecar, not only into this run's memory: the
-            # sidecar is what a check reads (the foot audit over all 192 found
-            # p179 that way), and left at 0.00 it re-flags a repaired page as
-            # the defect on every future audit.  Written with the note, so the
-            # sidecar, the stamp and the master say the same thing -- and a
-            # later cut() reads a sound foot and keeps the note.
-            (OUT_GEOM / f"{g['page']:03d}.json").write_text(json.dumps(g, indent=1))
+            # NOT back into the measure record: a replaced foot read there by
+            # the next cut is a "sound" foot and enters the median it came
+            # from.  The replacement and its note reach the CUT record (cut()
+            # writes geometry/cut/NNN.json for every page it cuts), which is
+            # what an audit of cut-time feet reads -- p179 was found that way.
     outliers = sorted((p, round(d, 2)) for p, d in depths.items()
                       if d >= FOOT_FRAME_MM and abs(d - med) > FOOT_OUTLIER_MM)
     return med, replaced, outliers
@@ -1447,11 +1732,17 @@ PUNCH_FILL_MIN_MM = 2.0      # fill at least this diameter: r = max(d/2, 1.0) + 
 
 def punch_priors(geoms):
     """(median fold distance from the inner frame edge in mm, median template
-    shift in mm) over the pages whose fold came from the holes."""
+    shift in mm, p5 distance) over the pages whose fold came from the holes AND is
+    certified (fold_certified): an uncertified hole fold does not set the priors."""
     dist, shift = [], []
     for g in geoms:
         f = g["fold"]
         if f["source"] != "holes" or not f["poly"] or not f["holes"]:
+            continue
+        # CERTIFIED ONLY (8704, 2026-12-10): a fold that failed certification must not set the priors that place everything else.
+        # On 8704 seven uncertified out-of-band hole folds sat in this population: over every hole fold median 20.96 / p5 17.64 mm,
+        # over the certified ones 21.08 / 18.36 (a 0.72 mm move on the 15 pages placed at the p5).
+        if not fold_certified(g):
             continue
         w, h = g["sheet_px"]
         x = float(np.polyval(f["poly"], h / 2.0))
@@ -1485,6 +1776,24 @@ def punch_priors(geoms):
             "  template against the stored candidates before going further."
             % len(dist))
     return float(np.median(dist)), float(np.median(shift)), float(np.percentile(dist, 5))
+
+
+PARITY_PRIORS_MIN = 20     # certified hole folds a parity needs before it gets priors of its own
+
+
+def punch_priors_by_parity(geoms, fallback):
+    """{"even": (median d, template shift, p5 d), "odd": (...)} over the CERTIFIED hole folds of each parity (8704, 2026-12-10).
+
+    THE PRIOR IS PARITY-DEPENDENT AND A SINGLE MEDIAN IS THE AVERAGE OF TWO POPULATIONS.  MEASURED on 8704 (161 certified folds): even pages
+    median 21.89 mm (sd 1.61, n=80), odd 20.30 (sd 1.63, n=81) -- the two sum to 42.19, the sheet constant expressing itself: a page's gutter
+    distance and its conjugate's are complementary by construction.  Placing an even page at the global median was a known -0.8 mm error,
+    an odd page +0.8 mm.  A parity with fewer than PARITY_PRIORS_MIN certified folds takes `fallback` (the global priors)."""
+    out = {}
+    for par in ("even", "odd"):
+        sub = [g for g in geoms if g["parity"] == par]
+        n = sum(1 for g in sub if g["fold"]["source"] == "holes" and g["fold"]["poly"] and g["fold"]["holes"] and fold_certified(g))
+        out[par] = punch_priors(sub) if n >= PARITY_PRIORS_MIN else fallback
+    return out
 
 
 # A FOLD THAT DID NOT COME FROM THE HOLES IS NOT A FOLD.  MEASURED on 8701:
@@ -1536,11 +1845,33 @@ def ink_stop_mm(rgb, par):
     return float(np.median(xs[np.abs(xs - med) < 1.5 * MM])) / MM
 
 
-def fold_fallback(g, rgb, priors):
+def logo_window_gutter_d(geom, fit, halves, n_pages):
+    """Distance, mm, of a wordmark-placed window's GUTTER EDGE from the sheet's inner frame edge, for a page with a wordmark whose fold is
+    NOT certified (so cut_page places its window by the wordmark, corrected by its half's offset); None otherwise.  Mirrors cut_page's x0."""
+    if not geom.get("anchor") or fold_certified(geom) or geom["fold"].get("source") == "taken":
+        return None
+    w, _ = geom["sheet_px"]
+    S_, _B = fit[geom["parity"]]
+    x0 = int(round(geom["anchor"]["x"] - S_))
+    k = (half_of(geom, n_pages), geom["parity"])
+    if halves and k in halves:
+        x0 = int(round(x0 - halves[k]))
+    return (w - 1 - (x0 + MASTER_W_PX)) / MM if geom["parity"] == "even" else x0 / MM
+
+
+def fold_fallback(g, rgb, priors, pair_d=None):
     """Re-place a fold that did not come from the holes; return a NOTE or None."""
     f = g["fold"]
-    if f["source"] in ("holes", "inkstop", "p5", "median"):
-        return None                                       # from the holes, or placed by a previous cut
+    pf = f.get("pair_false")
+    # A FOLD FROM THE HOLES HOLDS ONLY IF IT IS CERTIFIED (8704, 2026-12-10).  This used to read `source == "holes"` and stop: an
+    # UNcertified hole fold (out of the band, or under 4 template rows) was treated as an answer because of where it came from rather than
+    # whether it holds -- the converse of the rule that a fold NOT from the holes is not a fold.  The pair test flags a false column only when
+    # the partner also has a hole fold, so on 8704 pp 120 and 154 (partners 65 and 31 have none; no wordmark either) the window was placed
+    # on a false fold at 6.75 / 3.36 mm and each master carried ~17 mm of its NEIGHBOUR in the gutter.  A TAKEN fold, or one placed by a
+    # previous cut, stays; anything else goes through the fallback below.
+    certified_holes = f["source"] == "holes" and bool(f.get("poly")) and fold_certified(g)
+    if (certified_holes or f["source"] in ("inkstop", "p5", "median", "pair", "taken")) and not pf:
+        return None                                       # certified holes, TAKEN, or placed by a previous cut
     w, h = g["sheet_px"]
     dist_mm = priors[0]
     cur = None
@@ -1552,6 +1883,11 @@ def fold_fallback(g, rgb, priors):
         d = ink_stop_mm(rgb, g["parity"])
         if d is not None and abs(d - dist_mm) <= FOLD_BAND_MM:
             src, new = "inkstop", d
+    # THE PAIR (8704, 2026-12-10): a page with NO wordmark whose conjugate HAS one (and whose own fold is not certified, so nothing was TAKEN)
+    # takes its fold from the sheet constant: d = PAIR_SUM_MM - the conjugate's wordmark-placed window gutter edge.  A wordmark window is
+    # good to sd 1.05 mm against the fold; a parity-correct prior to sd 1.63; the constant (42.291, sd 0.028 over 82 pairs) carries it across.
+    if new is None and pair_d is not None and not g.get("anchor"):
+        src, new = "pair", pair_d
     if new is None:
         if cur is not None and abs(cur - dist_mm) <= FOLD_BAND_MM:
             return None                                   # a colour fold that agrees
@@ -1574,7 +1910,11 @@ def fold_fallback(g, rgb, priors):
     f["source"] = src
     return (f"FOLD re-placed ({old} -> {src}): {new:.2f} mm from the inner frame edge"
             + ("" if cur is None else f", was {cur:.2f} mm")
-            + f" (issue median hole fold {dist_mm:.2f} mm, band +-{FOLD_BAND_MM})")
+            + (f" (issue median hole fold {dist_mm:.2f} mm, band +-{FOLD_BAND_MM})" if src != "pair" else
+               f" (the conjugate has its wordmark: {PAIR_SUM_MM:.3f} - its window's gutter edge {PAIR_SUM_MM - new:.2f} mm)")
+            + ("" if not pf else
+               f" -- THE HOLE FOLD WAS A FALSE COLUMN: with p{pf['conjugate']:03d}'s its pair sum is "
+               f"{pf['pair_dev_mm']:+.2f} mm off the constant (tol {pf['tol_mm']:.2f}); this fold is PLACED, not measured"))
 
 
 def fill_punches(g, gray, priors):
@@ -1590,7 +1930,7 @@ def fill_punches(g, gray, priors):
     # line, so a +-3 mm window saw NOTHING on all six rows while the census
     # found every one of them in the delivered PDF.  The same slack the
     # no-fold case has always used is the right slack for a placed one.
-    from_holes = bool(f["poly"]) and f.get("source") == "holes"
+    from_holes = bool(f["poly"]) and f.get("source") in ("holes", "taken")   # a TAKEN fold is a hole line too (conjugate)
     slack = 0.0 if from_holes else PUNCH_PLACED_SLACK_MM
     if f["poly"]:
         fold_x = lambda y: float(np.polyval(f["poly"], y))
@@ -1780,7 +2120,15 @@ def fill_punches(g, gray, priors):
 # 8609-8612 were cut on the wordmark and are NOT re-cut (owner: a pass over old
 # issues is theirs to start).
 FOLD_CERT_TEMPLATE = 4       # clip-template rows matched, at least
-FOLD_CERT_MM = (6.0, 14.0)   # from the inner frame edge (hole folds measured 8.1-13.3)
+# The certification window is from the inner frame edge (hole folds measured
+# 8.1-13.3) -- and, exactly as for HOLE_BAND_MM above, THAT EDGE IS WHERE THE
+# OPERATOR CUT THE A3 SHEET, so the window is per-issue while the fold it
+# certifies is a property of the magazine.  8702 was cut at H/2-360, 8703 at
+# H/2-520, and 8703's folds lie 17-23 mm in: this 6-14 mm window would certify
+# nothing there even once the band reaches the holes.  Hence overridable as the
+# `clip` block's `fold_cert_mm`; absent, the measured pair holds.
+FOLD_CERT_MM = ((6.0, 14.0) if ISS.clip is None or ISS.clip.fold_cert_mm is None
+                else ISS.clip.fold_cert_mm)
 FOLD_GATE_MM = 0.5           # master gutter edge vs the certified fold
 
 
@@ -1789,15 +2137,205 @@ def fold_mid_x(geom):
     return float(np.polyval(geom["fold"]["poly"], h / 2.0)) if geom["fold"]["poly"] else None
 
 
+def pair_false_columns(geoms):
+    """{page: {conjugate, pair_dev_mm, tol_mm}} for every UNCERTIFIED fitted hole fold whose conjugate also has a
+    fitted hole fold and whose pair sum is off PAIR_SUM_MM by more than the tolerance -- a false column.
+    fit_fold ranks by template matches, so an index page's text column can outrank its punches (8703 094/099,
+    pair sum 14.84 against 42.291); certifying refuses such a fold, but cut used it anyway, masking a gutter
+    strip along a text column.  TOLERANCE, declared before it was computed (LOG 8703 2026-12-06 22:14):
+    max(1.0 mm, 6 sd) of the pair-sum deviation over the issue's pairs whose BOTH fitted hole folds are
+    certified (8703: 87 pairs, sd 0.605 -> 3.63 mm).  Only where the issue DECLARES its band (PAIR_BAND):
+    PAIR_SUM_MM is 8703's split, and 8611-8702 keep their behaviour (tests/r005_pair_false_check.py)."""
+    if not PAIR_BAND:
+        return {}
+    by = {g["page"]: g for g in geoms}
+    fitted = lambda g: g.get("fold_fitted", g["fold"])
+    def dmm(g):
+        f = fitted(g)
+        if f.get("source") != "holes" or not f.get("poly"):
+            return None
+        x = float(np.polyval(f["poly"], g["sheet_px"][1] / 2.0)); w = g["sheet_px"][0]
+        return (w - 1 - x) / MM if g["parity"] == "even" else x / MM
+    cert = lambda g: fold_certified(dict(g, fold=fitted(g)))
+    devs = [dmm(by[p]) + dmm(by[N_PAGES + 1 - p]) - PAIR_SUM_MM for p in range(1, N_PAGES // 2 + 1)
+            if p in by and N_PAGES + 1 - p in by and dmm(by[p]) is not None and dmm(by[N_PAGES + 1 - p]) is not None
+            and cert(by[p]) and cert(by[N_PAGES + 1 - p])]
+    if len(devs) < 2:
+        return {}
+    tol = max(1.0, 6 * float(np.std(devs, ddof=1)))
+    out = {}
+    for g in geoms:
+        q = N_PAGES + 1 - g["page"]
+        if q not in by or cert(g):
+            continue
+        a, b = dmm(g), dmm(by[q])
+        if a is None or b is None:
+            continue
+        dev = a + b - PAIR_SUM_MM
+        if abs(dev) > tol:
+            out[g["page"]] = {"conjugate": q, "pair_dev_mm": round(dev, 3), "tol_mm": round(tol, 3)}
+    return out
+
+
 def fold_certified(geom):
     """The fold is from the clip's holes, matches the template, and sits where folds sit."""
     f = geom["fold"]
     x = fold_mid_x(geom)
-    if f["source"] != "holes" or x is None or (f.get("template") or 0) < FOLD_CERT_TEMPLATE:
+    if f["source"] not in ("holes", "taken") or x is None or (f.get("template") or 0) < FOLD_CERT_TEMPLATE:
         return False
     w, _ = geom["sheet_px"]
     d = (w - 1 - x) / MM if geom["parity"] == "even" else x / MM
-    return FOLD_CERT_MM[0] <= d <= FOLD_CERT_MM[1]
+    return in_cert_band(d)
+
+
+def in_cert_band(d):
+    """A fold distance inside the certification band -- AS A PAIR where the
+    issue declares its band.  A sheet's two halves are one scan, so a true
+    crease at d on one page sits at PAIR_SUM_MM - d on its conjugate.  A band
+    that admits d but not PAIR_SUM_MM - d certifies one half of a sheet and
+    rejects the other: 8703's declared 14-27 admitted a fold at 14 while the
+    28.29 it forces was rejected, and rejected 27.5 while admitting its 14.79
+    (instance 14).  So a fold is certified only if it AND its forced conjugate
+    lie in the band -- no new number, the declared band read as a pair
+    (14-27 -> 15.29-27.00).  PAIR_SUM_MM is 8703's measured split; an issue on
+    the default band (no `fold_cert_mm` in its clip: 8611-8702) keeps its band
+    as it was, since its split is not that one (tests/r005_foldcert_pair_check.py)."""
+    lo, hi = FOLD_CERT_MM
+    d = round(d, 6)          # to the micrometre: d comes back from a pixel x, and 27 must read 27 on both halves
+    if not lo <= d <= hi:
+        return False
+    return not PAIR_BAND or lo <= round(PAIR_SUM_MM - d, 6) <= hi
+
+
+# --- a fold TAKEN from the conjugate page ---------------------------------
+# Files N and N_PAGES+1-N are crops of ONE raw scan of one sheet side, split
+# by the operator with an overlap of exactly 4000 raw px (1000 px at 600 dpi).
+# MEASURED on 8703: thumbs 096/097 and 025/168 correlate r 0.998/0.997 at
+# exactly that overlap, 249 and 251 px fall to r 0.80-0.84.  So the crease is
+# ONE line seen twice, and where one page's fit is certified and the other's
+# is not (8703 p097: the index column outvoted the punches, d 2.33 mm), the
+# certified line can be carried across instead of trusting the failed fit.
+#
+# THE TRANSFORM: each file is levelled on its own -- PIL rotate(angle) about
+# its own centre, then reduced -- so a point is un-levelled in the source
+# file, shifted by the split in raw (600-scale) coordinates, and levelled in
+# the destination.  Rotation preserves lines, so the line is mapped as two
+# points.  DESKEW_SIGN was SETTLED ON PIXELS, not reasoned: 8703 096 -> 097
+# (angles +0.30/+0.36), 10 textured 61x61 patches in the overlap, NCC median
+# 0.993 and residual 0.10/0.20 px (dx/dy) with +1; 0.497 and 3.9/6.0 px with
+# -1.  SUPPORTED at a deskew difference >= 0.1 deg: T2b under the FINAL offset
+# criterion is 24 PASS / 9 FAIL, and a wrong sign would displace a patch by
+# about 2 * dtheta * its distance from the centre -- TENS of px at 0.1-0.3 deg,
+# not one -- so 24 pairs landing within 1 px support +1.  The 9 failures are 2
+# cross-copy pairs and 7 ambiguous halftone patches, unresolved.
+# THIS IS THE POINT-MAPPING SIGN ONLY -- the sign of the tilt correction,
+# tilt_B = tilt_A +- (skew_B - skew_A), is a DIFFERENT claim, untested, and
+# HARVEST says so.
+# Figures and their sources: issues/<ISSUE>/reviewed/r005-supplied-fold.txt,
+# which is COMMITTED.  Do not cite the issue LOG.md here -- it is git-ignored,
+# so a committed pointer to it points at nothing.
+#
+# SCOPE (control, 2026-12-03): per page, this issue's mechanism only -- not
+# "fit the crease once per sheet side", which is the next clip-bound issue's
+# design.  A fold is TAKEN only where this page's own fold is NOT certified
+# and its conjugate's FITTED hole fold IS; a taken fold is never a source; it
+# is applied AFTER the issue-wide fits (window, half offsets, punch priors),
+# so it feeds none of them and no overlap estimate; it is stamped TAKEN with
+# the source page and file; and a taken fold whose distance falls outside
+# FOLD_CERT_MM is REFUSED LOUDLY and the page keeps its own (uncertified) fold.
+OVERLAP_MM = 4000 / 2400 * 25.4   # the operator's split: 4000 raw px at 2400 dpi == 1000 at 600 == 42.33 mm
+OVERLAP_PX_600 = int(round(OVERLAP_MM * MM))   # 1000, FROM MM so it holds for a 600 dpi page too (8704: PAD 2000@2400, 500@600, both 42.33 mm)
+PAIR_SUM_MM = (OVERLAP_PX_600 - 1) / MM   # d(even) + d(odd) for one crease, by the d convention: 999 px
+PAIR_BAND = ISS.clip is not None and ISS.clip.fold_cert_mm is not None   # only a DECLARED band is read as a pair
+DESKEW_SIGN = +1               # settled on pixels, see above
+DESKEW_SIGN_BASIS = ("pixels 096->097, deskew diff 0.06 deg: NCC 0.993 / residual 0.10-0.20 px with +1, "
+                     "0.497 / 3.9-6.0 px with -1")
+
+
+def _level_rot(x, y, w, h, deg):
+    t = math.radians(deg) * DESKEW_SIGN
+    cx, cy = w / 2.0, h / 2.0
+    return (cx + (x - cx) * math.cos(t) + (y - cy) * math.sin(t),
+            cy - (x - cx) * math.sin(t) + (y - cy) * math.cos(t))
+
+
+def conjugate_point(x, y, gsrc, gdst):
+    """A point of gsrc's levelled 600 dpi sheet, in gdst's levelled sheet."""
+    ws, hs = gsrc["sheet_px"]
+    wd, hd = gdst["sheet_px"]
+    xr, yr = _level_rot(x, y, ws, hs, -gsrc["skew"]["angle"])
+    xr = xr - (ws - OVERLAP_PX_600) if gsrc["parity"] == "even" else xr + (wd - OVERLAP_PX_600)
+    return _level_rot(xr, yr, wd, hd, gdst["skew"]["angle"])
+
+
+def take_fold(g, gsrc):
+    """gsrc's fitted fold, carried into g's levelled sheet: a fold dict (source 'taken')."""
+    fs = gsrc["fold"]
+    _, hs = gsrc["sheet_px"]
+    pts = [conjugate_point(float(np.polyval(fs["poly"], y)), y, gsrc, g) for y in (0.2 * hs, 0.8 * hs)]
+    (x1, y1), (x2, y2) = pts
+    a = (x2 - x1) / (y2 - y1)
+    poly = [a, x1 - a * y1]
+    holes = []
+    for hx, hy, size in fs["holes"]:
+        X, Y = conjugate_point(hx, hy, gsrc, g)
+        holes.append([X, Y, size])
+    return {"source": "taken", "poly": poly, "n": fs["n"], "residual_mm": fs.get("residual_mm"),
+            "template": fs.get("template"), "template_rms_mm": fs.get("template_rms_mm"),
+            "tilt_deg": math.degrees(math.atan(a)), "holes": holes,
+            "taken_from": {"page": gsrc["page"], "file": f"{gsrc['page']:03d}.png",
+                           "fitted_d_mm": None, "deskew_sign": DESKEW_SIGN, "deskew_sign_basis": DESKEW_SIGN_BASIS,
+                           "overlap_px_600": OVERLAP_PX_600}}
+
+
+def fold_d_mm(geom, fold=None):
+    f = fold or geom["fold"]
+    if not f["poly"]:
+        return None
+    w, h = geom["sheet_px"]
+    x = float(np.polyval(f["poly"], h / 2.0))
+    return (w - 1 - x) / MM if geom["parity"] == "even" else x / MM
+
+
+def supply_folds(geoms, n_pages):
+    """Give every uncertified page whose conjugate has a CERTIFIED HOLE fold that
+    fold, carried across.  Idempotent: a previous cut's taken fold is put back
+    first, so every cut decides afresh from the fitted folds.  Returns
+    (taken, refused): lists of (page, source page, d_mm)."""
+    for g in geoms:
+        if "fold_fitted" in g:
+            g["fold"] = g.pop("fold_fitted")
+    by_page = {g["page"]: g for g in geoms}
+    # decided on the FITTED folds only, before anything is changed: a taken
+    # fold is never a source
+    fitted_cert = {g["page"] for g in geoms
+                   if g["fold"]["source"] == "holes" and fold_certified(g)}
+    taken, refused = [], []
+    for g in geoms:
+        p = g["page"]
+        q = n_pages + 1 - p
+        if p in fitted_cert or q not in fitted_cert:
+            continue
+        gq = by_page[q]
+        f = take_fold(g, gq)
+        f["taken_from"]["fitted_d_mm"] = round(fold_d_mm(gq), 3)
+        d = fold_d_mm(g, f)
+        if not in_cert_band(d):
+            refused.append((p, q, d))
+            g.setdefault("notes", []).append(
+                f"FOLD TAKEN FROM p{q:03d} REFUSED -- LOUD: the conjugate's certified fold lands at "
+                f"{d:.2f} mm here, outside {FOLD_CERT_MM[0]:g}-{FOLD_CERT_MM[1]:g}; this page keeps its own "
+                f"fold ({g['fold']['source']}, not certified)")
+            continue
+        g["fold_fitted"] = g["fold"]
+        g["fold"] = f
+        taken.append((p, q, d))
+        g.setdefault("notes", []).append(
+            f"FOLD TAKEN, NOT FITTED: from the conjugate p{q:03d} (file {q:03d}.png), whose hole fold is "
+            f"certified at {f['taken_from']['fitted_d_mm']:.2f} mm; here {d:.2f} mm, tilt {f['tilt_deg']:+.2f} deg "
+            f"(deskew {gq['skew']['angle']:+.2f} -> {g['skew']['angle']:+.2f}, sign {DESKEW_SIGN:+d}); own fit was "
+            f"{g['fold_fitted']['source']} at {fold_d_mm(g, g['fold_fitted']) or float('nan'):.2f} mm")
+    return taken, refused
 
 
 def fold_gate(geom, x0, logo_x0):
@@ -1937,6 +2475,311 @@ def gutter_pull():
     return out
 
 
+OUTER_PULL_NAME = "r005-outer-pull.txt"
+PULL_BED_MEAN_MAX = 60      # the bed test: smooth dark -- mean below this...
+PULL_BED_SD_MAX = 6         # ...and sd along the edge below this...
+PULL_BED_ALONG_MM = 2.0     # ...over this run along the edge (the band census/bed_pull_measure.json used)
+
+
+def outer_pull_record():
+    """issues/<ID>/reviewed/r005-outer-pull.txt: the DECLARED repair of scanner backing kept inside a
+    full-bleed master (control, 2026-12-07; 8703 053055005).  Whitespace-separated, '#' comments:
+        NNN  outer   envelope_px              -- the outer edge, at most this deep
+        NNN  corner  x0 y0 x1 y1 (mm)         -- a box from the master's top-left
+    {page: [(kind, values)]}.  The envelope is a MAXIMUM, never a paint: apply_outer_pull paints only
+    the pixels inside it that pass the bed test.  WHY A DECLARATION: on a full-bleed page the edge trace
+    falls back to the scan frame, so `unknown` holds nothing past the paper and cut_page paints nothing
+    there -- deliberately, since a black full-bleed ad at the trim looks the same (the BED note below)."""
+    f = Path(__file__).resolve().parents[4] / "issues" / ISSUE / "reviewed" / OUTER_PULL_NAME
+    out = {}
+    if not f.exists():
+        return out
+    for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+        w = line.split("#", 1)[0].split()
+        if not w:
+            continue
+        if w[1] == "outer" and len(w) == 3:
+            out.setdefault(int(w[0]), []).append(("outer", (int(w[2]),)))
+        elif w[1] == "corner" and len(w) == 6:
+            out.setdefault(int(w[0]), []).append(("corner", tuple(float(v) for v in w[2:6])))
+        else:
+            raise PageFailed(f"{OUTER_PULL_NAME}:{n}: need 'NNN outer PX' or 'NNN corner X0 Y0 X1 Y1', got {line!r}")
+    return out
+
+
+def apply_outer_pull(master, page, parity, record=None, bed_test=True):
+    """Paint the declared scanner backing white.  Inside each declared region only the pixels that are
+    SMOOTH DARK (mean < PULL_BED_MEAN_MAX and sd < PULL_BED_SD_MAX over PULL_BED_ALONG_MM along the edge)
+    AND CONNECTED TO THE MASTER'S BORDER are painted, so print inside the envelope is never painted and
+    bed outside it is never reached.  bed_test=False paints the whole region: the PLANT for the check,
+    never used by cut().  Returns (master, notes, stats); stats per entry: painted px and the print the
+    test REFUSED (region pixels left unpainted that are not paper white, < 240)."""
+    rec = outer_pull_record() if record is None else record
+    if page not in rec:
+        return master, [], []
+    H, W = master.shape[:2]
+    lum = master.mean(2, dtype=np.float32)
+    along = max(3, int(round(PULL_BED_ALONG_MM * MM)))
+    notes, stats = [], []
+    for kind, vals in rec[page]:
+        region = np.zeros((H, W), bool)
+        if kind == "outer":
+            d = vals[0]
+            if parity == "odd":
+                region[:, W - d:] = True
+            else:
+                region[:, :d] = True
+            axis, what = 0, f"outer edge, envelope {d} px ({d / MM:.2f} mm)"   # outer edge runs down: along = rows
+        else:
+            x0, y0, x1, y1 = (int(round(v * MM)) for v in vals)
+            region[max(0, y0):min(H, y1), max(0, x0):min(W, x1)] = True
+            axis, what = 1, f"corner box {vals[0]:g} {vals[1]:g} {vals[2]:g} {vals[3]:g} mm"   # along the top: columns
+        if bed_test:
+            mu = ND.uniform_filter1d(lum, along, axis=axis)
+            sd = np.sqrt(np.maximum(ND.uniform_filter1d(lum * lum, along, axis=axis) - mu * mu, 0))
+            bed = region & (mu < PULL_BED_MEAN_MAX) & (sd < PULL_BED_SD_MAX)
+            lab, _ = ND.label(bed)
+            border = np.zeros((H, W), bool)
+            border[0, :] = border[-1, :] = border[:, 0] = border[:, -1] = True
+            keep = np.unique(lab[border & bed])
+            paint = np.isin(lab, keep[keep > 0])
+        else:
+            paint = region
+        refused = region & ~paint & (lum < 240)
+        master[paint] = 255
+        st = {"kind": kind, "values": list(vals), "painted_px": int(paint.sum()),
+              "refused_px": int(refused.sum()), "refused_mm2": round(float(refused.sum()) / MM ** 2, 2),
+              "bed_test": bed_test}
+        stats.append(st)
+        notes.append(f"PULLED BY DECLARATION ({OUTER_PULL_NAME}): {what}; the bed test painted "
+                     f"{st['painted_px']} px of scanner backing and refused {st['refused_mm2']} mm2 of "
+                     f"non-white pixels inside it -- declared, not traced"
+                     + ("; a 1-2 px line of backing remains against the paper's cut edge, where the skew "
+                        "defeats the along-edge test" if kind == "outer" else ""))
+    return master, notes, stats
+
+
+PUNCH_FILL_NAME = "r005-punch-fill.txt"
+
+
+def punch_fill_record():
+    """issues/<ID>/reviewed/r005-punch-fill.txt: torn punches fill_punches did not fill, declared
+    (control, 2026-12-07; 8703 72986dd7).  Data lines, whitespace-separated, '#' comments, lines that
+    do not start with a page number are the previous row's note continued:
+        NNN  hole  row_mm  X,Y (master px)  d_mm  r_mm  cause  note...
+    {page: [(x, y, r_mm, row_mm, hole)]}.  A PLAIN WHITE DISC of radius r_mm is painted at (x, y) --
+    no shaped paint: the shaped tests were measured and withdrawn (dark-and-connected ate printed
+    ink, the withdrawn punch_remnants; dark-and-smooth refused every hole), see the file's head."""
+    f = Path(__file__).resolve().parents[4] / "issues" / ISSUE / "reviewed" / PUNCH_FILL_NAME
+    out = {}
+    if not f.exists():
+        return out
+    for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+        w = line.split("#", 1)[0].split()
+        if not w or not w[0].isdigit():
+            continue
+        try:
+            x, y = (int(v) for v in w[3].split(","))
+            r = None if w[5] == "shape" else float(w[5])     # "shape": the declared tear's own pixels (PUNCH_TEAR_NAME)
+            out.setdefault(int(w[0]), []).append((x, y, r, float(w[2]), int(w[1])))
+        except (IndexError, ValueError):
+            raise PageFailed(f"{PUNCH_FILL_NAME}:{n}: need 'NNN hole row X,Y d r|shape tear cause', got {line!r}")
+    return out
+
+
+PUNCH_TEAR_NAME = "r005-punch-tear.txt"
+PUNCH_SHAPE_GROW_MM = 0.2
+
+
+def punch_tear_record():
+    """issues/<ID>/reviewed/r005-punch-tear.txt (control, 2026-12-08): each declared punch's TEAR EXTENT, the pixels a
+    look named as the tear -- bed seen through the torn paper, measured in the RAW scan on the master grid, never a
+    darkness predicate (on 153 the touching dark is the page's printed panel).  Data lines, '#' comments:
+        NNN  hole  y  x0-x1 [x0-x1 ...]      -- master px, one row of the tear, inclusive runs
+    {(page, hole): (N, 2) int array of (x, y)}.  It sizes the disc (r = max(d/2, 1.0) + 0.4 mm, d = 2 x the extent's
+    farthest pixel from the centre), it IS the paint of a hole declared `shape`, and the coverage gate asserts every one
+    of its pixels is inside the paint and white in the master."""
+    f = Path(__file__).resolve().parents[4] / "issues" / ISSUE / "reviewed" / PUNCH_TEAR_NAME
+    out = {}
+    if not f.exists():
+        return out
+    for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+        w = line.split("#", 1)[0].split()
+        if not w:
+            continue
+        try:
+            if len(w) < 4 or not (w[0].isdigit() and w[1].isdigit() and w[2].isdigit()):
+                raise ValueError
+            page, hole, y = int(w[0]), int(w[1]), int(w[2])
+            for run in w[3:]:
+                a, b = (int(v) for v in run.split("-"))
+                if b < a:
+                    raise ValueError
+                out.setdefault((page, hole), []).extend((x, y) for x in range(a, b + 1))
+        except ValueError:
+            raise PageFailed(f"{PUNCH_TEAR_NAME}:{n}: need 'NNN hole y x0-x1 ...', got {line!r}")
+    return {k: np.array(v, int) for k, v in out.items()}
+
+
+def apply_punch_fill(master, page, record=None, radius=None):
+    """Paint each declared hole's disc white.  `radius` (hole -> r_mm) overrides the declared r: the
+    PLANT for the check, never used by cut().  Returns (master, notes, stats)."""
+    rec = punch_fill_record() if record is None else record
+    if page not in rec:
+        return master, [], []
+    H, W = master.shape[:2]
+    notes, stats = [], []
+    for x, y, r_mm, row, hole in rec[page]:
+        if r_mm is None and not (radius and hole in radius):
+            # DECLARED SHAPE (049 only, control 2026-12-08): the tear's own looked-at pixels, grown 0.2 mm. Not
+            # punch_remnants: that grew by DARKNESS, a predicate, and ate plate ink; this paints a declared pixel list.
+            tear = punch_tear_record().get((page, hole))
+            if tear is None:
+                raise PageFailed(f"{PUNCH_FILL_NAME}: hole {hole} on {page:03d} is declared 'shape' but {PUNCH_TEAR_NAME} has no tear for it")
+            g = int(round(PUNCH_SHAPE_GROW_MM * MM)); pad = g + 2
+            x0, x1 = max(int(tear[:, 0].min()) - pad, 0), min(int(tear[:, 0].max()) + pad + 1, W)
+            y0, y1 = max(int(tear[:, 1].min()) - pad, 0), min(int(tear[:, 1].max()) + pad + 1, H)
+            m = np.zeros((y1 - y0, x1 - x0), bool); m[tear[:, 1] - y0, tear[:, 0] - x0] = True
+            yy, xx = np.mgrid[-g:g + 1, -g:g + 1]
+            shape = ND.binary_dilation(m, structure=(yy ** 2 + xx ** 2 <= g * g))
+            changed = int((master[y0:y1, x0:x1][shape] != 255).any(1).sum())
+            master[y0:y1, x0:x1][shape] = 255
+            far = float(np.hypot(*(np.nonzero(shape)[::-1] + np.array([[x0], [y0]]) - np.array([[x], [y]]))).max()) / MM
+            stats.append({"hole": hole, "row_mm": row, "centre": [x, y], "r_mm": None, "shape_px": int(shape.sum()),
+                          "reach_mm": round(far, 2), "changed_px": changed})
+            notes.append(f"FILLED BY DECLARATION ({PUNCH_FILL_NAME}): punch on the {row:.2f} mm row at ({x}, {y}) px, "
+                         f"the declared tear's own pixels ({PUNCH_TEAR_NAME}) grown {PUNCH_SHAPE_GROW_MM} mm, {changed} px "
+                         f"changed -- declared, not detected")
+            continue
+        r = (radius.get(hole, r_mm) if radius else r_mm) * MM
+        y0, y1 = max(int(y - r) - 1, 0), min(int(y + r) + 2, H)
+        x0, x1 = max(int(x - r) - 1, 0), min(int(x + r) + 2, W)
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        disc = (yy - y) ** 2 + (xx - x) ** 2 <= r * r
+        changed = int((master[y0:y1, x0:x1][disc] != 255).any(1).sum())
+        master[y0:y1, x0:x1][disc] = 255
+        st = {"hole": hole, "row_mm": row, "centre": [x, y], "r_mm": round(r / MM, 2),
+              "disc_px": int(disc.sum()), "changed_px": changed}
+        stats.append(st)
+        notes.append(f"FILLED BY DECLARATION ({PUNCH_FILL_NAME}): punch on the {row:.2f} mm row at "
+                     f"({x}, {y}) px, white disc r {r / MM:.2f} mm, {changed} px changed -- declared, not detected")
+    return master, notes, stats
+
+
+PAPER_EDGE_NAME = "r005-paper-edge.txt"
+PAPER_EDGE_NOTE = ("PAPER EDGE BY DECLARATION ({name}): {side} edge, {kind} {lo:.1f}-{hi:.1f} mm, the master's band beyond "
+                   "the paper's own edge (up to {dmax:.2f} mm) painted white, counted unknown -- {n} px changed -- declared, "
+                   "not traced")   # no ';' inside a note: r005 joins notes with '; ' and every stamp reader splits on it
+
+
+def paper_edge_record():
+    """issues/<ID>/reviewed/r005-paper-edge.txt (control, 2026-12-08; 8703 3e55b61d): where the paper's own edge lies
+    inside the master, declared per page and side; everything beyond it is the scanner's backing -- not the sheet --
+    and so UNKNOWN (the owner's ruling).  Whitespace-separated, '#' comments, data lines start with a page number:
+        NNN  side  line    a_mm  b_mm_per_mm  from_mm  to_mm   -- the paper's edge lies a + b * pos mm INSIDE the
+                                                                 master's edge, pos = mm along the edge, from..to only
+        NNN  side  depths  pos_mm:depth_mm,...                  -- per-height depths, linear between them, their span only
+    side: top | foot | outer.  {page: [(side, kind, lo_mm, hi_mm, fn(pos_mm array) -> depth_mm array)]}.
+    THREE CLAIMS ABOUT WHY A PIXEL IS WHITE ARE KEPT APART, in the code and in the stamps: this file (the paper's edge,
+    a judgement, declared); the outer pull (r005-outer-pull.txt, a bed TEST inside a declared envelope); the no-source
+    invariant (no scan under the pixel; no judgement, no list)."""
+    f = Path(__file__).resolve().parents[4] / "issues" / ISSUE / "reviewed" / PAPER_EDGE_NAME
+    out = {}
+    if not f.exists():
+        return out
+    for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+        w = line.split("#", 1)[0].split()
+        if not w or not w[0].isdigit():
+            continue
+        try:
+            page, side, kind = int(w[0]), w[1], w[2]
+            if side not in ("top", "foot", "outer"):
+                raise ValueError(side)
+            if kind == "line" and len(w) == 7:
+                a, b, lo, hi = (float(v) for v in w[3:7])
+                fn = (lambda a, b: lambda p: a + b * p)(a, b)
+            elif kind == "depths" and len(w) == 4:
+                pts = sorted(tuple(float(v) for v in q.split(":")) for q in w[3].split(","))
+                ps, ds = np.array([p for p, _ in pts]), np.array([d for _, d in pts])
+                lo, hi = float(ps[0]), float(ps[-1])
+                fn = (lambda ps, ds: lambda p: np.interp(p, ps, ds))(ps, ds)
+            else:
+                raise ValueError(kind)
+        except (IndexError, ValueError):
+            raise PageFailed(f"{PAPER_EDGE_NAME}:{n}: need 'NNN side line A B FROM TO' or 'NNN side depths P:D,...', "
+                             f"got {line!r}")
+        out.setdefault(page, []).append((side, kind, lo, hi, fn))
+    return out
+
+
+def paper_edge_mask(page, parity, record=None):
+    """The master pixels BEYOND the declared paper edge: (mask, notes-to-be [(side, kind, lo, hi, dmax, mask_side)]).
+    Per position along the edge (1 master px), the declared depth d mm -> the outermost round(d * MM) pixels of that
+    row/column, the same rounding census/rawedge.py used to count the new paint.  outer = the right edge of an odd page,
+    the left edge of an even one."""
+    rec = paper_edge_record() if record is None else record
+    mask = np.zeros((MASTER_H_PX, MASTER_W_PX), bool)
+    parts = []
+    for side, kind, lo, hi, fn in rec.get(page, []):
+        L = MASTER_W_PX if side in ("top", "foot") else MASTER_H_PX
+        t = np.arange(L); pmm = t / MM
+        inside = (pmm >= lo) & (pmm <= hi)
+        d = np.where(inside, np.rint(np.clip(fn(pmm), 0, None) * MM), 0).astype(int)
+        m = np.zeros_like(mask)
+        if side == "top":
+            m = np.arange(MASTER_H_PX)[:, None] < d[None, :]
+        elif side == "foot":
+            m = (MASTER_H_PX - 1 - np.arange(MASTER_H_PX))[:, None] < d[None, :]
+        elif parity == "odd":
+            m = (MASTER_W_PX - 1 - np.arange(MASTER_W_PX))[None, :] < d[:, None]
+        else:
+            m = np.arange(MASTER_W_PX)[None, :] < d[:, None]
+        mask |= m
+        parts.append((side, kind, lo, hi, float(d.max()) / MM, m))
+    return mask, parts
+
+
+def apply_paper_edge(master, page, parity, record=None):
+    """Paint the master beyond the DECLARED paper edge white.  Returns (master, notes, mask)."""
+    mask, parts = paper_edge_mask(page, parity, record)
+    notes = []
+    for side, kind, lo, hi, dmax, m in parts:
+        n = int((m & (master != 255).any(2)).sum())
+        notes.append(PAPER_EDGE_NOTE.format(name=PAPER_EDGE_NAME, side=side, kind=kind, lo=lo, hi=hi, dmax=dmax, n=n))
+    master[mask] = 255
+    return master, notes, mask
+
+
+NO_SOURCE_NOTE = ("NO SOURCE: {n} px of the window ({mm2:.2f} mm2) have no pixel of the scan under them -- the "
+                  "levelling rotation's fill (BICUBIC, fillcolor black, graded to {fill}) -- painted white, counted unknown "
+                  "(the invariant, not a declaration)")
+
+
+def no_source_mask(geom, x0, y0, scan_size, reduce=4):
+    """THE INVARIANT (8703, control 2026-12-08): a master pixel is SOURCED only if every one of the 16 scan pixels the
+    4x reduce averages into it lies inside the scan.  Measure levels the 2400 dpi scan with Image.rotate(BICUBIC,
+    fillcolor black); the corners it uncovers hold no scan, and the grade renders that fill as a saturated YELLOW, RGB
+    (255, 242, 45), on 8703 and on 8701 (its mean is ~223, which was first misreported as "a light grey 223").  cut_page paints only `unknown`, built from the traced edges, and on a FULL-BLEED page the edges fall back
+    to the scan frame -- so the fill was kept as content (8703: 102/103/181 top), neither white nor counted.
+    Exact, no threshold: the inverse of r005's own rotation (_level_rot, -angle) maps each sub-pixel to the scan; the
+    scan's image is convex under an affine map, so the 4 corner sub-pixels of a block decide all 16.  THE COST, stated
+    so nobody "optimises" it: a pixel that is part fill is unknown, so one boundary row of real paper (600 dpi:
+    0.042 mm) is lost -- the right side to err on when the alternative is a pixel that is part fill colour.
+    Returns a bool array (MASTER_H_PX, MASTER_W_PX), True = no full source."""
+    w, h = geom["sheet_px"]; SW, SH = scan_size
+    t = math.radians(-geom["skew"]["angle"]) * DESKEW_SIGN; c, s_ = math.cos(t), math.sin(t); cx, cy = w / 2.0, h / 2.0
+    u = np.arange(MASTER_W_PX, dtype=np.float64)[None, :] + x0
+    v = np.arange(MASTER_H_PX, dtype=np.float64)[:, None] + y0
+    bad = np.zeros((MASTER_H_PX, MASTER_W_PX), bool)
+    last = (reduce - 1.0) / reduce          # the block's far sub-pixel: 0.75 at 4:1, 0 at 1:1 (a block of one)
+    for dx in (0.0, last):
+        for dy in (0.0, last):
+            X = reduce * (cx + (u + dx - cx) * c + (v + dy - cy) * s_)
+            Y = reduce * (cy - (u + dx - cx) * s_ + (v + dy - cy) * c)
+            bad |= (X < 0) | (Y < 0) | (X > SW - 1) | (Y > SH - 1)
+    return bad
+
+
 def cut_page(geom, fit, sheet600, halves=None, n_pages=N_PAGES):
     """The master: sheet600 with the unknown painted white, cut to the window."""
     notes = list(geom["notes"])
@@ -2039,16 +2882,90 @@ def cut_page(geom, fit, sheet600, halves=None, n_pages=N_PAGES):
             f"{k} {v:.1f} mm" for k, v in bed_mm.items() if v > BED_RUN_LOOK_MM)
             + " of backing-coloured pixels the trace calls page -- bed, ink to the "
               f"trim, or the facing page; the numbers say: {says}. LOOK AT")
+    # THE DECLARED OUTER PULL (reviewed/r005-outer-pull.txt), LAST: after the BED note, whose width reads
+    # `raw` and whose verdict reads the master's outer ink -- so it still reports what the trace left -- and
+    # the stamp says the edge was painted by declaration.  (Placed before the BED note, the verdict read the
+    # painted master and changed from "ink to the trim" to "unresolved"; caught in the stamp diff, 2026-12-07.)
+    master, pull_notes, _ = apply_outer_pull(master, geom["page"], geom["parity"])
+    notes.extend(pull_notes)
+    # THE DECLARED PUNCH FILL (reviewed/r005-punch-fill.txt), last with the pull and for the same reason.
+    master, fill_notes, _ = apply_punch_fill(master, geom["page"])
+    notes.extend(fill_notes)
+    # THE DECLARED PAPER EDGE (reviewed/r005-paper-edge.txt): the master beyond the paper's own edge is the scanner's
+    # backing, not the sheet -- unknown, by the owner's ruling (2026-12-08).  After the pull and the punch fill, for the
+    # same reason as they (nothing before it may read the painted result), and BEFORE the no-source invariant, which is
+    # last of all.  Counted in the unknown % below.
+    master, edge_notes, pe = apply_paper_edge(master, geom["page"], geom["parity"])
+    notes.extend(edge_notes)
+    # THE NO-SOURCE INVARIANT, LAST OF ALL: nothing after it may write a pixel, and nothing before it may read the
+    # painted result (the BED note's verdict reads the master's outer ink -- the outer pull's lesson, 2026-12-07).
+    # It is an invariant, not a declaration: it holds on every page of every issue and lists no page.  (8703.)
+    scan_png = SCAN_DIR / f"{geom['page']:03d}.png"
+    ns = no_source_mask(geom, x0, y0, Image.open(scan_png).size, scan_reduce(scan_png))
+    newly = ns & (master != 255).any(2)
+    if newly.any():
+        fill = int(np.median(master[newly].mean(1)))
+        notes.append(NO_SOURCE_NOTE.format(n=int(newly.sum()), mm2=float(newly.sum()) / MM ** 2, fill=fill))
+    master[ns] = 255
+    frac = float((unk | ns | pe).mean())
     if source != "logo":
         notes.append("ANCHOR from the page edges (fold + bottom trim): the "
                      "wordmark was not found")
+    check_master_mm(geom["page"], master.shape)
     return master, frac, notes
 
 
-def cut():
+OWNER_ERASE_KEY = "owner-erase"
+
+
+def owner_erase_guard(pages, out_master=None):
+    """A MASTER THE OWNER HAS ERASED BY HAND IS NOT THIS STEP'S TO RE-CUT (control 2026-12-09, 8703 095/099).
+
+    His erasure is a rectangle and a source (reviewed/r005-owner-erase.txt, rules/r005_owner_erase.py), not a
+    mechanism: cut cannot re-derive it, so a re-cut brings the dirt back with every check green -- and
+    r006_issue_pdf.md's routine repair for a master that disagrees with its stamp was "re-run r005 cut".  The stamp is
+    the record, so the stamp is the guard (as r005_a4_window.cut's OVERRIDE guard): a page whose LIVE master carries
+    an `owner-erase` line, in its .stamp.txt OR its PNG text chunk, is refused before anything is written.  The repair
+    for such a page is RE-APPLYING the declaration, not re-cutting.  RECUT_ERASED=1 is the deliberate escape hatch --
+    its own switch, never RECUT_OVERRIDE: one switch that waved both would be a gate disarming another gate.
+    Returns the paths it read (the plant asserts it read the planted stamp, not the live one)."""
+    d = Path(out_master or OUT_MASTER)
+    pat = re.compile(rf"^{re.escape(OWNER_ERASE_KEY)}\s", re.M)
+    hit, read = [], []
+    for p in pages:
+        st, png = d / f"{p:03d}.stamp.txt", d / f"{p:03d}.png"
+        if st.exists():
+            read.append(st)
+            if pat.search(st.read_text(encoding="utf-8")):
+                hit.append((p, st)); continue
+        if png.exists():
+            read.append(png)
+            with Image.open(png) as im:
+                if pat.search(im.info.get("r005", "")):
+                    hit.append((p, png))
+    if hit:
+        names = ", ".join(f"{p:03d} ({f.name})" for p, f in hit)
+        if os.environ.get("RECUT_ERASED") != "1":
+            raise SystemExit(
+                f"{VARIANT} cut: REFUSED -- {names} carr{'ies' if len(hit) == 1 else 'y'} an `{OWNER_ERASE_KEY}` line: "
+                f"the owner erased dirt in that master by hand, and a re-cut silently brings it back.  The repair is "
+                f"RE-APPLYING issues/{ISSUE}/reviewed/r005-owner-erase.txt to a fresh cut, not re-cutting.  "
+                f"RECUT_ERASED=1 to proceed anyway, and record why in the issue's reviewed/.")
+        print(f"{VARIANT} cut: RECUT_ERASED=1 -- re-cutting {names}: the owner's erasure is GONE from "
+              f"{'it' if len(hit) == 1 else 'them'} until r005-owner-erase.txt is re-applied", flush=True)
+    return read
+
+
+def cut(pages=None):
+    """Cut masters from the MEASURE records.  `pages`: cut only these; the
+    issue-wide fits are still taken over every measure record, so a page cut
+    alone is cut exactly as a full run would cut it, and no other master is
+    touched (8703's second cycle: 094, 099, 103)."""
     geoms = [json.loads(p.read_text()) for p in sorted(OUT_GEOM.glob("[0-9][0-9][0-9].json"))]
     if not geoms:
         raise SystemExit(f"{VARIANT} cut: no geometry in {OUT_GEOM} -- run measure first")
+    # Before ANY page is written: a run that refused at its 95th page would already have re-cut 94.
+    owner_erase_guard([g["page"] for g in geoms if pages is None or g["page"] in pages])
     # A PARTIAL CUT SAYS SO.  Every issue-wide fit below -- the window, the
     # half offsets, the punch priors, the gutter baseline -- is a median over
     # the geometry on disk, so a sample's numbers are a sample's.  They are
@@ -2071,42 +2988,84 @@ def cut():
     priors = punch_priors(geoms)
     print(f"punches: issue fold distance {priors[0]:.2f} mm, template shift "
           f"{priors[1]:.2f} mm", flush=True)
+    priors_par = punch_priors_by_parity(geoms, priors)
+    print("punches by parity (placement priors): " + "; ".join(
+        f"{k} fold distance {v[0]:.2f} mm, p5 {v[2]:.2f} mm, template shift {v[1]:.2f} mm" for k, v in priors_par.items()), flush=True)
     OUT_MASTER.mkdir(parents=True, exist_ok=True)
     report = {"fit": {k: list(v) for k, v in fit.items() if k != "stats"},
               "half_offsets_mm": {f"{a} {b}": v / MM for (a, b), v in halves.items()},
               "stats": fit["stats"], "pages": {},
               "foot": {"median_mm": foot_med, "replaced": foot_replaced,
                        "outliers": foot_out}}
-    look, margins = [], {}
+    # FOLDS TAKEN FROM THE CONJUGATE -- after every issue-wide fit above, so
+    # none of them sees a taken fold.  See supply_folds().
+    taken, refused = supply_folds(geoms, N_PAGES)
+    print(f"folds TAKEN from the conjugate (not fitted): "
+          f"{[('%03d' % p, '%03d' % q, round(d, 2)) for p, q, d in taken] or 'none'}", flush=True)
+    if refused:
+        print(f"FOLD TAKE REFUSED -- LOUD, LOOK AT: {[('%03d' % p, '%03d' % q, round(d, 2)) for p, q, d in refused]}"
+              f" -- the conjugate's certified fold lands outside {FOLD_CERT_MM}; those pages keep their own fold",
+              flush=True)
+    report["taken_folds"] = [{"page": p, "from": q, "d_mm": d} for p, q, d in taken]
+    # A FALSE COLUMN THAT NOTHING REPLACED: an uncertified hole fold still in use after supply_folds (no
+    # certified conjugate to take from) is marked, and fold_fallback places it like a page with no hole fold.
+    false_cols = {p: v for p, v in pair_false_columns(geoms).items()
+                  if next(g for g in geoms if g["page"] == p)["fold"]["source"] == "holes"}
     for g in geoms:
+        if g["page"] in false_cols:
+            g["fold"]["pair_false"] = false_cols[g["page"]]
+    report["pair_false"] = {f"{p:03d}": v for p, v in false_cols.items()}
+    print(f"FALSE COLUMNS (hole fold, pair sum out of tolerance, nothing to take): "
+          f"{[('%03d' % p, v['pair_dev_mm']) for p, v in false_cols.items()] or 'none'} -- PLACED, LOOK AT", flush=True)
+    report["taken_refused"] = [{"page": p, "from": q, "d_mm": d} for p, q, d in refused]
+    look, margins = [], {}
+    by_page = {g["page"]: g for g in geoms}
+    OUT_CUT.mkdir(parents=True, exist_ok=True)
+    for g in geoms:
+        if pages is not None and g["page"] not in pages:
+            continue
         stem = f"{g['page']:03d}"
         sheet = np.array(Image.open(OUT_SHEET600 / f"{stem}.png").convert("RGB"))
-        fnote = fold_fallback(g, sheet, priors)
+        pair_d = None
+        q = by_page.get(N_PAGES + 1 - g["page"])
+        if q is not None and not g.get("anchor") and not fold_certified(g) and g["fold"].get("source") != "taken":
+            dq = logo_window_gutter_d(q, fit, halves, N_PAGES)
+            if dq is not None:
+                pair_d = PAIR_SUM_MM - dq
+        fnote = fold_fallback(g, sheet, priors_par[g["parity"]], pair_d)
         if fnote:
             g.setdefault("notes", []).append(fnote)
-            (OUT_GEOM / f"{stem}.json").write_text(json.dumps(g, indent=1))
-        kept, found, none = fill_punches(g, sheet.mean(2), priors)
+        kept, found, none = fill_punches(g, sheet.mean(2), priors_par[g["parity"]])
         if found:
             g.setdefault("notes", []).append(
                 f"PUNCHES: {kept} detected, {found} more found at the clip "
                 f"template's rows and filled, {none} not visible")
-            (OUT_GEOM / f"{stem}.json").write_text(json.dumps(g, indent=1))
         master, frac, notes = cut_page(g, fit, sheet, halves, N_PAGES)
+        # A FIT ON FEWER THAN ALL THE PUNCHES SAYS SO, so a later reader knows what the line stands on: 8703's
+        # 103 is fitted on 5 of 6, its bottom punch (1.524 mm across) rejected by HOLE_MAX_MM (LOG 8703 2026-12-06).
+        fo = g["fold"]
+        if fo.get("source") in ("holes", "taken") and 0 < (fo.get("template") or 0) < len(HOLE_TEMPLATE_MM):
+            notes.append(f"FOLD on {fo['template']} of {len(HOLE_TEMPLATE_MM)} clip punches: the others were not "
+                         f"seen by find_holes, so the line stands on {fo['template']}")
         source, ax, ay = anchor_of(g)
-        stamp = stamp_text(VARIANT, **{
+        stamp = stamp_text(VARIANT, grade_dpi=g.get("scan_dpi"), **{
             "page": f"{stem} of {ISSUE}", "phase": "cut",
             "master-px": f"{MASTER_W_PX} {MASTER_H_PX}",
             "skew": f"{g['skew']['angle']:+.2f} -> {g['skew']['residual']:+.2f} deg",
-            "fold": f"{g['fold']['source']} n={g['fold']['n']}"
-                    + (f" template {g['fold']['template']}" if g["fold"]["source"] == "holes" else "")
+            "fold": (f"TAKEN from p{g['fold']['taken_from']['page']:03d} (file {g['fold']['taken_from']['file']}, "
+                     f"the conjugate's certified hole fold, deskew sign {g['fold']['taken_from']['deskew_sign']:+d} "
+                     f"[{g['fold']['taken_from']['deskew_sign_basis']}]) -- NOT fitted"
+                     if g["fold"]["source"] == "taken" else
+                     f"{g['fold']['source']} n={g['fold']['n']}")
+                    + (f" template {g['fold']['template']}" if g["fold"]["source"] in ("holes", "taken") else "")
                     + (f" tilt {g['fold']['tilt_deg']:+.2f} deg" if g["fold"]["poly"] else ""),
             "holes": f"{len(g['fold']['holes'])} filled of {len(g['holes'])} candidates",
             # WHICH CLIP this page was fitted against, for the same reason the
             # grade-sha is here: a master carries no other record of it, and
             # applying the previous issue's clip fails silently at 4 of 6.
-            "clip": f"{CLIP_SOURCE} y0 {HOLE_TEMPLATE_Y0_MM:.2f}"
-                    f"+-{HOLE_TEMPLATE_Y0_TOL_MM:.2f}mm "
-                    + " ".join(f"{v:.2f}" for v in HOLE_TEMPLATE_MM),
+            # READ FROM THE GEOMETRY (recorded at measure), never from this
+            # run's constants -- see clip_record().
+            "clip": clip_line(g.get("clip")),
             "anchor": (f"logo ({ax:.0f}, {ay:.0f}) score {g['anchor']['score']:.2f}"
                        if source == "logo" else
                        f"edges: window top-left ({ax:.0f}, {ay:.0f}) from fold + bottom trim"),
@@ -2124,6 +3083,9 @@ def cut():
         margins[stem] = gutter_margin_mm(master, g["parity"])
         (OUT_MASTER / f"{stem}.stamp.txt").write_text(stamp, encoding="utf-8")
         verdict, logo_off = g.pop("_gate")
+        # THE CUT RECORD: everything this cut decided for the page, beside --
+        # never in -- the measure record it read.
+        (OUT_CUT / f"{stem}.json").write_text(json.dumps(dict(g, phase="cut"), indent=1))
         report["pages"][stem] = {"anchor": source, "fold": g["fold"]["source"],
                                  "unknown": frac, "fold_gate": verdict,
                                  "logo_minus_fold_x0_mm": logo_off}
@@ -2146,7 +3108,11 @@ def cut():
         "n": len(offs), "median": float(np.median(offs)) if offs else None,
         "sd": float(np.std(offs)) if offs else None,
         "off_ge_0.5mm": sum(abs(o) >= FOLD_GATE_MM for o in offs)}}
-    (OUT_GEOM / "fit.json").write_text(json.dumps(report, indent=1))
+    # A PARTIAL CUT'S REPORT IS NOT THE ISSUE'S: written beside it, so fit.json
+    # stays the record of the last full cut.
+    (OUT_GEOM / ("fit.json" if pages is None else
+                 f"fit.partial-{'-'.join('%03d' % p for p in sorted(pages))}.json")
+     ).write_text(json.dumps(report, indent=1))
     print("fit:", json.dumps(report["fit"]), json.dumps(report["stats"]), flush=True)
     print(f"FOLD GATE: {len(look)} page(s) LOOK AT: {' '.join(look) or 'none'}; "
           f"the wordmark would have been >= {FOLD_GATE_MM} mm off the fold on "
@@ -2162,7 +3128,7 @@ def cut():
 
 if __name__ == "__main__":
     if len(sys.argv) < 2 or sys.argv[1] not in ("measure", "cut"):
-        raise SystemExit(f"usage: {VARIANT}.py measure [pages..] | cut")
+        raise SystemExit(f"usage: {VARIANT}.py measure [pages..] | cut [pages..]")
     if not HAVE_PROFILE:
         print(f"r005: {ISSUE} has no colors profile -- grading with the built-in "
               f"anchor set and identity levels", flush=True)
@@ -2180,4 +3146,4 @@ if __name__ == "__main__":
             raise SystemExit(f"r005: {len(failed)} page(s) had no input: "
                              f"{', '.join('%03d' % p for p in failed)}")
     else:
-        cut()
+        cut([int(a) for a in sys.argv[2:]] or None)

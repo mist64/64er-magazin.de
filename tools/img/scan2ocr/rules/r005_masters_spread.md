@@ -300,6 +300,67 @@ read **C 27 % M 14 % Y 6 % K 5 % at p99**, a cyan-biased speckle. **p2**
 | glyph p50, pages 1–10 | 26–33 | **26–33** |
 | solid-black share, pages 1–10 | 7–17 % | **7–17 %** |
 
+### A MIXED-RESOLUTION OR MIXED-STOCK ISSUE: MEASURE THE PAPER PER BLOCK, DECIDE BY A TOLERANCE FIXED BEFOREHAND
+
+The spread variant holds ONE profile (no `paper` high/low; that key exists only on the Sonderhefte). When an issue is two
+blocks — 8704: pp 053-132 at 600 dpi, the rest at 2400 — **pool each block's paper separately, on the chain's own thumbs,
+and compare before writing `colors.txt`.** This section did not exist and the comparison was asked for by control, not by
+the rule (2026-12-09).
+
+1. **Fix the tolerance BEFORE the measurement** and write it down: 8704's was 6 levels per channel on the pooled p2 (proposed
+   by the builder before the outcome was known, accepted by control). A tolerance chosen after the numbers is a negotiation.
+2. **Both branches are decided in advance, so the number decides:**
+   - within the tolerance on every channel -> one profile, measured over both blocks pooled; record the comparison;
+   - outside on any channel -> **one profile STILL, taken at the DARKER (lower) per-channel p2 of the two blocks, never
+     averaged.** Under-correcting leaves a block slightly grey; over-correcting erases faint tone, and faint tone is content.
+     Record the departure and which block gave each number.
+3. Run the JOINT CLAMP on each block's own pool with the chosen `W`; ~95 % is what a good `W` looks like **for a block whose `W` and
+   pool come from one population** -- and the rule never said which block it means when there are two (a gap, found on 8704). Report all
+   three figures for each candidate `W`: 8704 under the lighter `W` 184 175 170: 600 block 97.67 %, 2400 block 72.53 %, pooled 86.03 %;
+   under the darker `W` 179 171 159: 99.32 / 95.55 / 97.58. **A LOWER `W` BRIGHTENS AND CLIPS MORE** (density is `-log10(rgb/W)`, paper at
+   or above `W` grades to zero ink): the block whose own p2 lies ABOVE the chosen `W` is the OVER-corrected one (8704's 600 block, 1.2 % of
+   its pixels, density <= 0.029), not the under-corrected one. The first draft of this step, and the ruling behind it, had that backwards.
+   What decides is the cost on each side: the lighter `W` leaves 23 % of the 2400 block's paper-class pixels graded as ink (the 8611
+   failure); the darker one erases the faintest 1.2 % of the 600 block.
+4. **Thumbs of a mixed issue are scaled per page (`150 / the page's own dpi`) and are the chain's own** — the operator's `thumb/`
+   differs from `-scale` by a mean 1.7-2.4 grey levels on 8704 (pp 54, 100, 131), which is comparable to the tolerance.
+5. **MEASURED, 8704:** pooled p2 600 block `184 175 170`, 2400 block `179 171 159`; differences 5 4 11 -> OUTSIDE on B ->
+   `W 179 171 159`. 8703 recorded the same step on the same page ranges (inner sheets 53-140 against the outer 5-52 and
+   141-188): in these issues the split in paper follows the stock, and the 600/2400 split happens to follow it, so a
+   difference between blocks is a finding about the paper, not about the scanner.
+
+### THE FLOOR AT 600 dpi — WHAT IT IS, WHAT `0.82` IS FOR, AND WHAT IT IS NOT
+
+`r005_masters.py` says the flat-field FLOOR "is safe ONLY because the separator runs at 2400 dpi ... At 600 dpi ... the two [dot and
+fibre] are one measurement. Never calibrate this on the reduction." Those numbers were measured on 8611. On 8704 — the first
+mixed-resolution SPREAD issue, where the separator runs at 600 dpi on pp 053-132 — they were re-derived on the issue's own pages
+(`issues/8704/reviewed/floor-at-600-dpi.txt`, with every n):
+
+- On this stock **fibre is not 9-22 % below paper**: blank paper's shortfall below the local field has p99 +0.8..+2.7 %, and a margin of 5 %
+  already floors 99.6 % (2400 dpi) / 99.8 % (600 dpi) of it. A gap exists at 600.
+- The coded margin (22 %, `FLOOR_K` 0.78) sits INSIDE a light tint's own distribution. On 2400 dpi pages it already erodes about **40 %** of a
+  grey tint's ink; at 600 it erodes 11-18 % MORE (kept 0.84 / 0.89 / 0.82 of the 2400 result on pp 163 / 162 / 164).
+- **`FLOOR_K_600 = 0.82` (margin 18 %) is used when the separator runs at 600 dpi.** It reproduces the 2400 result at 600 to within
+  +3..+14 % in tint ink mass (1.03 / 1.07 / 1.14), with blank paper still 100 % floored.
+
+**WHAT 0.82 IS FOR — READ THIS BEFORE YOU READ THE NUMBER.** It is chosen to REPRODUCE AT 600 dpi THE RESULT THE CODED FLOOR GIVES AT
+2400 dpi, because an issue must look like itself and like every published issue. **It is NOT "the margin that preserves tint"**: matching
+the 2400 result means reproducing a known loss, ~40 % of a light tint's ink. It is the best of seven margins tried (22, 18, 15, 12, 10, 8,
+6 %) on ONE tint family (the Marktübersicht grey rows, pp 162-164) plus one screened photo (p120) — not a fitted optimum.
+
+**WHAT CHANGED IN THE CODE.** `flatfield(rgb, dpi)` and `separate_and_render(..., dpi)` take the separator's resolution; `None` is 2400
+and changes nothing. The spread variant passes `scan_dpi` per page. A page graded at 600 dpi carries `GRADE_SHA_600` (the 2400 fingerprint
+`GRADE_SHA` is unchanged, so every published issue's stamps still compare equal) and the geometry records `scan_dpi`.
+
+**THE LATENT DEFECT FIXED ALONGSIDE (not historical).** `flatfield()` called `paper_field(rgb)` with no dpi, so a 600 dpi page got step 8 —
+a 75 dpi field of 20 mm blocks where 300 dpi / 5 mm were meant. It never produced a wrong pixel in a published issue: `flatfield` is reached
+only from `r005_masters.separate_and_render`, which only the SPREAD variant uses; every spread issue before 8704 was 2400 dpi throughout,
+where the default is right; the sheet variant (SH8602, SH09, SH10, SH11, the mixed-resolution issues) has its own `separate_and_render`
+and no flatfield or floor. No earlier issue needs re-checking for it.
+
+**THE 40 % EROSION AT 2400 dpi IS A CORPUS-WIDE FINDING AND IS NOT ACTED ON HERE** — see HARVEST, 8704. Every published issue since 8611
+went through `FLOOR_K` 0.78, and published masters are not re-made.
+
 **Before any of it, preflight the free space** — and take the figure from
 `r000_orchestration.md`, *PREFLIGHT the free space*, never from here. It is
 **~0.9 GB a page** at 2400 dpi, MEASURED across four issues (8701 172 GB/192 pp,
@@ -887,7 +948,7 @@ margin:
 
 | constant | value | measured |
 |---|---|---|
-| `HOLE_BAND_MM` | 16 | the holes are 8.3–12.2 mm in from the inner frame edge; the nearest type 19.2. **The band is the whole argument**: at 30 mm it held 96 (p100) / 108 (p101) candidates, and a text column's left edge is as collinear as a clip — the fit locked on the column both times. 16 sits in the gap. A fold beyond the band is a **miss** (no line, and the sweep reports it), not a wrong line — the safe way round. The band keeps the page's **own** type out; the **neighbour's**, which the frame can clip into the band, is the template's job (below) |
+| `HOLE_BAND_MM` | 16, or the descriptor's `clip.hole_band_mm` | the holes are 8.3–12.2 mm in from the inner frame edge; the nearest type 19.2. **The band is the whole argument**: at 30 mm it held 96 (p100) / 108 (p101) candidates, and a text column's left edge is as collinear as a clip — the fit locked on the column both times. 16 sits in the gap. A fold beyond the band is a **miss** (no line, and the sweep reports it), not a wrong line — the safe way round. The band keeps the page's **own** type out; the **neighbour's**, which the frame can clip into the band, is the template's job (below). **But its origin is the operator's cut, not the magazine**: 8703's holes sit 17–23 mm in and 16 mm found none of them — see *The absolute prior*, step 4 |
 | `HOLE_BG_MM`, `HOLE_DIP`, `HOLE_ABS_MAX` | 3.5, 45, 120 | a hole is 45 below its local mean over a 3.5 mm window **and** absolutely under 120: a hole, not a tint. Holes read 155–184 below their surround; a digit on white paper dips 165, so darkness cannot tell a hole from type, and the band must |
 | `HOLE_MIN_MM` | 0.4 | longest extent; the satellite specks around a hole are 0.17–0.38 |
 | `HOLE_MAX_MM` | 1.5 | across the crease (measured 0.42–1.06) |
@@ -1073,6 +1134,35 @@ To re-measure, on a sample of **at least 20 pages spread over the issue**:
    would silently keep another issue's. Say the numbers and the sample in
    `LOG.md` too (which is a work log and is **not** committed — `.gitignore`
    line 30).
+
+   **Two further keys, both optional, and they are about the OPERATOR'S CUT,
+   not about the clip:** `hole_band_mm` overrides `HOLE_BAND_MM` (default
+   **16.0**) and `fold_cert_mm` overrides `FOLD_CERT_MM` (default **[6.0,
+   14.0]**). Both are mm in from the **inner frame edge**; absent, the
+   module's measured values hold, which is what 8609–8702 all do.
+
+   ```json
+   "clip": { "holes_mm": [ … ], "y0_mm": 58.15, "tol_mm": 2.0,
+             "hole_band_mm": 26.0, "fold_cert_mm": [15.0, 26.0] }
+   ```
+
+   **An issue needs them when the cut moved.** The holes are on the fold,
+   which the magazine has; the band's origin is wherever the A3 sheet was
+   split, which the operator chose. 8702 was split at `H/2-360`, 8703 at
+   `H/2-520` with 2000 px of overlap, and that puts 8703's holes **17–23 mm**
+   in — measured p010 even 17.2–18.0, p060 even 20.2–20.8, p011 odd 22.1–22.7
+   — every one outside the 16 mm band. The whole issue reported `fold none`
+   and no template could be derived at all. This is *THE OUTER LIMIT IS ONE
+   FRAME'S SLACK* again, on the inner edge. **The tell is `fold none` on
+   EVERY page**, where a wrong clip template gives `fold none` on some.
+
+   **Widening the band gives up what the band is for.** Its stated job is
+   keeping this page's own type out of the candidate list: at 30 mm the fit
+   locked onto a text column on both of 8610's sample pages. A wider band
+   hands that load to the clip template and the `y0` prior, so both must be
+   this issue's own measurements and not the built-in. 8610 is the published
+   issue where the column edges beat the holes, and it carries no `clip`
+   block at all — the built-in template *is* 8610's clip.
 
    Every master's stamp then records `clip: descriptor|built-in y0 … holes …`,
    so a page says which copy's clip it was fitted against, the same way
@@ -1382,7 +1472,9 @@ shows it wrong.
 **A certified fold** (`fold_certified`): from the holes, at least
 `FOLD_CERT_TEMPLATE` = 4 clip-template rows matched, and `FOLD_CERT_MM` =
 6–14 mm from the inner frame edge (hole folds measured 8.1–13.3; p076's 1.55 mm
-is the neighbour's column, not the fold). Where the fold is certified, a
+is the neighbour's column, not the fold) — or the descriptor's
+`clip.fold_cert_mm`, because that distance is measured from the operator's cut
+and moves with it, like `HOLE_BAND_MM`. Where the fold is certified, a
 logo page's x0 is the fold at mid-height (−4961 on an even page); otherwise
 the wordmark's x0 stands **less the median wordmark-to-fold offset of its own
 half and parity** (`half_offsets`, over that issue's certified pages; the half is
@@ -1548,6 +1640,119 @@ page's NOTE says which finder placed the line; and the neighbour's content on
 a page with `fold: none`, which stays, because guessing a fold would be a
 fabrication too.
 
+## THE FILL'S PROMISE HAS THREE HOLES, AND A FULL-BLEED PAGE IS WHERE THEY SHOW
+
+The section above promises that the bed, the prop, the neighbour's half and
+the clip holes are **not** in the master. 8703 showed three ways that promise
+breaks, all from one mechanism: `cut_page` paints only what is in `unknown`,
+and `unknown` is built from the TRACED EDGES. On a full-bleed page the trace
+finds no paper body and falls back to the SCAN FRAME, so nothing beyond the
+paper is unknown, and nothing beyond the paper is painted. The code knows it
+and writes `BED in the window ... LOOK AT` rather than filling, because a
+black full-bleed ad at the trim looks the same to it. That note is correct
+and it is not a repair.
+
+What was found inside masters that had passed every check:
+
+- **Scanner backing**, on 153, 175, 189, 191 outer and 003's corner, 0.3 to
+  1.4 mm deep. Our scanner, inside the published page.
+- **Our own levelling fill.** `f.rotate(a, resample=BICUBIC, fillcolor=(0,0,0))`
+  fills the corners the rotation uncovers with BLACK; the grade renders that
+  black as **223**; on a full-bleed page it is not in `unknown`, so it
+  survives into the master, uncounted, with one BICUBIC-blended row beside it.
+  Measured on 102, 103, 181 — **and on 078, which is not full-bleed at all.**
+- **Torn punches** the fill never saw, because its window, blob and row limits
+  were measured on 8702 and this copy tears wider.
+
+### THREE KINDS OF WHITE, AND THEY ARE THREE DIFFERENT CLAIMS
+
+A later reader must be able to tell why a pixel is white. Keep them apart in
+the code, in the gates and in the stamp:
+
+| claim | mechanism | why that kind |
+|---|---|---|
+| this pixel has NO SCAN under it | **invariant** in `cut_page` | exact: the inverse of r005's own level rotation. No threshold, no judgement, no list |
+| this pixel is beyond the PAPER'S EDGE | **declaration**, `reviewed/r005-paper-edge.txt` | "backing or the sheet's own dark edge?" is a judgement |
+| this pixel is a torn PUNCH | **declaration**, `reviewed/r005-punch-fill.txt` | which hole, how big, and whether to fill at all are judgements |
+
+**AN INVARIANT, NOT A LIST — and 078 is the proof.** The no-source fix was
+nearly written as a declaration naming the full-bleed pages. It would have
+been a wrong list: 078 has no-source pixels and is an ordinary page. A
+property every page must satisfy catches a page nobody thought to look at; a
+list catches the pages someone thought of.
+
+**A PLACEHOLDER NEEDS A MASK.** Black was chosen as the rotation's fill to
+make the uncovered corners obvious. It became CONTENT the moment the grade
+rendered it as 223 and nothing marked it unknown. The lesson is not "use
+white": **any value at all becomes data to the next step**, so a placeholder
+travels with a mask or it is not a placeholder. Until the sheet carries that
+mask, the invariant catches it at the master.
+
+### FINDING THE PAPER'S EDGE — THREE INSTRUMENTS, AND "WE CANNOT TELL" IS AN OUTCOME
+
+1. **Texture**, on the raw through r005's own transform: per 0.085 mm row,
+   BACKING = smooth (sd < 2.2) and dark (mean < 60), else PAPER; the paper's
+   edge is the last paper row before >= 0.2 mm of non-paper. Reliable **only
+   where the paper side is LIGHT**, where paper against bed is a brightness
+   cliff as well as a texture change. Strip width matters: at 0.25 mm it
+   called 065's fibrous cut edge backing and would have painted 1.4 mm of
+   SHEET white; at 1 mm the kinds separate (paper sd 2.8–6, shadow and
+   backing 1.1–1.6).
+2. **The straight-edge fit.** The paper's edge is a straight cut, so fit a
+   line to the heights where the edge is DIRECTLY VISIBLE against backing.
+   It is a PAPER-EDGE fit, not an end-of-ink fit: that on 181 outer it then
+   lands exactly where the halftone stops is CORROBORATION — a full-bleed
+   ad's ink bleeds to the cut — not the assumption. TIGHT = residual sd
+   <= 0.05 mm and max <= 0.15 mm. On 8703 every fit made on light heights was
+   tight (sd 0.017–0.047).
+3. **A look**, which decides WHERE to measure while the measurement is still
+   made on the pixels. 187's torn corner: the look says the tear leaves the
+   straight edge at 286.5 mm; the depths are read per row off the brightness
+   cliff in the raw.
+
+**ON A DARK EDGE THE TEXTURE INSTRUMENT ERRS BOTH WAYS** — twice toward
+painting sheet (065 with the narrow strip; 103 outer at 215 mm, printed black
+called backing) and once toward KEEPING bed (181 outer, the black band past
+the end of the halftone called paper). **An instrument that errs both ways
+cannot be made safe by biasing it.** Where it is blind it is REPLACED, by the
+fit or by a look.
+
+**AND WHERE NOTHING CAN ESTABLISH THE BOUNDARY, NOTHING IS PAINTED.** 103
+outer is the case: its entire outer edge is printed black, so there is not
+one height at which the paper's edge can be seen, and the 53 mm2 the texture
+instrument wanted stays. `WE CANNOT TELL` is a result, it is written in the
+declaration beside the decisions, and it is reported to the owner as a bound
+on his ruling rather than as a silence.
+
+### THE OWNER'S RULE, 2026-12-08
+
+> *"the black pixels are not part of the sheet. we dont have them. using what
+> happens to be in the file means blessing unknown pixels. we should
+> understand they are unknown, and do what we do with unknown pixels."*
+
+Anything in a master that is not the sheet is **unknown**: white, and counted
+in the page's unknown %. It is never kept because the trace happened to call
+it page. **Nothing is painted over sheet** — where the paper genuinely
+reaches the file's edge, its own dark cut edge stays (181 top: the scan's
+first row is already paper, so there is no backing there at all).
+
+### WITHDRAWN MECHANISMS, RECORDED WHERE A RULE READER MEETS THEM
+
+`punch_remnants` — growing a punch's fill through connected DARK pixels — was
+withdrawn 2026-11-17 (8702 p104) for painting 27 mm2 of plate ink: *a cap
+that admits the failure is not a guard*. Its reason lived in a docstring on a
+function nobody calls, which is why control re-invented the same mechanism on
+8703 and had to be stopped by measurement: it would have taken 11 mm2 of ink
+on 049 and 95 on 153. **A withdrawal is a finding, and a finding must be
+findable.** Its replacement must separate bed from ink by something other
+than darkness.
+
+The outer pull's **dark-AND-smooth** bed test is right for a STRIP along an
+edge and wrong for a HOLE: the bed seen through a tear is 1–5 mm, fibrous and
+ringed by paper, so the along-edge window always takes in paper and the test
+refuses everything — under half the core on all sixteen holes, nothing at all
+on twelve. Punch fills are therefore plain discs of `fill_punches`' own size.
+
 ## Outputs
 
 ```
@@ -1588,8 +1793,41 @@ skew — independent of the fold, the holes and the trim that r005 actually used
 It is a good instrument and it is **not** sufficient, because a figure can be
 pasted crooked.
 
-MEASURED on 8702, which is why this section exists. Control proposed
-re-levelling page 148 on this evidence:
+**THE PAGE'S REFERENCE IS ITS TEXT.** Measure it by projection-profile variance
+over a text-only band, ±0.8° in 0.02° steps, taking the angle of maximum
+variance; a justified column's left margin and a long printed rule are good
+second instruments, and a claim that a master is mis-levelled needs two of them
+agreeing.
+
+| text | figures | verdict |
+|---|---|---|
+| tilted | tilted the same way | **page skew — OURS.** Re-level the page; the figures follow |
+| **level** | **tilted** | **paste-up — the PLATE'S. The page stays; the CROP is straightened** at [r150](r150_place_images.md) (`rot`), however many figures agree |
+| level | level | correct |
+| tilted | level | re-level the page; expect the figures to come out tilted, and straighten those CROPS at r150 |
+
+### THE PAGE AND THE CROP GET DIFFERENT ANSWERS, BECAUSE THEY ARE DIFFERENT ARTEFACTS
+
+Owner, 2026-11-17 and again 2026-12-04: *"the pdf needs the pages straight, but
+the images can still be crooked when the text is 100% straight, and we need to
+fix up the crops then."*
+
+* **THE PAGE IS A FACSIMILE.** It keeps the crooked paste-up exactly as it was
+  printed. Re-levelling a correctly levelled master to chase a figure would
+  resample the whole page to paper over a defect that is not ours — *we publish
+  the plate, not this copy*.
+* **THE CROP IS A READING OF THE PLATE.** It is turned to the figure's ABSOLUTE
+  angle so the result is square on the website. r150's `rot` column is the
+  whole audit trail and is never omitted.
+
+Neither contradicts *we publish the plate*: one IS the plate, the other is a
+reading of it. **A tilt measurement therefore ends in two decisions, not one** —
+what happens to the master, and what happens to each crop cut from it — and a
+record that answers only the first has answered half the question.
+
+### THE TRAP: FIGURES CAN AGREE WITH EACH OTHER AND STILL DISAGREE WITH THE PAGE
+
+MEASURED on 8702. A re-level of page 148 was proposed on this evidence:
 
 ```
 page 148   4 figures   +0.265 +0.238 +0.321 +0.194   mean +0.254, spread 0.127
@@ -1599,24 +1837,12 @@ page 149   4 figures   -0.037 +0.048 +0.053 +0.004   mean +0.017
 Four independent figures on one page agreeing to within 0.13°, and the facing
 page square — which reads overwhelmingly like a page-level residual. **It is
 not.** Page 148's TEXT measures **+0.00°**, and 149's +0.00° as well: both
-pages are levelled correctly, and 148's four pictures are tilted **on the
-plate**. They were pasted as a group, crooked, in 1987.
+pages are levelled correctly, and 148's four pictures were pasted as a group,
+crooked, in 1987. The page was left alone and those four CROPS were turned.
 
-So the tilt stays. *We publish the plate, not this copy* — and a de-rotation
-would have resampled four photographs to paper over a defect that is not ours.
-
-**THE TRAP IS THAT FIGURES CAN AGREE WITH EACH OTHER AND STILL DISAGREE WITH
-THE PAGE.** Control's test was "do several figures on one page agree", which
-treats the figures as their own reference. The page's reference is its TEXT.
-Measure it by projection-profile variance over a text-only band, ±0.8° in 0.02°
-steps, taking the angle of maximum variance.
-
-| text | figures | verdict |
-|---|---|---|
-| tilted | tilted the same way | **page skew — ours.** Re-level, and the figures follow |
-| **level** | **tilted** | **paste-up — the plate's. LEAVE IT**, however many figures agree |
-| level | level | correct |
-| tilted | level | re-level; expect the figures to come out tilted, and leave them |
+The failed test was *"do several figures on one page agree"*, which treats the
+figures as their own reference. **Agreement among figures is not a witness; the
+text is.**
 
 Run the figure-edge fit as a cheap *screen* — it costs nothing and it finds the
 pages worth looking at — but **never act on it without the text witness**. On
@@ -1624,6 +1850,176 @@ pages worth looking at — but **never act on it without the text witness**. On
 (+0.156); the text witness cleared 148 outright and showed 093 carrying a
 genuine +0.12° of its own, which is a different and much smaller number than
 its figure's.
+
+### IS A RESIDUAL BIG ENOUGH TO ACT ON? THE CORPUS SAYS
+
+A page tilt means nothing on its own. MEASURED over 25 published pages across
+three issues (8701, 8702, SH11): **median |tilt| 0.025°, p90 0.09°, max
+0.129°.** So a master inside ±0.13° is ordinary for this archive and is left;
+one at twice that is an outlier and is worth levelling. Quote the population,
+not the number, when proposing a re-level.
+
+### THE LEVELLING RESIDUAL MUST BE CHECKED BY A DIFFERENT INSTRUMENT
+
+`level_page()` measures the skew with `measure_skew()`, rotates, and then
+re-measures with `residual_of()` — **the same instrument**. Where that
+instrument is wrong about a page it is wrong twice, and the residual check
+confirms the error instead of catching it. The code already says so for the
+weak-peak refusal (*"re-levelling would ask the same blind instrument again"*);
+it is true of EVERY page, not only the refused ones.
+
+`SKEW_RESIDUAL_MAX = 0.10°` is well chosen — the published corpus's p90 is
+0.09° — and it fires only when the blind instrument reports its own failure,
+which is the one case it cannot. MEASURED on 8703: masters 015 and 167 came out
+at 0.22° and 0.28° by three independent instruments, and **neither appears in
+`r005_flagged.json`**, whose entries are all `anchor/fold/unknown`. The page
+most affected, 167, is figure-heavy with little clean body text — exactly the
+page `measure_skew()` has least to work with, and exactly the page its own
+re-measurement cannot catch.
+
+**So the residual is checked with an instrument of a different KIND:**
+
+* the **justified left margin** of a single body column — one point per text
+  line, robust fit, `n` and `rms` reported; blocks under ~25 lines scatter by
+  ±0.2° and are not weighed;
+* a **long printed rule**, where the page has one;
+* and a page carrying neither is reported as **UNVERIFIED**, not as level.
+
+A disagreement over 0.10° between the levelling angle and the second instrument
+is a finding. **`published anyway` is not a disposition** — a page over the
+threshold is flagged by name, with both numbers, or the threshold is
+decoration.
+
+### A PAGE THE INSTRUMENT MISREADS IS CORRECTED BY DECLARATION
+
+`issues/<ID>/reviewed/r005-relevel.txt`, tab-separated, `#` comments:
+
+```
+# page   correction   instrument_before          instrument_after   reason
+015      +0.222       margin -0.171 (45, 0.87)   margin -0.012 (45, 0.84)   outside the published norm ...
+167      -0.275       margin +0.283 (24, 0.80)   margin +0.021 (24, 0.79)   outside the published norm ...
+```
+
+* **`correction`** is degrees applied ON TOP of this step's own angle, in
+  r150's `rot` convention (+ clockwise), so **one sign rule covers crops and
+  pages**. The page is rotated ONCE, by the sum, from the 2400 dpi scan.
+* **`instrument_before`** is the different-kind reading that established it,
+  with `n` and `rms`. A correction with no second instrument behind it is not
+  declarable: this file exists precisely because the step's own instrument
+  cannot see its own error.
+* **`instrument_after`** is that same instrument re-run after the re-level, so
+  **the row records its own verification**. `|after| ≤ SKEW_RESIDUAL_MAX`, or
+  it is a finding. **AN EMPTY `instrument_after` IS A FINDING, NOT A PASS** —
+  the commonest way a declaration rots is being written and never checked.
+* **`reason`** quotes the published population the page is being judged
+  against, not the bare number.
+
+**A declaration SUPPRESSES the blind residual pass for that page.** Letting
+`residual_of()` — the instrument that produced the wrong angle — then "correct"
+the declared angle back is the defect the declaration exists to repair. The
+note records the blind residual for information and says it was not acted on.
+
+**The file is read, or it does not exist.** It was written into `level_page()`
+before the first row was ever created, deliberately: a declaration key invented
+without a reader declares nothing and the thing it was meant to fix is reported
+for ever. Malformed rows REFUSE — a non-numeric correction and a row with no
+correction both raise, verified in both directions against a planted file.
+
+### THE RESIDUAL IS PER PAGE, AND THE SCAN HOLDS TWO
+
+`level_page()` levels a whole scan with ONE angle, and a scan is a spread: it
+holds pages N and `N_PAGES+1-N`. The two halves do not share a true angle —
+MEASURED on 8703, master 167 sits at +0.28° and its partner 026 at +0.13°, the
+same sign and half the size. **Re-levelling the scan to correct one half pushes
+the other out by the difference.** A correction is therefore applied to the
+individual page, from the 2400 dpi original so the page is resampled once, and
+never to the spread.
+
+## A FOLD TAKEN FROM THE CONJUGATE -- WHAT IT REPAIRS AND WHAT IT CANNOT
+
+Files N and N_PAGES+1-N are crops of ONE raw scan of one sheet side, split by
+the operator with exactly 4000 raw px of overlap (MEASURED on 8703: thumbs
+096/097 and 025/168 correlate r 0.998/0.997 at exactly that overlap; 249 and
+251 px fall to 0.80-0.84). The crease is one line seen twice. `cut()` therefore
+gives a page whose own fold is NOT certified the conjugate's certified HOLE
+fold, carried across by `conjugate_point()` (un-level, shift, re-level;
+`DESKEW_SIGN` settled on pixels, not reasoned), stamped `TAKEN from pNNN --
+NOT fitted`, after every issue-wide fit, refused LOUD outside `fold_cert_mm`.
+
+**THE MECHANISM REPAIRS SELECTION FAILURES. IT CANNOT REPAIR DETECTION
+FAILURES, WHICH ARRIVE IN CONJUGATE PAIRS.**
+
+- SELECTION (8703 p097): the punches were detected -- six of the seven taken
+  holes are 097's own candidates, within 0.01-0.13 mm -- and the line fit
+  preferred the neighbour's index column (template 6, d 2.33 mm). The false
+  column exists on ONE side only, so the conjugate's fit is clean and the
+  taken fold repairs the page.
+- DETECTION (8703 p036): the punches are plainly visible and were never
+  candidates -- three of six failed `HOLE_FILL_MIN` 0.40 at fill 0.394-0.395,
+  the kept three at 0.401-0.437 (`conjfold/holes_replay.py`). The conjugate is
+  a crop of the SAME raw pixels: it sees the same punches in the same bounding
+  boxes and rejects the same slots. A taken fold returns nothing, and pooling
+  the two sides' detections returns the same three, not six -- considered and
+  refuted, so nobody spends a day on it.
+
+A detection failure is a fault in `find_holes()` / the count gate, not
+something this mechanism can reach.
+
+## MIXED RESOLUTION — A SPREAD ISSUE CAN BE 2400 AND 600 DPI, AND THE REDUCE IS PER PAGE
+
+**Applies to the spread variant only; the sheet variant has had this since SH8602.** 8704's colour sheets were
+scanned at 2400 dpi and its b/w sheets at 600 (pp 001-052 and 133-184 at 2400, 053-132 at 600; file N holds N and
+185-N, so the two resolutions come as two contiguous blocks). Owner's scanning policy, 2026-11-16: monthlies were
+2400 dpi throughout until 8704; the pHYs chunk, not the policy, says what is there.
+
+**THE DEFECT THIS SECTION EXISTS FOR (found by reading, 2026-12-09, before any 8704 page was cut).** `level_page`,
+`grade_page` and `no_source_mask` reduced by the fixed `SCAN_REDUCE` (4). On a 600 dpi page that turns 5385 x 7203 px
+into 1346 x 1801 -- a quarter-size "master" with nothing to say so. `r005_masters.scan_dpi()` carried the warning in its
+docstring ("a mixed-resolution spread issue is not ruled out, and the spread path still reduces by the fixed
+SCAN_REDUCE") and this RULE did not, so the knowledge sat where nobody reads it before a build.
+
+**WHAT THE CODE DOES NOW.**
+1. `scan_dpi(scan)` per page, `reduce = dpi // MASTER_DPI`: 4 at 2400, 1 at 600. There is no module-level
+   `SCAN_REDUCE` in this file any more.
+2. **The guard.** `check_sheet_mm`: the levelled 600 dpi sheet's width and height in mm must equal the scan's (px / its
+   own dpi) within 0.2 mm, or the page STOPS. `check_master_mm`: the master is A4 within 0.1 mm, or the page STOPS.
+   The guard asserts a PHYSICAL size, which is what the fixed reduce got wrong, so it also catches the next mistake of
+   that family. What it cannot catch: a pHYs that lies about the scan; `scan_dpi` does that, by demanding a 250-350 mm
+   frame at the claimed dpi.
+3. **No `masters2400/NNN.png` for a 600 dpi page.** Its full-resolution render IS `sheets600/NNN.png`, rendered in a
+   scratch directory and not published at a resolution it does not have (the sheet variant's rule). A
+   `masters2400/NNN.png` that already EXISTS for a 600 dpi page stops the page: it is a stale file from another run and
+   nothing may take it for a 2400 dpi master. `cmyk2400/NNN.tif` is written either way (the separation, at whatever
+   resolution the scan had; the stamp says which).
+4. `no_source_mask` takes the reduce: the far sub-pixel of a block is `(reduce-1)/reduce` (0.75 at 4:1, 0 at 1:1 --
+   a block of one pixel has no far corner). Wrong here MISLOCATES the unknown region silently, so it is tested at both
+   reduces (`tests/test_r005_spread_mixed_dpi.py`).
+5. `OVERLAP_PX_600` is computed from millimetres (`4000 raw px at 2400 dpi` = 42.33 mm = 1000 px at 600), so it holds for
+   a 600 dpi page by construction. The operator's cut on 8704 is PAD 2000 at 2400 and 500 at 600 -- the same 42.33 mm --
+   and that used to be what made 1000 right; now it is arithmetic and not a coincidence of two literals. `PAIR_SUM_MM`
+   is unchanged (42.291).
+
+**WHAT STAYS RESOLUTION-FREE.** Everything after the levelled sheet: the finders read the 600 dpi sheet, the stamp
+carries `sheet-box` in sheet600 pixels, `r005_a4_window`, r010 onward and the PDF's 150 dpi rasters all read
+`masters600`. A 600 dpi page and a 2400 dpi page are the same kind of object from there on.
+
+**WHAT DIFFERS, AND IS NOT AN ERROR.**
+- A 600 dpi page is rotated (levelled) at 600, a 2400 dpi page at 2400 and then box-reduced. The 600 page is a little
+  softer after the BICUBIC resample and keeps more scan noise (the 4:1 box average suppresses it). Say so in the log.
+- Any specimen threshold for the marks census must be stated in MILLIMETRES on the printed page, never in pixels: a pixel
+  area is 16x smaller in mm^2 at 600 than at 2400, so a pixel threshold surfaces a different set of physical specks in
+  the two blocks.
+- The census' "colour scan" panel (r000, THE COLOUR SCAN MEANS THE 2400 dpi MASTER) has no 2400 dpi master for a 600 dpi
+  page. The panel is the 600 dpi RAW (the scan as it arrived), captioned with its resolution, at the same APPARENT
+  scale as the other panel.
+- One colours profile for the issue, as for every monthly -- but MEASURED on both blocks: if their paper white or black
+  differ beyond a tolerance stated beforehand, that is a finding for control, not something to average.
+- `masters2400` and `cmyk2400` space: count only the 2400 dpi pages in the preflight.
+
+**NOT PROVEN, NEVER RUN LIVE (2026-12-09).** Unit tests on synthetic pages (8 passed). The first real 600 dpi page through
+this variant is 8704's; until it has run, the claims above about softness, noise and the sheet test's constant are
+expectations. The sheet test's constant (two conjugate gutter distances summing to a fixed number) must be MEASURED per
+issue AND per resolution block before it is trusted on either.
 
 ## Verification
 
@@ -1759,14 +2155,34 @@ for s, p in r["pages"].items():
     n = [x for x in (p.get("notes") or []) if "LOOK AT" in x or "NOTE" in x]
     if p["anchor"] != "logo" or p["fold"] == "none" or p["unknown"] > 0.04 or n:
         flagged[s] = n or ["anchor/fold/unknown"]
-disp = pathlib.Path(R.ISSUE_DIR / "reviewed" / "r005-look-at.txt")
+# AND THE CUT'S OWN STAMPS, OR THE GATE IS BLIND TO THE NOTE IT EXISTS FOR.
+# measure_geometry's notes reach fit.json; cut()'s DO NOT -- FACING PAGE,
+# GUTTER pulled, BED are appended inside cut() and land only in
+# masters600/NNN.stamp.txt.  MEASURED on 8704, 2026-12-17: the owner found the
+# facing page's yellow down the edge of 042 and 043; cut() had written
+# "FACING PAGE in the window ... LOOK AT" into exactly those two stamps and
+# NOTHING ELSE in 184 pages; this gate, reading fit.json alone, flagged 52
+# pages and neither of them, and would have exited 0 with both unread.  The
+# second time the same defect shipped (8702 p078/p079 was the first).
+for st in sorted(R.OUT_MASTER.glob("*.stamp.txt")):
+    n = [ln.strip() for ln in st.read_text(encoding="utf-8").splitlines()
+         if "LOOK AT" in ln]
+    if n:
+        flagged.setdefault(st.name[:3], []).extend(n)
+
+disp = pathlib.Path(R.ISS.issue_dir) / "reviewed" / "r005-look-at.txt"
 seen = {}
 if disp.exists():
     for ln in disp.read_text().splitlines():
         ln = ln.strip()
         if ln and not ln.startswith("#"):
             parts = ln.split(None, 1)
-            seen[parts[0]] = parts[1].strip() if len(parts) > 1 else ""
+            txt = parts[1].strip() if len(parts) > 1 else ""
+            # "OPEN" IS NOT A DISPOSAL.  The first form counted any text after
+            # the number, so a row reading "020 OPEN -- measured, not looked at"
+            # passed the gate: 30 of 8704's 69 rows were OPEN when it exited 0.
+            if txt and not txt.upper().startswith("OPEN"):
+                seen[parts[0]] = txt
 
 missing = sorted(s for s in flagged if not seen.get(s))
 print("FLAGGED", len(flagged), " DISPOSED", len(seen), " UNDISPOSED", len(missing))
@@ -2054,3 +2470,56 @@ bottom trim sits 6.4–9.4 mm above the frame's foot on 8610's 195 sound pages
 and 6.1–7.8 mm on 8701, and a line further up than `BACKING_BOT_MAX_MM` (12 mm)
 is read as ink, reported, and dropped in favour of the frame row.
 
+## A HAND CHANGE IN A MASTER IS THE ONE THING `cut` CANNOT DERIVE
+
+8703's 095 and 099 carry two small hairs the owner erased himself, by eye, in
+Affinity Photo 2 (`issues/8703/reviewed/r005-owner-erase.txt`, his ruling of
+2026-12-09). No predicate we have separates a hair from a thin printed rule
+without eating ink — that wall is what withdrew `punch_remnants` — so his eye
+was the right instrument, and it is also the only thing in that build no check
+of ours chose.
+
+**Take the pixels, not the file.** His saved PNG is a source of pixels and
+nothing else; the master that ships is the pre-edit file as the container with
+only the declared rectangle replaced. Four reasons, in the order they would have
+bitten:
+
+- the stamp lives in a PNG text chunk, and Affinity's PNG export drops it. A
+  master with no stamp has no provenance, and `r005b`'s guard reads a page that
+  has none as a page with nothing to protect.
+- a stamp copied back **unchanged** would then claim `cut` made pixels a hand has
+  been through. A wrong stamp is worse than a missing one.
+- PIL loads a 16-bit PNG as 8-bit, so "same mode" is not proof of "no
+  conversion": read depth and colour type from the IHDR bytes, and if they moved,
+  NOT COMPARED is the result — never convert in order to compare, or the
+  comparison measures the conversion.
+- and "nothing changed outside the box" becomes true by construction, while the
+  comparison against his file — the check that still has teeth — is run and
+  recorded *before* anything is written.
+
+**The stamp gains a field, not a line at the end.** The stamp is header, `key
+value` fields, a blank line, then the grade block; appended it would land inside
+the grade. It goes after `notes`, keyed `owner-erase`, and it must contain no
+`;` and none of `sheet-box`, `page-class`, `master-px`, `OVERRIDE`, `ink/bed` —
+the tokens the readers parse by, one of them by `split()[1]`. Write it into the
+chunk **and** the sidecar, which most readers actually use, and assert the two
+equal before and after. Older copies upstream (`sheets600`, the cmyk2400
+profile) do not get it and must not: they still contain the hair, so their
+stamps are still true of their own pixels.
+
+**Then give the prose a mechanism.** `r006_issue_pdf.md` prescribed repairing a
+master by re-running `cut`, "which is deterministic" — true of every other page,
+false of these two, and the `master-px` check passes on them because the size
+never moved. `cut` therefore refuses a page whose live stamp carries
+`owner-erase`, with `RECUT_ERASED=1` to proceed: the shape of `r005b`'s
+`OVERRIDE` guard, *the stamp is the record, so the stamp is the guard*, and a
+variable of its own, because one switch that waves both through is a gate
+disarming another gate.
+
+**And the class the census gave it was wrong.** Both rows were `HAND`, and both
+readers wrote "pen or pencil stroke" — a guess made on a tile at 0.13 mm/px. The
+owner looked at the page and said *hair*, which is dirt. His ruling covered the
+other four `HAND` rows too, so that class was confirmed on **zero of its six
+rows**. Nothing about what was done changed; the record did. A class named after
+a cause is a claim about the cause, and a reader naming a cause from a tile is
+guessing at one.

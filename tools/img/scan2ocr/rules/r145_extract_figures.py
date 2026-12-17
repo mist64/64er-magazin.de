@@ -11,6 +11,7 @@ Nothing in this file judges what the picture IS.  That is step 020's job: it
 sees the page and the captions.  This only measures rectangles.
 """
 import json
+import math
 import os
 import sys
 
@@ -2243,6 +2244,163 @@ def overlay(page, figs, im, dest):
         d.text((x0 + 4, y0 - 18), f"{i} {f['type']}", fill=(255, 255, 255))
     small.save(dest)
 
+
+# ---------------------------------------------------------------------------
+# STRAIGHTENING A CROP (r150 `rot`).  r150 requires a figure tilted on the
+# plate to be turned square, and records the turn in crops.txt's `rot`
+# (degrees, + clockwise).  NO SURVIVING TOOL DID IT: 8702's rotations were
+# applied by a scratch tool that died with that build, and 8703's cutter had no
+# rotate call at all, so every `rot` read +0.00 because nothing could rotate,
+# not because anyone decided not to.  The capability lives here, committed.
+#
+# A crop is turned from the MASTER, never from an already-cut crop: the cut is
+# taken with a margin, rotated about its centre, and trimmed back, so the
+# corners the turn swings in are real paper, not fill.  PIL's rotate() takes
+# degrees COUNTER-clockwise, so `rot` (+ clockwise) is applied as rotate(-rot)
+# -- the sign r005's declared re-level got wrong once (a67249a2).
+#
+# AND IT IS VERIFIED BY DIRECTION, NOT BY RUNNING: the turned crop's own angle
+# is re-measured (its printed edge, or its text lines where those decided) and
+# must be within ROT_VERIFY_MAX of level.  A wrong sign doubles the tilt and
+# fails that check; a test that only ran the rotation would not see it.
+# ---------------------------------------------------------------------------
+ROT_MARGIN = 60          # px at 600 dpi round the cut, so the edge has paper
+ROT_VERIFY_MAX = 0.05    # deg; the edge instrument's noise is ~0.03-0.05
+
+
+def _robust_fit(xs, ys):
+    xs = np.asarray(xs, float); ys = np.asarray(ys, float)
+    keep = np.ones(len(xs), bool)
+    for _ in range(8):
+        if keep.sum() < 20:
+            return None
+        a, b = np.polyfit(xs[keep], ys[keep], 1)
+        r = ys - (a * xs + b)
+        sd = 1.4826 * np.median(np.abs(r[keep] - np.median(r[keep]))) + 0.3
+        nk = np.abs(r) < 3 * sd
+        if (nk == keep).all():
+            break
+        keep = nk
+    a, b = np.polyfit(xs[keep], ys[keep], 1)
+    r = ys[keep] - (a * xs[keep] + b)
+    return a, int(keep.sum()), float(np.sqrt(np.mean(r ** 2)))
+
+
+def edge_angle(grey, side):
+    """Angle (deg, + = clockwise, i.e. descending to the right) of the first
+    paper->ink boundary from the top or the left of `grey`, or None when no
+    straight edge is found (rms > 2 px, too few points, or steeper than 2 deg).
+    Returns (angle, n, rms)."""
+    g = np.asarray(grey, float)
+    if side == 'left':
+        g = g.T
+    H, W = g.shape
+    band = g[:max(6, H // 3)]
+    paper, ink = np.median(g[:4]), np.percentile(g, 2)
+    if paper - ink < 25:
+        return None
+    thr = (paper + ink) / 2
+    xs, ys = [], []
+    for x in range(int(W * 0.05), int(W * 0.95), 2):
+        idx = np.where(band[:, x] < thr)[0]
+        if len(idx) and 2 <= idx[0] < len(band) - 2 and (band[idx[0]:idx[0] + 2, x] < thr).all():
+            xs.append(x); ys.append(idx[0])
+    if len(xs) < 0.3 * W / 2:
+        return None
+    f = _robust_fit(xs, ys)
+    if not f or f[2] > 2:
+        return None
+    ang = math.degrees(math.atan(f[0]))
+    if side == 'left':
+        ang = -ang
+    if abs(ang) > 2:
+        return None
+    return round(ang, 3), f[1], round(f[2], 2)
+
+
+def lines_angle(grey):
+    """Text-line angle of a block (deg, + clockwise) from the row profiles of
+    its left and right thirds, lag bounded to +-1.5 deg; measured on the top
+    and bottom halves and returned only if the halves agree within 0.1."""
+    blk = (np.asarray(grey) < 128).astype(float)
+    H, W = blk.shape
+
+    def one(sub):
+        L = sub[:, :W // 3].sum(1); R = sub[:, 2 * W // 3:].sum(1)
+        L = L - L.mean(); R = R - R.mean()
+        if L.std() < 1 or R.std() < 1:
+            return None
+        c = np.correlate(R, L, mode='full'); mid = len(L) - 1
+        dx = (2 * W // 3 + (W - 2 * W // 3) / 2) - (W // 3) / 2
+        lim = int(dx * math.tan(math.radians(1.5))) + 1
+        k = mid - lim + int(c[mid - lim: mid + lim + 1].argmax())
+        if 0 < k < len(c) - 1:
+            p, q, r_ = c[k - 1], c[k], c[k + 1]; den = p - 2 * q + r_
+            if den:
+                k = k + 0.5 * (p - r_) / den
+        return math.degrees(math.atan((k - mid) / dx))
+    if H < 300 or W < 600:
+        return None
+    a, b = one(blk[:H // 2]), one(blk[H // 2:])
+    if a is None or b is None or abs(a - b) > 0.1:
+        return None
+    return round((a + b) / 2, 3)
+
+
+def rotate_crop(master, x, y, w, h, rot, margin=ROT_MARGIN):
+    """Turn one cut by `rot` (deg, + clockwise) from the master `master` (PIL
+    image). Returns (crop, turned_with_margin): the crop at the original cut
+    size, and the margin version the verification measures on."""
+    X0, Y0 = max(0, x - margin), max(0, y - margin)
+    X1, Y1 = min(master.width, x + w + margin), min(master.height, y + h + margin)
+    region = master.crop((X0, Y0, X1, Y1))
+    border = np.concatenate([np.asarray(region.convert('RGB'))[[0, -1]].reshape(-1, 3),
+                             np.asarray(region.convert('RGB'))[:, [0, -1]].reshape(-1, 3)])
+    fill = tuple(int(v) for v in np.median(border, 0))
+    turned = region.convert("RGB").rotate(-rot, resample=Image.BICUBIC, fillcolor=fill)
+    crop = turned.crop((x - X0, y - Y0, x - X0 + w, y - Y0 + h))
+    return crop, turned
+
+
+def verify_turn(turned, reading, w, h, margin=ROT_MARGIN):
+    """Re-measure a turned crop with the reading that decided its angle
+    ('top', 'left' or 'lines'). Returns the residual angle or None."""
+    g = turned.convert('L')
+    if reading == 'lines':
+        ix, iy = int(w * 0.06), int(h * 0.06)
+        return lines_angle(g.crop((margin + ix, margin + iy, margin + w - ix, margin + h - iy)))
+    e = edge_angle(g, reading)
+    return e[0] if e else None
+
+
+def rotate_main(spec, master_dir, dest):
+    """`rotate SPEC MASTER_DIR DEST`: SPEC is a tab-separated file of
+    file, page, x, y, w, h, rot, reading. Writes each turned crop to DEST and
+    exits non-zero if any fails its direction check."""
+    os.makedirs(dest, exist_ok=True)
+    bad = 0
+    cache = {}
+    for line in open(spec, encoding='utf-8'):
+        if not line.strip() or line.startswith('#'):
+            continue
+        f, page, x, y, w, h, rot, reading = line.rstrip('\n').split('\t')[:8]
+        x, y, w, h, rot = int(x), int(y), int(w), int(h), float(rot)
+        if page not in cache:
+            cache.clear()
+            cache[page] = Image.open(os.path.join(master_dir, f'{page}.png'))
+        crop, turned = rotate_crop(cache[page], x, y, w, h, rot)
+        after = verify_turn(turned, reading, w, h)
+        ok = after is not None and abs(after) <= ROT_VERIFY_MAX
+        bad += not ok
+        crop.save(os.path.join(dest, f))
+        print(f"{f}\trot {rot:+.2f}\treading {reading}\tafter "
+              f"{'none' if after is None else f'{after:+.3f}'}\t{'OK' if ok else 'FAIL'}", flush=True)
+    return bad
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "rotate":
+    Image.MAX_IMAGE_PIXELS = None
+    sys.exit(1 if rotate_main(sys.argv[2], sys.argv[3], sys.argv[4]) else 0)
 
 if __name__ == "__main__":
     DEST = os.path.join(OB.OUT_DIR, "figures")

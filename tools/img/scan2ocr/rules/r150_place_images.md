@@ -297,6 +297,37 @@ order**, and both shapes are that. So the worklist's last column says WHICH —
 SH09's reads *"one picture in two cuts because it is on two sheets"* — because
 the letters cannot carry it and the next build reads the row, not this rule.
 
+### A TABLE IS TYPESET. A CROP IS FOR A PICTURE. DO NOT ASK.
+
+*Owner crop wins* is a rule about **precedence where both exist**. It is NOT a
+rule about which to make. Read as a preference it inverts the owner's standing
+position, and on 8703 it did:
+
+> **8703, 2026-12-04.** Control put two market tables to the owner as
+> "crop or searchable HTML", with CROP marked as the recommendation, because
+> *owner crop wins* says a delivered PNG replaces a typeset table. He answered
+> *"of course html. i have no idea why you asked. its a table!"* and, on the
+> second, *"same. why would you do it otherwise?"*
+
+The distinction was already in the issue, in both directions, before the
+question was asked: **8703/94 carries a 689-row Gesamtinhaltsverzeichnis
+typeset**, and the printed computer output at 77 and 171 — screen dumps,
+directory listings, printer hardcopies — **is cut as pictures**. Size and page
+count do not enter into it: a ~250-row table over three pages is still a table.
+
+So:
+
+* **A table is TYPESET**, whatever its size or how many pages it spans.
+* **A crop is for a PICTURE** — photographs, drawings, diagrams, and printed
+  computer output (screen dumps, hardcopies, directory printouts), which are
+  pictures OF text and not text.
+* **A delivered PNG replaces a typeset version WHERE BOTH EXIST.** That is all
+  *owner crop wins* says. It never argues for making the image instead.
+
+**Do not put this to the owner.** Two of 8703's three owner questions were this
+one, and both had an answer derivable from the corpus. A table on the crop
+worklist is a worklist error, not a question — take it off and typeset it.
+
 ### PROSE PRINTED INSIDE A CUT FRAME GOES WITH THE CROP
 
 *Owner crop wins* named tables and listings. It covers **any text the crop's
@@ -1435,8 +1466,17 @@ not just that crop, which is how a day of them produced the predicates above.
 
 **The hand-over is:**
 
-- the three files per crop in `<tmp>/crops_v1/`, and nothing else in that
-  folder but `README.txt` and `dims.txt` — **no contact sheets, no downscales**;
+- the three files per crop in `<tmp>/crops_v1/`, **each version in its own
+  subdirectory** — `crop/`, `1cm/` and `1cm_box/` — and nothing else in the
+  folder but `README.txt`, `dims.txt` and `LOOK_AT.txt`: **no contact sheets,
+  no downscales**;
+  - **THE THREE VERSIONS ARE NOT MIXED IN ONE DIRECTORY** (owner, 2026-12-16:
+    *"create 3 subdirs for the 3 versions of each crop, dont have them in one
+    dir"*). He reviews by flipping through one version at a time, and a flat
+    folder interleaves them: 8704's 91 crops made 273 files in one directory,
+    where every second and third image is the same picture again. The split is
+    how he reads them, so it is part of the hand-over, not a tidiness
+    preference;
   - **`dims.txt`** is named here and was defined nowhere, so SH11's builder had
     to invent it. It is one line per crop: the **filename**, the cut in
     **pixels**, and the same **in millimetres at 600 dpi** (`px / 600 * 25.4`,
@@ -1461,7 +1501,10 @@ still being rewritten is worse than a later one.
 
 ### What the build produces
 
-For **every row of the worklist**, two files in `<tmp>/crops_v1/`:
+For **every row of the worklist**, three files, one in each of
+`<tmp>/crops_v1/crop/`, `<tmp>/crops_v1/1cm/` and `<tmp>/crops_v1/1cm_box/`
+(the suffixes stay in the filenames, so a file is still identifiable when it
+is copied out of its directory):
 
 | file | what it is |
 |---|---|
@@ -1612,15 +1655,74 @@ this check stronger than the solid one was — the old form could only ask "is i
 yellow", this one asks "is it the RIGHT pixel", so a line drawn one pixel in or
 one pixel out of phase is caught.
 
-### MEASURE THE ROTATION BEFORE YOU CUT, NOT AFTER
+### MEASURE THE ROTATION ON THE MASTER, WITH A MARGIN — NEVER ON THE CUT CROP
 
-A figure's tilt is measured on the **pre-cut** crop — from `skew.json`, or from
-the generous first cut — and never on a crop that has already been cut inward.
-Cutting inward removes the wedges of paper at the corners that the tilt is
-visible in, so an already-cut crop measures as **level**, and that reads like
-proof there was nothing to rotate. It is a false negative that looks like a
-pass, which is the worst kind. 8702: the rotations in `crops.txt` were all taken
-before the inward cut for this reason.
+**Measure the figure's angle on `<tmp>/masters600/NNN.png`, in the cut's
+rectangle GROWN BY ABOUT 60 px on every side.** The margin is the whole point:
+it holds the paper outside the figure, and the paper→ink boundary is the
+reference. A box painted out of the crop is still on the master, so it is still
+a reference there.
+
+**Never measure a crop that has already been cut.** A crop cut flush has no
+paper outside the figure, so the boundary is not in it; the fit finds nothing
+and returns **level**, and that reads like proof there was nothing to rotate.
+It is a false negative that looks like a pass, which is the worst kind. MEASURED
+on 8703: measuring the delivered crops put **62 of 103 into NO REFERENCE** for
+want of paper that existed one pixel outside the cut, and every `rot` in the
+worklist stood at `+0.00`.
+
+What to fit, in order of what the figure offers:
+
+1. **TEXT LINES INSIDE THE FIGURE**, where it has them — a screen dump, a
+   printout, a labelled diagram. Row-profile over the interior. **They decide**,
+   because a printed frame need not be square and the lines are what a reader
+   sees as level. MEASURED on 8703: `77-2`'s frame reads −0.42° at the top and
+   its text lines +0.01° — the frame is bent, the figure is level, and rotating
+   it would have tilted a level picture.
+2. **THE PRINTED EDGE**, top and left, robust fit to the paper→ink boundary,
+   with `n` and `rms` kept. An `rms` over ~2 px means the edge was not found:
+   write **NO REFERENCE**, never `+0.00`.
+3. **NOTHING** — a cut-out photograph, a frameless drawing, a circuit. **NO
+   REFERENCE**, and it is not a crop measured at zero.
+
+Where top and left disagree and the figure has no lines, say which edge was
+taken and why, in the row. Do not average two edges: they disagree because the
+frame is not square, and the mean of a bent frame is not an angle.
+
+**On a page that is itself being re-levelled, the figure's angle is its measured
+edge MINUS the page residual** — that is what is left after the re-level. On
+every other page the measured edge IS the figure's absolute angle.
+
+`rot` is `-(figure angle)`: r150 defines `rot` as + clockwise, and the rotation
+has to undo the tilt. VERIFIED against a published precedent rather than
+reasoned — 8702's p148 figures measure +0.18/+0.17/+0.16 and their recorded
+`rot` is −0.21/−0.16/−0.21.
+
+### THE ORDER IS MEASURE, ROTATE, THEN CUT INWARD — AND THE INWARD CUT IS NOT OPTIONAL
+
+1. **MEASURE** on the master, in the cut's rectangle grown ~60 px, as above.
+2. **ROTATE** by `-(figure angle)`, bicubic, paper colour as fill.
+3. **CUT INWARD**, to the figure's own boundary — the inside of its printed
+   frame, or where its ink ends if it has none.
+
+**Step 3 is where the surrounding white goes, and rotating makes it
+mandatory.** A rotation turns the content inside a fixed rectangle, so the
+corners that were figure become FILL: MEASURED on 8703, all 24 rotated crops
+went from 0 px of pure paper on their edges to 1-3 px. Trimming back to the
+original rectangle keeps that fill. The cut must come after the turn.
+
+**And the inward cut is owed whether or not the crop was rotated.** MEASURED on
+8703, found only because the rotation work measured the edges for the first
+time: `143-2b` carried **295 px — twelve millimetres — of blank page to the
+left of its printed frame**, and `146-2` 176/188 px left and right, both in the
+ORIGINAL cuts. Nothing had ever looked, because nothing measures a crop's edges
+unless something else forces it to.
+
+**FLAG, NEVER AUTO-TRIM**, and run BOTH predicates — see *THE TWO TRIM
+PREDICATES FAIL IN OPPOSITE DIRECTIONS* below. On 8703 a line-fraction test
+flagged **24 of 24** rotated crops and the pure-paper DEPTH test reduced it to
+**two**: the first was measuring 1-3 px of rotation fill as though it were a
+margin. One predicate alone is a number, not a finding.
 
 ### A ONE-OFF THE OWNER NAMES AS A ONE-OFF DOES NOT BECOME A RULE
 
@@ -1762,6 +1864,140 @@ MEASURED on 8702: the 83 crops of the main pass used the fraction predicate
 is the over-trim showing up. The nine used `-trim` at 6 % fuzz and `10-x2` kept
 three columns of bare paper, which is the under-trim showing up. **Run both
 flags. Neither predicate is safe alone.**
+
+### THE OWNER'S TIE-BREAKER: WHEN IN DOUBT, CUT INTO THE IMAGE
+
+Every predicate above answers *is this line paper?* and each of them has a
+band where the answer is a judgement. **The owner has ruled which way that
+judgement goes, four times across two issues, and his sentence outranks any
+reading of the pixels:**
+
+> 2026-12-04, 8703: *"did we crop right? the rule is to crop enough that the
+> surrounding white is gone"*
+> 2026-12-06, 8703: *"line is outside the ink, crossing white surrounding
+> pixels"* -> NO PAPER KEPT INSIDE THE CUT
+> 2026-12-06, 8703: *"see, i want this fringe cut off"*
+> 2026-12-15, 8704: *"crops: like last time, they should err on the side of
+> cutting into the image so that the white bg is completely gone. this was
+> done wrong again this time"*
+
+**So the direction of the doubt is settled: a line that cannot be classified
+is CUT, not kept.** Image lost to an inward cut is a cost he has accepted in
+writing; paper kept inside the cut is a defect he has rejected four times. Note
+that this REVERSES, for the cut itself, the "errs toward calling a line
+CONTENT" direction stated for the per-channel minimum above: the predicate may
+err toward content, the CUTTER may not.
+
+**An explanation of the white is not a licence to keep it.** 8704's first cut
+kept nine edges of bare paper and wrote a true sentence beside each one -- *the
+photo's own pale ground fading toward white*, *the photo's pale cream ground
+rectangle*, *the white between the hardcopy's border and the caption*. Each was
+correct as a description and none of them is a reason. **Only the cutter's
+record (`frame_cut`, `pad`) keeps white at an edge** -- the figure's own margin
+inside a frame that was removed, which is the one exception he himself carved
+out, 2026-12-06: *"those inside a rectangle just crop the inside of the
+rectangle ... that would give the image some room"*. White by design is kept;
+white with a story is cut.
+
+**AND A CROP OF TYPE DOES NOT GO THROUGH THE INK-SHARE PASSES AT ALL.** The
+paper, fringe and blend passes decide an edge from the share of ink in a line
+against the edge's own ground. A dense block of type IS a ground by that
+measure, so the pass reads the white between the lines as paper and trims
+"paper" out of the words. MEASURED on 8704's `175-xa`/`175-xb`, the two halves
+of a reader questionnaire: the same pass cut into type at the top of one and
+the bottom of the other, 14 px and up to 32 px. **Both were caught by looking
+-- once by the ink-boundary check, once by eye -- and neither by a gate**,
+because every gate here measures paper, and type at an edge is not paper.
+
+So: classify the crop before trimming it. A crop whose content is TYPE -- a
+questionnaire, a table, a listing, a printed form -- takes the ink-boundary
+check and nothing else. The photograph passes are for photographs.
+
+**AND THE TIE-BREAKER HAS A BOUND: A PHOTOGRAPH'S OWN GROUND IS CONTENT.** The
+owner drew it the same day he gave the tie-breaker, on two crops of one issue:
+
+> *"25-2 cut at the top"* and *"25-4 cut too heavily, there is beight bg that
+> needs to stay"*
+
+What must go is **the page's paper** around a figure. What must stay is **the
+photographer's ground** -- 25-4's beige studio sweep, 25-2's pale grey behind
+the machine. That ground is inside the picture: it is the framing the
+photograph was made with, and cutting it is cutting the photograph, not
+trimming the page. MEASURED on 8704: cutting to the outermost ink mark took
+140 px off 25-2 and with it the top of the case, vent slots and back edge now
+running off the edge of the crop.
+
+**The instrument that separates them is the HALFTONE SCREEN, not the ink.** A
+photograph's ground is screened everywhere, including where it is nearly
+white; the page's paper is not screened at all. So an unframed photograph's
+boundary is WHERE THE SCREEN ENDS, which is precisely what a brightness or
+ink-mark test cannot see on a pale ground. **Measure it on the 2400 dpi
+master, never on the 600 dpi crop** -- r005 states the reason: at 600 dpi the
+cell is 4.5 px, every dot blurs to a grey, and screen and tint become one
+measurement.
+
+**The general form, because it is why this happened:** these passes were
+written for FIGURES ON PAPER -- line art, printouts, framed boxes -- where
+everything pale is the page. An unframed photograph breaks that assumption.
+Any pass that trims by brightness or by ink must first ask which of the two it
+is looking at.
+
+**A CROP IS A RIGID TURN OF THE PLATE. SQUARING A FIGURE IS THE OWNER'S WORD,
+ONCE, PER FIGURE.** A rotation moves pixels without changing what the printed
+thing is; a four-corner (projective) resample changes its shape. The first is
+ours to decide from a measurement, the second never is. MEASURED on 8704's
+`50-0a`, a lead photograph pasted into the page at ~25 deg: fitted on the
+straight regimes alone, its top reads 25.04 deg against its left 26.04, bottom
+25.90 and right 25.99 -- a corner of 89.0 deg, the top the odd edge, the print
+trimmed and pasted out of square. **No rigid angle removes both costs**: level
+the top and the sides lean 0.89 deg, level the other three and the top leans
+0.87, and in each case the inward cut that keeps paper out takes 3.7-4.2 % of
+the photograph. The owner was shown all three, labelled in one image with px
+lost, worst slant and whether geometry was altered, and chose the squared one
+(2026-12-15: *"C"*).
+
+So the standing shape of this decision, for the next figure like it:
+
+- **the default is the plate** -- a rigid turn, cut inside, the printed
+  out-of-square left as printed;
+- **a projective rectification needs his word on that figure**, against a
+  labelled comparison, never a pass's default and never a tie-breaker's
+  consequence;
+- **it is declared in `reviewed/` with its numbers** -- the four fitted edges
+  with their evidence length and rms, the corner angles before and after, the
+  maximum stretch in px, and his sentence -- and the refused candidates are
+  kept beside it, so the decision reads without the conversation that produced
+  it.
+
+**Fit an edge only on its straight regime** -- a ragged paper edge is not a
+line, the straight part of it is -- and count and state the samples you
+excluded. **But the re-measure that does it is an instrument too, and this one
+was wrong first.** On `50-0a` the straight-regime re-fit came back with the
+corner SQUARE (89.97 deg) and the shape a parallelogram, which would have
+reversed the finding and removed the reason for asking the owner at all. The
+cause was a sign: the edge's slope was added to the line angle the wrong way
+round on the edges whose offset axis runs against the line direction, so the
+two edges that disagreed appeared to agree. It was found while rebuilding, not
+by any gate. **An angle's sign is where this corpus's measuring bugs live** --
+8703 had two in one night, in control's own fix and in `r145`'s rotate -- and
+**a re-measurement that overturns a finding must be checked against a plant or
+an independent path BEFORE it is used**, exactly as a cut-twice gate checks a
+cut. The numbers above are the corrected ones; the issue's `reviewed/` file
+carries the erratum.
+
+**AND THE PROSE IS NOT THE INSTRUMENT. This section's own failure.** Every
+predicate above was written here after 8703, and the passes that implement them
+-- the paper-run rule, the fringe's colour distance, the ramp-shaped blend
+line, the white-area no-colour list, the ink-boundary stop that keeps a cut out
+of type, the white-by-design table read from the cutter's record, the
+printed-matter-outside test -- were left in a build directory
+(`~/DNB/8703/tmp/tight/`) belonging to a session that has since ended. 8704
+cut with its own cutter, re-derived the thresholds, and **reproduced the fault
+the rule describes in full**, down to the same classes of edge. A predicate
+that lives only as prose is re-implemented by every build, and a
+re-implementation is a new instrument with new blind spots. **The passes
+belong in the repo beside this rule, with their records, and a build ports
+them rather than deriving them.**
 
 ### AND THE MIRROR CHECK: INK THAT CONTINUES PAST THE EDGE
 
@@ -2227,13 +2463,21 @@ decisions inside it, each of which is a rule and not a layout preference:
   re-cut exactly, audited against the plate, or re-derived after a re-level.
   A crop whose origin is not recorded cannot be checked against anything.
 - **`rot` is the rotation applied to THIS CROP**, degrees, + clockwise — and
-  it is the whole audit trail for straightening, so it is never omitted.
-  **The page is never re-levelled**; only the crop turns. A figure tilted on
-  the PLATE is straightened here (owner, 2026-11-17, on 8702's four page-148
-  pictures), and this column is the only place that says so. Whether a tilt is
-  the plate's or our page's is a measurement — *A FIGURE'S TILT IS NOT THE
-  PAGE'S SKEW* in r005 — and the rotation applied is the figure's ABSOLUTE
-  angle, so the result is square on the website.
+  it is the whole audit trail for straightening, so it is never omitted. It is
+  `-(figure angle)`, and it is the figure's ABSOLUTE angle that is undone, so
+  the result is square on the website.
+  **A FIGURE TILTED ON THE PLATE IS STRAIGHTENED HERE** (owner, 2026-11-17, on
+  8702's four page-148 pictures; restated 2026-12-04), and this column is the
+  only place that says so. **A crooked figure is never fixed by re-levelling
+  the page** — the page is a facsimile and keeps the paste-up as printed. A
+  page that is itself mis-levelled is a different finding and a different
+  repair, in r005: *A FIGURE'S TILT IS NOT THE PAGE'S SKEW — THE TEXT IS THE
+  PAGE'S REFERENCE*. Which of the two it is, is a measurement, and both can be
+  true of one crop: then the page is levelled AND the crop is turned by what
+  remains.
+  **`NO REFERENCE` is a legal value and `+0.00` is not a synonym for it.** A
+  figure with no measurable edge was not measured at zero; writing `+0.00` there
+  is the false negative this rule exists to prevent.
 - **`paint` lists every rectangle painted white inside the cut**, `WxH+X+Y` in
   the cut's own frame, space-separated, `-` when there is none. It is the only
   record that a figure's pixels were altered, so it is not optional. A caption
